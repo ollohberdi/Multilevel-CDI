@@ -1,0 +1,258 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  normalizeAnswer,
+  isAnswerCorrect,
+  calculateMultilevelBand,
+  evaluateTestSession,
+  pickRandomPartTest,
+  buildFullReadingTest,
+  getQuestionKey,
+  formatTimer,
+} from './scoring';
+import {
+  FULL_READING_MOCK_PARTS,
+  FULL_READING_MOCK_2_PARTS,
+  FULL_READING_MOCK_EXAMS,
+  READING_PART_TESTS,
+} from '../data/readingTests';
+
+test('normalizeAnswer trims, collapses whitespace, removes punctuation, and lowercases', () => {
+  assert.equal(normalizeAnswer('  Neighborhood. '), 'neighborhood');
+  assert.equal(normalizeAnswer('  walk!'), 'walk');
+  assert.equal(normalizeAnswer('B'), 'b');
+  assert.equal(normalizeAnswer(''), '');
+});
+
+test('isAnswerCorrect matches case-insensitively and supports multiple accepted answers', () => {
+  assert.equal(isAnswerCorrect('Neighborhood', ['neighborhood', 'neighbourhood']), true);
+  assert.equal(isAnswerCorrect('neighbourhood ', ['neighborhood', 'neighbourhood']), true);
+  assert.equal(isAnswerCorrect('suburb', ['neighborhood', 'neighbourhood']), false);
+  assert.equal(isAnswerCorrect('', ['A']), false);
+});
+
+test('calculateMultilevelBand maps accuracy to Uzbekistan Multilevel 0-75 scale and CEFR bands', () => {
+  const c1 = calculateMultilevelBand(33, 35);
+  assert.equal(c1.cefrLevel, 'C1');
+  assert.ok(c1.scaledScore >= 65);
+
+  const b2 = calculateMultilevelBand(26, 35);
+  assert.equal(b2.cefrLevel, 'B2');
+  assert.ok(b2.scaledScore >= 51 && b2.scaledScore < 65);
+
+  const b1 = calculateMultilevelBand(20, 35);
+  assert.equal(b1.cefrLevel, 'B1');
+  assert.ok(b1.scaledScore >= 38 && b1.scaledScore < 51);
+
+  const below = calculateMultilevelBand(10, 35);
+  assert.equal(below.cefrLevel, 'Below B1');
+});
+
+test('buildFullReadingTest assembles all 5 parts totalling 35 questions in official order', () => {
+  const fullTest = buildFullReadingTest(READING_PART_TESTS, 'official_set_1');
+  assert.equal(fullTest.length, 5);
+  assert.deepEqual(
+    fullTest.map((p) => p.partNumber),
+    [1, 2, 3, 4, 5]
+  );
+
+  const totalQuestions = fullTest.reduce((acc, p) => acc + p.questions.length, 0);
+  assert.equal(totalQuestions, 35);
+
+  // Verify canonical question numbering 1..35
+  const canonicalNums = fullTest.flatMap((p) => p.questions.map((q) => q.canonicalNumber));
+  const expectedNums = Array.from({ length: 35 }, (_, i) => i + 1);
+  assert.deepEqual(canonicalNums, expectedNums);
+});
+
+test('FULL_READING_MOCK_EXAMS (Mock 1 and Mock 2) each contain 35 questions across Parts 1-5 and do not overlap with separated Part 1-5 tests', () => {
+  assert.equal(FULL_READING_MOCK_EXAMS.length, 2);
+  assert.equal(FULL_READING_MOCK_PARTS.length, 5);
+  assert.equal(FULL_READING_MOCK_2_PARTS.length, 5);
+
+  const separatedIds = new Set(READING_PART_TESTS.map((t) => t.id));
+
+  for (const exam of FULL_READING_MOCK_EXAMS) {
+    assert.equal(exam.parts.length, 5);
+    assert.deepEqual(
+      exam.parts.map((p) => p.partNumber),
+      [1, 2, 3, 4, 5]
+    );
+
+    for (const mockPart of exam.parts) {
+      assert.equal(separatedIds.has(mockPart.id), false);
+    }
+
+    const canonicalNums = exam.parts.flatMap((p) =>
+      p.questions.map((q) => q.canonicalNumber)
+    );
+    assert.deepEqual(
+      canonicalNums,
+      Array.from({ length: 35 }, (_, i) => i + 1)
+    );
+
+    // Verify all 35 answers evaluate to 35/35 (75/75 C1)
+    const perfectAnswers: Record<string, string> = {};
+    for (const part of exam.parts) {
+      for (const q of part.questions) {
+        perfectAnswers[getQuestionKey(part.id, q.id)] = q.acceptedAnswers[0];
+      }
+    }
+    const summary = evaluateTestSession(
+      exam.parts,
+      perfectAnswers,
+      1800,
+      'full_test',
+      `${exam.title} (Parts 1–5)`
+    );
+    assert.equal(summary.correctCount, 35);
+    assert.equal(summary.totalQuestions, 35);
+    assert.equal(summary.scaledScore, 75);
+    assert.equal(summary.cefrLevel, 'C1');
+    assert.equal(summary.title, `${exam.title} (Parts 1–5)`);
+  }
+});
+
+test('Part 1 bank contains all 11 official Part 1 tests with 6 inline gaps each and pickRandomPartTest avoids immediate repeats', () => {
+  const p1Tests = READING_PART_TESTS.filter((t) => t.partNumber === 1);
+  assert.equal(p1Tests.length, 11);
+
+  for (const p1 of p1Tests) {
+    assert.equal(p1.questions.length, 6);
+    const fullText = p1.passageParagraphs.map((p) => p.text).join(' ');
+    for (let gapNum = 1; gapNum <= 6; gapNum++) {
+      assert.equal(fullText.includes(`{{${gapNum}}}`), true, `Missing {{${gapNum}}} in ${p1.id}`);
+    }
+  }
+
+  const firstId = p1Tests[0].id;
+  for (let i = 0; i < 10; i++) {
+    const picked = pickRandomPartTest(READING_PART_TESTS, 1, firstId);
+    assert.notEqual(picked.id, firstId);
+    assert.equal(picked.partNumber, 1);
+  }
+});
+
+test('evaluateTestSession grades uploaded Part 3 Pedestrians Only test accurately', () => {
+  const part3 = READING_PART_TESTS.find((t) => t.id === 'p3-set1-pedestrians')!;
+  assert.ok(part3);
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(part3.id, 1)]: 'F',
+    [getQuestionKey(part3.id, 2)]: 'D',
+    [getQuestionKey(part3.id, 3)]: 'A',
+    [getQuestionKey(part3.id, 4)]: 'G',
+    [getQuestionKey(part3.id, 5)]: 'C',
+    [getQuestionKey(part3.id, 6)]: 'H',
+  };
+
+  const result = evaluateTestSession([part3], answers, 420, 'part_random');
+  assert.equal(result.correctCount, 6);
+  assert.equal(result.totalQuestions, 6);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
+test('Part 2 bank contains all 11 official Part 2 tests with 8 questions and 10 options (A-J) each', () => {
+  const p2Tests = READING_PART_TESTS.filter((t) => t.partNumber === 2);
+  assert.equal(p2Tests.length, 11);
+
+  for (const p2 of p2Tests) {
+    assert.equal(p2.questions.length, 8, `Expected 8 questions in ${p2.id}`);
+    assert.equal(p2.matchingTexts?.length, 10, `Expected 10 matching options in ${p2.id}`);
+
+    // Verify all 8 questions evaluate to 8/8 (100%)
+    const answers: Record<string, string> = {};
+    for (const q of p2.questions) {
+      answers[getQuestionKey(p2.id, q.id)] = q.acceptedAnswers[0];
+    }
+    const summary = evaluateTestSession([p2], answers, 300, 'part_random');
+    assert.equal(summary.correctCount, 8);
+    assert.equal(summary.totalQuestions, 8);
+    assert.equal(summary.percentage, 100);
+  }
+});
+
+test('formatTimer renders zero-padded MM:SS', () => {
+  assert.equal(formatTimer(3600), '60:00');
+  assert.equal(formatTimer(65), '01:05');
+  assert.equal(formatTimer(0), '00:00');
+});
+
+import { SPEAKING_MOCK_TESTS } from '../data/speakingTests';
+import {
+  CANONICAL_SAMPLE_RATE,
+  AI_EVAL_SAMPLE_RATE,
+  createBeepSamples,
+  stitchSpeakingExamWav,
+  buildCompactAiEvaluationWav,
+} from './speakingAudio';
+
+test('SPEAKING_MOCK_TESTS has 3 complete mocks with 8 steps each (Part 1.1, 1.2, 2, 3) and stitchSpeakingExamWav builds a valid RIFF WAVE file', () => {
+  assert.equal(SPEAKING_MOCK_TESTS.length, 3);
+
+  for (const mock of SPEAKING_MOCK_TESTS) {
+    assert.equal(mock.steps.length, 8);
+    assert.deepEqual(
+      mock.steps.map((s) => s.partId),
+      ['1.1', '1.1', '1.1', '1.2', '1.2', '1.2', '2', '3']
+    );
+    assert.deepEqual(
+      mock.steps.map((s) => s.speakingSeconds),
+      [30, 30, 30, 45, 30, 30, 120, 120]
+    );
+  }
+
+  // Verify single-file WAV stitching (Question + Beep + User Answer)
+  const q1 = createBeepSamples(CANONICAL_SAMPLE_RATE, 440, 0.2);
+  const a1 = createBeepSamples(CANONICAL_SAMPLE_RATE, 520, 0.3);
+  const q2 = createBeepSamples(CANONICAL_SAMPLE_RATE, 440, 0.2);
+  const a2 = createBeepSamples(CANONICAL_SAMPLE_RATE, 520, 0.3);
+
+  const wavBuf = stitchSpeakingExamWav(
+    [
+      { questionPcm: q1, answerPcm: a1 },
+      { questionPcm: q2, answerPcm: a2 },
+    ],
+    CANONICAL_SAMPLE_RATE
+  );
+
+  assert.ok(wavBuf.byteLength > 44);
+  const view = new DataView(wavBuf);
+  const riff = String.fromCharCode(
+    view.getUint8(0),
+    view.getUint8(1),
+    view.getUint8(2),
+    view.getUint8(3)
+  );
+  const wave = String.fromCharCode(
+    view.getUint8(8),
+    view.getUint8(9),
+    view.getUint8(10),
+    view.getUint8(11)
+  );
+  assert.equal(riff, 'RIFF');
+  assert.equal(wave, 'WAVE');
+  assert.equal(view.getUint32(24, true), CANONICAL_SAMPLE_RATE);
+
+  // Verify buildCompactAiEvaluationWav downsamples to 8kHz and stays < 6MB even for max 435s of audio
+  const fullLengthStepAnswers = [30, 30, 30, 45, 30, 30, 120, 120].map(
+    (sec) => ({
+      answerPcm: new Float32Array(CANONICAL_SAMPLE_RATE * sec),
+    })
+  );
+  const compactWav = buildCompactAiEvaluationWav(
+    fullLengthStepAnswers,
+    CANONICAL_SAMPLE_RATE,
+    AI_EVAL_SAMPLE_RATE
+  );
+  const compactView = new DataView(compactWav);
+  assert.equal(compactView.getUint32(24, true), AI_EVAL_SAMPLE_RATE);
+  assert.ok(
+    compactWav.byteLength < 6_000_000,
+    `Expected compact WAV < 6MB, got ${compactWav.byteLength}`
+  );
+});
+
+
+

@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multilevel Reading Practice — PART III</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: text;
+        }
+
+        /* Standard & Accessibility Themes */
+        body.theme-standard {
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+
+        body.theme-c1 { /* Yellow text on Black background */
+            background-color: #000000 !important;
+            color: #ffff00 !important;
+        }
+
+        body.theme-c1 .theme-target-bg {
+            background-color: #121212 !important;
+            color: #ffff00 !important;
+            border-color: #ffff00 !important;
+        }
+
+        body.theme-c1 .theme-target-text {
+            color: #ffff00 !important;
+        }
+
+        body.theme-c1 input, body.theme-c1 select, body.theme-c1 button {
+            background-color: #000000 !important;
+            color: #ffff00 !important;
+            border-color: #ffff00 !important;
+        }
+
+        body.theme-c2 { /* Black text on Yellow background */
+            background-color: #ffff00 !important;
+            color: #000000 !important;
+        }
+
+        body.theme-c2 .theme-target-bg {
+            background-color: #facc15 !important;
+            color: #000000 !important;
+            border-color: #000000 !important;
+        }
+
+        body.theme-c2 .theme-target-text {
+            color: #000000 !important;
+        }
+
+        body.theme-c2 input, body.theme-c2 select, body.theme-c2 button {
+            background-color: #ffff00 !important;
+            color: #000000 !important;
+            border-color: #000000 !important;
+        }
+
+        /* Highlight tool style */
+        .highlighted-text {
+            background-color: #fef08a;
+            color: #000000;
+            padding: 2px 0;
+            border-radius: 2px;
+        }
+        body.theme-c1 .highlighted-text {
+            background-color: #454500;
+            color: #ffff00;
+        }
+        body.theme-c2 .highlighted-text {
+            background-color: #000000;
+            color: #ffff00;
+        }
+
+        /* Resizer bar */
+        #resizer {
+            cursor: col-resize;
+        }
+
+        /* Font Size Utilities */
+        body.fs-small { font-size: 14px; }
+        body.fs-normal { font-size: 16px; }
+        body.fs-large { font-size: 18px; }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="theme-standard fs-normal h-screen flex flex-col overflow-hidden leading-relaxed">
+
+    <!-- TOP HEADER -->
+    <header class="theme-target-bg bg-white border-b border-gray-300 px-4 py-2 flex justify-between items-center z-20 shadow-sm shrink-0">
+        <!-- Branding -->
+        <div class="flex items-center space-x-3">
+            <a href="https://t.me/Ollohberdi_CEFR" target="_blank" class="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition-all shadow-sm">
+                <i class="fa-brands font-bold fa-telegram text-base"></i>
+                <span>@Ollohberdi_CEFR</span>
+            </a>
+            <span class="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 bg-blue-100 text-blue-800 rounded-md">Multilevel Reading Practice — PART III</span>
+        </div>
+
+        <!-- Timer & Accessibility Controls -->
+        <div class="flex items-center space-x-3 md:space-x-6">
+            <!-- Timer -->
+            <div class="flex items-center space-x-2 bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-md border border-gray-300 dark:border-gray-600 theme-target-bg">
+                <i class="fa-regular fa-clock text-blue-600 text-sm"></i>
+                <span id="timer-display" class="font-mono font-bold text-sm md:text-base w-14 text-center">60:00</span>
+                <button id="timer-toggle-btn" onclick="toggleTimer()" class="text-xs px-2 py-0.5 bg-gray-200 hover:bg-gray-300 rounded theme-target-bg" title="Pause / Play Timer">
+                    <i id="timer-icon" class="fa-solid fa-pause"></i>
+                </button>
+            </div>
+
+            <!-- Accessibility Settings -->
+            <div class="flex items-center space-x-1.5 border-l border-gray-300 pl-3">
+                <!-- Text Size Switcher -->
+                <div class="flex bg-gray-200 rounded p-0.5 theme-target-bg">
+                    <button onclick="setFontSize('fs-small')" class="px-2 py-0.5 text-xs font-bold hover:bg-white rounded transition theme-target-bg">A-</button>
+                    <button onclick="setFontSize('fs-normal')" class="px-2 py-0.5 text-xs font-bold hover:bg-white rounded transition theme-target-bg">A</button>
+                    <button onclick="setFontSize('fs-large')" class="px-2 py-0.5 text-xs font-bold hover:bg-white rounded transition theme-target-bg">A+</button>
+                </div>
+
+                <!-- Theme Toggles -->
+                <div class="flex bg-gray-200 rounded p-0.5 theme-target-bg">
+                    <button onclick="setTheme('theme-standard')" class="px-2 py-0.5 text-xs font-bold hover:bg-white rounded theme-target-bg" title="Standard Theme">Std</button>
+                    <button onclick="setTheme('theme-c1')" class="px-2 py-0.5 text-xs font-bold bg-black text-yellow-300 rounded" title="Yellow on Black">C1</button>
+                    <button onclick="setTheme('theme-c2')" class="px-2 py-0.5 text-xs font-bold bg-yellow-300 text-black rounded" title="Black on Yellow">C2</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER (SPLIT SCREEN) -->
+    <main id="main-container" class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- PASSAGE PANEL (LEFT) -->
+        <section id="passage-panel" class="w-full md:w-1/2 h-1/2 md:h-full overflow-y-auto p-4 md:p-6 theme-target-bg bg-white border-b md:border-b-0 md:border-r border-gray-300 custom-scrollbar relative">
+            <div class="max-w-3xl mx-auto space-y-5">
+                <div class="border-b pb-3 border-gray-200">
+                    <span class="text-xs uppercase tracking-wider font-bold text-gray-500 theme-target-text">Reading Passage</span>
+                    <h1 class="text-xl md:text-2xl font-extrabold text-gray-900 mt-1 uppercase tracking-tight theme-target-text">PEDESTRIANS ONLY: HOW TRAFFIC-FREE SHOPPING STREETS DEVELOPED</h1>
+                </div>
+
+                <div id="passage-content" class="space-y-4 text-justify font-normal text-gray-800 theme-target-text">
+                    <p id="p-I">
+                        <strong class="text-blue-700 font-bold mr-1">I.</strong> The concept of traffic-free shopping areas goes back a long time. During the Middle Ages, traffic-free shopping areas known as <em>souks</em> were built in Middle Eastern countries to allow people to shop in comfort and, more importantly, safety. As far back as 2,000 years ago, road traffic was banned from central Rome during the day to allow for the free movement of pedestrians, and was only allowed in at night when shops and markets had closed for the day. In most other cities, however, pedestrians were forced to share the streets with horses, coaches and, later, with cars and other motorized vehicles.
+                    </p>
+                    
+                    <p id="p-II">
+                        <strong class="text-blue-700 font-bold mr-1">II.</strong> The modern, traffic-free shopping street was born in Europe in the 1960s, when both city populations and car ownership increased rapidly. Dirty exhaust fumes from cars and the risks involved in crossing the road were beginning to make shopping an unpleasant and dangerous experience. Many believed the time was right for experimenting with car-free streets, and shopping areas seemed the best place to start.
+                    </p>
+
+                    <p id="p-III">
+                        <strong class="text-blue-700 font-bold mr-1">III.</strong> At first, there was resistance from shopkeepers. They believed that such a move would be bad for business. They argued that people would avoid streets if they were unable to get to them in their cars. When the first streets in Europe were closed to traffic, there were even noisy demonstrations, as many shopkeepers predicted they would lose customers.
+                    </p>
+
+                    <p id="p-IV">
+                        <strong class="text-blue-700 font-bold mr-1">IV.</strong> However, research carried out afterwards in several European cities revealed some unexpected statistics. In Munich, Cologne and Hamburg, visitors to shopping areas increased by 50 per cent. On Copenhagen's main shopping street, shopkeepers reported sales increases of 25-40 per cent. Shopkeepers in Minneapolis, USA, were so impressed when they learnt this that they even offered to pay for the construction and maintenance costs of their own traffic-free streets.
+                    </p>
+
+                    <p id="p-V">
+                        <strong class="text-blue-700 font-bold mr-1">V.</strong> With the arrival of the traffic-free shopping street, many shops, especially those selling things like clothes, food and smaller luxury items, prospered. Unfortunately, it wasn't good news for everyone, as shops selling furniture and larger electrical appliances actually saw their sales drop. Many of these were forced to move elsewhere, away from the city center. Today they are a common feature on the outskirts of towns and cities, often situated in out-of-town retail zones with their own car parks and other local facilities.
+                    </p>
+
+                    <p id="p-VI">
+                        <strong class="text-blue-700 font-bold mr-1">VI.</strong> As more cities adopt traffic-free shopping zones, the environmental impact has become increasingly noticeable. Studies show that these areas experience significantly lower levels of air pollution due to the reduction in vehicle emissions. Additionally, noise levels in these zones drop dramatically, creating a more pleasant environment for pedestrians. Cities like Amsterdam and Oslo have reported cleaner air, reduced greenhouse gas emissions, and improved public health in areas where car-free zones have been implemented. The success of these zones has inspired more cities to consider expanding traffic-free areas to further improve air quality and urban livability.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESIZER BAR -->
+        <div id="resizer" class="hidden md:block w-2 bg-gray-300 hover:bg-blue-500 transition-colors z-10 shrink-0"></div>
+
+        <!-- QUESTIONS PANEL (RIGHT) -->
+        <section id="questions-panel" class="w-full md:w-1/2 h-1/2 md:h-full overflow-y-auto p-4 md:p-6 theme-target-bg bg-gray-50 custom-scrollbar">
+            <div class="max-w-3xl mx-auto space-y-6 pb-12">
+                
+                <!-- Instruction & Heading Box -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm theme-target-bg">
+                    <p class="font-semibold text-sm text-gray-800 mb-3 theme-target-text">
+                        Read the text and choose the correct heading for each paragraph from the list of headings below. 
+                        There are more headings than paragraphs, so you will not use all of them. You cannot use any heading more than once.
+                    </p>
+
+                    <!-- LIST OF HEADINGS BOX -->
+                    <div class="border-2 border-gray-800 rounded-lg p-4 bg-gray-50 theme-target-bg">
+                        <h3 class="font-bold text-center text-gray-900 border-b border-gray-300 pb-2 mb-3 tracking-wide uppercase text-sm theme-target-text">
+                            LIST OF HEADINGS
+                        </h3>
+                        <ul class="grid grid-cols-1 gap-2 text-sm text-gray-800 theme-target-text font-medium">
+                            <li class="flex"><span class="font-bold w-6">A)</span> Facing Local Opposition</li>
+                            <li class="flex"><span class="font-bold w-6">B)</span> Some Reasons for Success</li>
+                            <li class="flex"><span class="font-bold w-6">C)</span> Winners And Losers</li>
+                            <li class="flex"><span class="font-bold w-6">D)</span> A Need for Change</li>
+                            <li class="flex"><span class="font-bold w-6">E)</span> An Experiment That Went Wrong</li>
+                            <li class="flex"><span class="font-bold w-6">F)</span> An Idea from Ancient History</li>
+                            <li class="flex"><span class="font-bold w-6">G)</span> North America Learns from Europe</li>
+                            <li class="flex"><span class="font-bold w-6">H)</span> Environmental Benefits of Car-Free Zones</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- MATCHING HEADINGS QUESTIONS 1-6 -->
+                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm theme-target-bg space-y-4">
+                    
+                    <!-- Q1 -->
+                    <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 theme-target-bg" id="q1-wrapper">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 theme-target-text">1. Paragraph I</span>
+                            <button onclick="toggleFlag(1)" id="flag-btn-1" class="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:bg-gray-100 theme-target-bg flex items-center space-x-1">
+                                <i class="fa-regular fa-flag"></i>
+                                <span>Flag</span>
+                            </button>
+                        </div>
+                        <select id="q1" onchange="saveAnswer(1, this.value)" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white font-medium text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none theme-target-bg">
+                            <option value="">-- Choose Heading --</option>
+                            <option value="A">A) Facing Local Opposition</option>
+                            <option value="B">B) Some Reasons for Success</option>
+                            <option value="C">C) Winners And Losers</option>
+                            <option value="D">D) A Need for Change</option>
+                            <option value="E">E) An Experiment That Went Wrong</option>
+                            <option value="F">F) An Idea from Ancient History</option>
+                            <option value="G">G) North America Learns from Europe</option>
+                            <option value="H">H) Environmental Benefits of Car-Free Zones</option>
+                        </select>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 theme-target-bg" id="q2-wrapper">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 theme-target-text">2. Paragraph II</span>
+                            <button onclick="toggleFlag(2)" id="flag-btn-2" class="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:bg-gray-100 theme-target-bg flex items-center space-x-1">
+                                <i class="fa-regular fa-flag"></i>
+                                <span>Flag</span>
+                            </button>
+                        </div>
+                        <select id="q2" onchange="saveAnswer(2, this.value)" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white font-medium text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none theme-target-bg">
+                            <option value="">-- Choose Heading --</option>
+                            <option value="A">A) Facing Local Opposition</option>
+                            <option value="B">B) Some Reasons for Success</option>
+                            <option value="C">C) Winners And Losers</option>
+                            <option value="D">D) A Need for Change</option>
+                            <option value="E">E) An Experiment That Went Wrong</option>
+                            <option value="F">F) An Idea from Ancient History</option>
+                            <option value="G">G) North America Learns from Europe</option>
+                            <option value="H">H) Environmental Benefits of Car-Free Zones</option>
+                        </select>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 theme-target-bg" id="q3-wrapper">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 theme-target-text">3. Paragraph III</span>
+                            <button onclick="toggleFlag(3)" id="flag-btn-3" class="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:bg-gray-100 theme-target-bg flex items-center space-x-1">
+                                <i class="fa-regular fa-flag"></i>
+                                <span>Flag</span>
+                            </button>
+                        </div>
+                        <select id="q3" onchange="saveAnswer(3, this.value)" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white font-medium text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none theme-target-bg">
+                            <option value="">-- Choose Heading --</option>
+                            <option value="A">A) Facing Local Opposition</option>
+                            <option value="B">B) Some Reasons for Success</option>
+                            <option value="C">C) Winners And Losers</option>
+                            <option value="D">D) A Need for Change</option>
+                            <option value="E">E) An Experiment That Went Wrong</option>
+                            <option value="F">F) An Idea from Ancient History</option>
+                            <option value="G">G) North America Learns from Europe</option>
+                            <option value="H">H) Environmental Benefits of Car-Free Zones</option>
+                        </select>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 theme-target-bg" id="q4-wrapper">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 theme-target-text">4. Paragraph IV</span>
+                            <button onclick="toggleFlag(4)" id="flag-btn-4" class="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:bg-gray-100 theme-target-bg flex items-center space-x-1">
+                                <i class="fa-regular fa-flag"></i>
+                                <span>Flag</span>
+                            </button>
+                        </div>
+                        <select id="q4" onchange="saveAnswer(4, this.value)" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white font-medium text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none theme-target-bg">
+                            <option value="">-- Choose Heading --</option>
+                            <option value="A">A) Facing Local Opposition</option>
+                            <option value="B">B) Some Reasons for Success</option>
+                            <option value="C">C) Winners And Losers</option>
+                            <option value="D">D) A Need for Change</option>
+                            <option value="E">E) An Experiment That Went Wrong</option>
+                            <option value="F">F) An Idea from Ancient History</option>
+                            <option value="G">G) North America Learns from Europe</option>
+                            <option value="H">H) Environmental Benefits of Car-Free Zones</option>
+                        </select>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 theme-target-bg" id="q5-wrapper">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 theme-target-text">5. Paragraph V</span>
+                            <button onclick="toggleFlag(5)" id="flag-btn-5" class="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:bg-gray-100 theme-target-bg flex items-center space-x-1">
+                                <i class="fa-regular fa-flag"></i>
+                                <span>Flag</span>
+                            </button>
+                        </div>
+                        <select id="q5" onchange="saveAnswer(5, this.value)" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white font-medium text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none theme-target-bg">
+                            <option value="">-- Choose Heading --</option>
+                            <option value="A">A) Facing Local Opposition</option>
+                            <option value="B">B) Some Reasons for Success</option>
+                            <option value="C">C) Winners And Losers</option>
+                            <option value="D">D) A Need for Change</option>
+                            <option value="E">E) An Experiment That Went Wrong</option>
+                            <option value="F">F) An Idea from Ancient History</option>
+                            <option value="G">G) North America Learns from Europe</option>
+                            <option value="H">H) Environmental Benefits of Car-Free Zones</option>
+                        </select>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 theme-target-bg" id="q6-wrapper">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-bold text-gray-800 theme-target-text">6. Paragraph VI</span>
+                            <button onclick="toggleFlag(6)" id="flag-btn-6" class="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:bg-gray-100 theme-target-bg flex items-center space-x-1">
+                                <i class="fa-regular fa-flag"></i>
+                                <span>Flag</span>
+                            </button>
+                        </div>
+                        <select id="q6" onchange="saveAnswer(6, this.value)" class="w-full p-2 border border-gray-300 rounded-lg text-sm bg-white font-medium text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none theme-target-bg">
+                            <option value="">-- Choose Heading --</option>
+                            <option value="A">A) Facing Local Opposition</option>
+                            <option value="B">B) Some Reasons for Success</option>
+                            <option value="C">C) Winners And Losers</option>
+                            <option value="D">D) A Need for Change</option>
+                            <option value="E">E) An Experiment That Went Wrong</option>
+                            <option value="F">F) An Idea from Ancient History</option>
+                            <option value="G">G) North America Learns from Europe</option>
+                            <option value="H">H) Environmental Benefits of Car-Free Zones</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER NAVIGATION BAR -->
+    <footer class="theme-target-bg bg-white border-t border-gray-300 px-4 py-3 flex justify-between items-center z-20 shrink-0">
+        <!-- Questions Quick Nav -->
+        <div class="flex items-center space-x-2 overflow-x-auto py-1">
+            <span class="text-xs font-semibold text-gray-500 mr-2 theme-target-text hidden sm:inline">Questions:</span>
+            <div id="nav-buttons-container" class="flex space-x-2"></div>
+        </div>
+
+        <!-- Submit Button -->
+        <div>
+            <button onclick="submitTest()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg font-semibold text-sm transition-all shadow-sm flex items-center space-x-2">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Finish Test</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- CONTEXT MENU FOR HIGHLIGHTING -->
+    <div id="highlight-menu" class="hidden absolute bg-gray-900 text-white text-xs rounded shadow-lg py-1 px-2 z-50 flex space-x-2">
+        <button onclick="highlightSelection()" class="hover:text-yellow-300 flex items-center space-x-1">
+            <i class="fa-solid fa-highlighter text-yellow-400"></i>
+            <span>Highlight</span>
+        </button>
+        <span class="text-gray-500">|</span>
+        <button onclick="clearHighlights()" class="hover:text-red-300 flex items-center space-x-1">
+            <i class="fa-solid fa-eraser"></i>
+            <span>Clear All</span>
+        </button>
+    </div>
+
+    <!-- EVALUATION / RESULT MODAL -->
+    <div id="result-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white theme-target-bg rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-gray-200 overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-gray-200 flex justify-between items-center bg-blue-50 theme-target-bg">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900 theme-target-text">Test Score & Feedback</h2>
+                    <p class="text-xs text-gray-600 theme-target-text">Pedestrians Only: How Traffic-Free Shopping Streets Developed</p>
+                </div>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold px-2">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-6 overflow-y-auto space-y-6 custom-scrollbar flex-1">
+                <!-- Score Cards -->
+                <div class="grid grid-cols-3 gap-4 text-center">
+                    <div class="p-3 rounded-xl bg-blue-50 border border-blue-100 theme-target-bg">
+                        <span class="text-xs text-gray-500 uppercase font-semibold block theme-target-text">Score</span>
+                        <span id="score-text" class="text-2xl font-black text-blue-600">0 / 6</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-green-50 border border-green-100 theme-target-bg">
+                        <span class="text-xs text-gray-500 uppercase font-semibold block theme-target-text">Percentage</span>
+                        <span id="percentage-text" class="text-2xl font-black text-green-600">0%</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-purple-50 border border-purple-100 theme-target-bg">
+                        <span class="text-xs text-gray-500 uppercase font-semibold block theme-target-text">CEFR / Band</span>
+                        <span id="cefr-text" class="text-2xl font-black text-purple-600">-</span>
+                    </div>
+                </div>
+
+                <!-- Detailed Answers List -->
+                <div>
+                    <h3 class="font-bold text-gray-800 mb-3 theme-target-text">Detailed Explanation & Text Proof</h3>
+                    <div id="answers-review-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-4 border-t border-gray-200 flex justify-between items-center bg-gray-50 theme-target-bg">
+                <a href="https://t.me/Ollohberdi_CEFR" target="_blank" class="text-xs text-blue-600 hover:underline font-medium flex items-center space-x-1">
+                    <i class="fa-brands fa-telegram"></i>
+                    <span>More materials at @Ollohberdi_CEFR</span>
+                </a>
+                <button onclick="closeModal()" class="bg-gray-800 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-gray-900 transition">
+                    Close Review
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Objects
+        const headingLabels = {
+            'A': 'Facing Local Opposition',
+            'B': 'Some Reasons for Success',
+            'C': 'Winners And Losers',
+            'D': 'A Need for Change',
+            'E': 'An Experiment That Went Wrong',
+            'F': 'An Idea from Ancient History',
+            'G': 'North America Learns from Europe',
+            'H': 'Environmental Benefits of Car-Free Zones'
+        };
+
+        const answersData = {
+            1: { answer: 'F', title: 'Question 1: Paragraph I' },
+            2: { answer: 'D', title: 'Question 2: Paragraph II' },
+            3: { answer: 'A', title: 'Question 3: Paragraph III' },
+            4: { answer: 'G', title: 'Question 4: Paragraph IV' },
+            5: { answer: 'C', title: 'Question 5: Paragraph V' },
+            6: { answer: 'H', title: 'Question 6: Paragraph VI' }
+        };
+
+        const explanationsData = {
+            1: {
+                quote: "\"During the Middle Ages, traffic-free shopping areas known as souks were built... As far back as 2,000 years ago, road traffic was banned from central Rome...\"",
+                explanation: "Paragraph I describes historical precedents dating back 2,000 years to ancient Rome and the Middle Ages."
+            },
+            2: {
+                quote: "\"Dirty exhaust fumes from cars and the risks involved... were beginning to make shopping an unpleasant and dangerous experience. Many believed the time was right for experimenting...\"",
+                explanation: "Paragraph II outlines how traffic dangers and air pollution necessitated a new approach to shopping streets."
+            },
+            3: {
+                quote: "\"At first, there was resistance from shopkeepers... there were even noisy demonstrations, as many shopkeepers predicted they would lose customers.\"",
+                explanation: "Paragraph III deals directly with the opposition and protests from local business owners."
+            },
+            4: {
+                quote: "\"Shopkeepers in Minneapolis, USA, were so impressed when they learnt this [European sales statistics] that they even offered to pay...\"",
+                explanation: "Paragraph IV shows how American shopkeepers observed European successes and adopted the concept."
+            },
+            5: {
+                quote: "\"...many shops, especially those selling things like clothes, food... prospered. Unfortunately, it wasn't good news for everyone, as shops selling furniture... saw their sales drop.\"",
+                explanation: "Paragraph V contrasts the thriving businesses ('winners') with those that struggled and had to relocate ('losers')."
+            },
+            6: {
+                quote: "\"...significantly lower levels of air pollution... noise levels in these zones drop dramatically... cleaner air, reduced greenhouse gas emissions...\"",
+                explanation: "Paragraph VI highlights environmental and health improvements like lower pollution and reduced noise."
+            }
+        };
+
+        let userAnswers = { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '' };
+        let flaggedQuestions = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+        let timerSeconds = 3600; // 60 minutes
+        let timerInterval = null;
+        let isTimerRunning = true;
+
+        // On Load Initializer
+        window.onload = function() {
+            initNavigationButtons();
+            startTimer();
+            setupResizer();
+            setupTextSelection();
+        };
+
+        // Render Question Buttons in Footer
+        function initNavigationButtons() {
+            const container = document.getElementById('nav-buttons-container');
+            container.innerHTML = '';
+
+            for (let q = 1; q <= 6; q++) {
+                const btn = document.createElement('button');
+                btn.id = `nav-item-${q}`;
+                btn.onclick = () => scrollToQuestion(q);
+                btn.className = `nav-btn w-8 h-8 rounded-lg text-xs font-bold border border-gray-300 flex items-center justify-center relative transition-all theme-target-bg bg-gray-100 text-gray-600 hover:border-blue-500`;
+                
+                btn.innerHTML = `
+                    <span>${q}</span>
+                    <span id="nav-flag-${q}" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border border-white"></span>
+                `;
+                container.appendChild(btn);
+            }
+        }
+
+        function scrollToQuestion(qNum) {
+            const el = document.getElementById(`q${qNum}-wrapper`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // Save Answer
+        function saveAnswer(qNum, value) {
+            userAnswers[qNum] = value;
+            updateNavState(qNum);
+        }
+
+        // Flag Question
+        function toggleFlag(qNum) {
+            flaggedQuestions[qNum] = !flaggedQuestions[qNum];
+            const flagBtn = document.getElementById(`flag-btn-${qNum}`);
+            const flagDot = document.getElementById(`nav-flag-${qNum}`);
+
+            if (flaggedQuestions[qNum]) {
+                flagBtn.classList.add('bg-red-50', 'text-red-600', 'border-red-300');
+                flagDot.classList.remove('hidden');
+            } else {
+                flagBtn.classList.remove('bg-red-50', 'text-red-600', 'border-red-300');
+                flagDot.classList.add('hidden');
+            }
+            updateNavState(qNum);
+        }
+
+        function updateNavState(qNum) {
+            const navBtn = document.getElementById(`nav-item-${qNum}`);
+            const answered = userAnswers[qNum] !== '';
+
+            if (answered) {
+                navBtn.classList.remove('bg-gray-100', 'text-gray-600');
+                navBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+            } else {
+                navBtn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+                navBtn.classList.add('bg-gray-100', 'text-gray-600');
+            }
+        }
+
+        // Timer Functions
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (isTimerRunning && timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function toggleTimer() {
+            isTimerRunning = !isTimerRunning;
+            const icon = document.getElementById('timer-icon');
+            icon.className = isTimerRunning ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timer-display').innerText = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // Accessibility Settings
+        function setFontSize(sizeClass) {
+            document.body.classList.remove('fs-small', 'fs-normal', 'fs-large');
+            document.body.classList.add(sizeClass);
+        }
+
+        function setTheme(themeClass) {
+            document.body.classList.remove('theme-standard', 'theme-c1', 'theme-c2');
+            document.body.classList.add(themeClass);
+        }
+
+        // Split-Screen Resizer
+        function setupResizer() {
+            const resizer = document.getElementById('resizer');
+            const leftPanel = document.getElementById('passage-panel');
+            const rightPanel = document.getElementById('questions-panel');
+            let isResizing = false;
+
+            resizer.addEventListener('mousedown', (e) => {
+                isResizing = true;
+                document.body.style.cursor = 'col-resize';
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!isResizing) return;
+                const containerWidth = document.getElementById('main-container').offsetWidth;
+                const leftWidth = (e.clientX / containerWidth) * 100;
+                if (leftWidth > 20 && leftWidth < 80) {
+                    leftPanel.style.width = `${leftWidth}%`;
+                    rightPanel.style.width = `${100 - leftWidth}%`;
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+            });
+        }
+
+        // Text Selection Highlight Tool
+        function setupTextSelection() {
+            const passage = document.getElementById('passage-panel');
+            const menu = document.getElementById('highlight-menu');
+
+            passage.addEventListener('mouseup', (e) => {
+                const selection = window.getSelection();
+                if (selection.toString().trim().length > 0) {
+                    menu.style.left = `${e.pageX}px`;
+                    menu.style.top = `${e.pageY - 35}px`;
+                    menu.classList.remove('hidden');
+                } else {
+                    menu.classList.add('hidden');
+                }
+            });
+
+            document.addEventListener('mousedown', (e) => {
+                if (!menu.contains(e.target) && !passage.contains(e.target)) {
+                    menu.classList.add('hidden');
+                }
+            });
+        }
+
+        function highlightSelection() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount) return;
+
+            const range = selection.getRangeAt(0);
+            const span = document.createElement('span');
+            span.className = 'highlighted-text';
+            
+            try {
+                range.surroundContents(span);
+            } catch (err) {
+                console.warn('Selection spans across multiple elements.');
+            }
+            
+            document.getElementById('highlight-menu').classList.add('hidden');
+            selection.removeAllRanges();
+        }
+
+        function clearHighlights() {
+            const highlights = document.querySelectorAll('.highlighted-text');
+            highlights.forEach(el => {
+                const parent = el.parentNode;
+                while (el.firstChild) parent.insertBefore(el.firstChild, el);
+                parent.removeChild(el);
+            });
+            document.getElementById('highlight-menu').classList.add('hidden');
+        }
+
+        // Evaluation Submission
+        function submitTest() {
+            let score = 0;
+            const total = 6;
+            const reviewList = document.getElementById('answers-review-list');
+            reviewList.innerHTML = '';
+
+            for (let q = 1; q <= 6; q++) {
+                const userVal = userAnswers[q] || '';
+                const correctVal = answersData[q].answer;
+                const isCorrect = userVal === correctVal;
+
+                if (isCorrect) score++;
+
+                const userText = userVal ? `${userVal}) ${headingLabels[userVal]}` : '(Not Answered)';
+                const correctText = `${correctVal}) ${headingLabels[correctVal]}`;
+
+                const reviewCard = document.createElement('div');
+                reviewCard.className = `p-4 rounded-xl border ${isCorrect ? 'border-green-200 bg-green-50/50' : 'border-red-200 bg-red-50/50'} theme-target-bg`;
+                
+                reviewCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-sm text-gray-800 theme-target-text">${answersData[q].title}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isCorrect ? 'bg-green-200 text-green-800' : 'bg-red-200 text-red-800'}">
+                            ${isCorrect ? 'Correct' : 'Incorrect'}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-1 text-xs mb-3">
+                        <div><strong class="text-gray-600 theme-target-text">Your Choice:</strong> <span class="${isCorrect ? 'text-green-700 font-bold' : 'text-red-600 font-bold'}">${userText}</span></div>
+                        <div><strong class="text-gray-600 theme-target-text">Correct Choice:</strong> <span class="text-gray-900 font-bold theme-target-text">${correctText}</span></div>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-lg border border-gray-200 text-xs text-gray-700 theme-target-bg theme-target-text space-y-1">
+                        <p class="italic text-gray-600">${explanationsData[q].quote}</p>
+                        <p class="font-medium text-gray-800">${explanationsData[q].explanation}</p>
+                    </div>
+                `;
+                reviewList.appendChild(reviewCard);
+            }
+
+            const percentage = Math.round((score / total) * 100);
+            let cefr = 'B1 (5.0)';
+            if (score === 6) cefr = 'C1 (7.0 - 8.0)';
+            else if (score >= 4) cefr = 'B2 (6.0 - 6.5)';
+
+            document.getElementById('score-text').innerText = `${score} / ${total}`;
+            document.getElementById('percentage-text').innerText = `${percentage}%`;
+            document.getElementById('cefr-text').innerText = cefr;
+
+            document.getElementById('result-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('result-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

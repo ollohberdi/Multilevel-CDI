@@ -1,0 +1,7 @@
+{
+  "name": "Multilevel CDI — Uzbekistan Language Exam Prep",
+  "description": "Computer-Delivered (CDI) Multilevel CEFR exam preparation platform for students in Uzbekistan, featuring Reading Parts 1–5 practice, Full Reading Mock Exams, and interactive Speaking Mock Tests with combined downloadable audio.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

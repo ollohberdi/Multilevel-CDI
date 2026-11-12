@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IELTS Reading – Sleep</title>
+<style>
+:root{--bar:#1f2a37;--line:#c9ced6;--bg:#fff;--ink:#1a1a1a;--acc:#0b5cab;--fs:16px}
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#e9ecf0;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%}
+header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:16px;padding:8px 16px;font-size:14px}
+header b{font-size:16px}header .sp{flex:1}
+header button{background:#2f3d4d;color:#fff;border:1px solid #4a5a6c;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:13px}
+header button:hover{background:#3d4f63}
+#timer{font-variant-numeric:tabular-nums;font-size:18px;font-weight:bold;background:#0f161e;padding:4px 12px;border-radius:4px}
+#timer.low{color:#ff8a80}
+#sub{background:#f3f5f8;border-bottom:1px solid var(--line);padding:8px 16px;font-size:14px}
+#main{flex:1;display:flex;min-height:0;position:relative}
+.pane{overflow-y:auto;background:var(--bg);padding:22px 28px;font-size:var(--fs);line-height:1.6;min-width:180px}
+#left{width:50%}#right{flex:1}
+#div{width:10px;cursor:col-resize;background:var(--line);position:relative;flex:none;user-select:none}
+#div:hover,#div.drag{background:var(--acc)}
+#div::after{content:"◂▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;color:#fff;background:#6b7785;border-radius:8px;padding:6px 1px;writing-mode:vertical-lr}
+h1{font-size:1.35em;margin:0 0 6px}h2{font-size:1.1em;margin:0 0 14px;font-weight:normal;font-style:italic;color:#444}
+.pane p{margin:0 0 1em}
+.grp{background:#eef3f9;border-left:4px solid var(--acc);padding:10px 14px;margin:0 0 16px;border-radius:0 4px 4px 0}
+.q{padding:12px 0;border-bottom:1px solid #e5e8ec;scroll-margin-top:10px}
+.q.flag{background:#fff8e1}
+.qn{display:inline-block;min-width:26px;text-align:center;background:var(--bar);color:#fff;border-radius:50%;padding:2px 0;margin-right:8px;font-size:.85em;font-weight:bold}
+.opts{margin:8px 0 0 34px;display:flex;gap:18px;flex-wrap:wrap}
+.opts.v{flex-direction:column;gap:6px}.opts label{cursor:pointer;display:flex;align-items:center;gap:5px}
+.flg{float:right;background:none;border:1px solid var(--line);border-radius:4px;cursor:pointer;font-size:.8em;padding:2px 8px;color:#555}
+.flag .flg{background:#ffd54f;border-color:#e0a800;color:#000}
+.notes ul{margin:4px 0 12px 0;padding-left:22px}.notes li{margin:8px 0}
+input[type=text]{font-size:1em;border:1px solid #7a8794;border-radius:3px;padding:3px 8px;width:170px}
+input[type=text]:focus{outline:2px solid var(--acc)}
+mark{background:#ffe066;color:inherit;cursor:pointer;padding:0}
+#menu{position:fixed;display:none;background:#222;border-radius:6px;padding:4px;z-index:50;box-shadow:0 3px 10px #0006}
+#menu button{background:none;border:0;color:#fff;padding:6px 12px;cursor:pointer;font-size:14px}#menu button:hover{background:#444}
+footer{background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px 12px}
+#nav{flex:1;display:flex;gap:6px;flex-wrap:wrap}
+#nav button{width:34px;height:34px;border:1px solid #8b95a1;background:#fff;border-radius:4px;cursor:pointer;font-size:14px;position:relative}
+#nav button.ans{background:#dbe9f7;border-color:var(--acc);font-weight:bold}
+#nav button.cur{outline:3px solid var(--acc);outline-offset:1px}
+#nav button.fl::after{content:"⚑";position:absolute;top:-8px;right:-4px;color:#e08a00;font-size:14px}
+.arr{background:var(--acc);color:#fff;border:0;border-radius:4px;padding:8px 16px;cursor:pointer;font-size:15px}
+.arr:disabled{background:#9aa5b1;cursor:default}
+#sub2{background:#2e7d32}
+#res{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99}
+#res .box{background:#fff;border-radius:8px;padding:22px 28px;max-width:640px;max-height:85vh;overflow:auto;width:92%}
+#res table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}#res td,#res th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.ok{color:#1b7a2b;font-weight:bold}.no{color:#c62828;font-weight:bold}
+.rv .q.ok{background:#e8f5e9}.rv .q.no{background:#ffebee}
+</style></head><body>
+<div id="app">
+<header><b>IELTS</b><span>Reading &nbsp;|&nbsp; Test taker</span><span class="sp"></span>
+<span>Text size</span><button onclick="fs(-1)">A−</button><button onclick="fs(1)">A+</button>
+<button onclick="resetSplit()">Reset layout</button><button id="clr" onclick="clearAll()">Clear highlights</button>
+<button id="sub2" onclick="submitTest()" style="background:#2e7d32">Submit</button></header>
+<div id="sub"><b>Part 1</b> &nbsp; Read the text and answer questions 1–9.</div>
+<div id="main">
+<section class="pane" id="left" tabindex="0">
+<h1>Sleep</h1>
+<p>Ask almost any teenager why they are tired, and the answer will be the same: school starts too early. Parents tend to roll their eyes. "In my day we got up at six and thought nothing of it," they say. Yet the evidence suggests that teenagers are not being lazy; they are being asked to work against their own biology. During puberty, the body's internal clock shifts by roughly two hours, so that melatonin, the hormone that makes us sleepy, is released much later in the evening. A sixteen-year-old who is still wide awake at ten o'clock is not necessarily misbehaving. She may simply be unable to fall asleep.</p>
+<p>The consequences are considerable. Medical authorities recommend eight to ten hours of sleep for adolescents, but surveys suggest that fewer than a third of them achieve it on school nights. Chronic sleep loss is associated with poorer concentration, higher rates of anxiety and depression, and a greater risk of accidents among newly qualified drivers. When a number of school districts in the United States delayed their start times by about an hour, researchers recorded modest improvements in attendance and grades, although the effect on test scores varied considerably from school to school.</p>
+<p>Not everyone is convinced. Critics argue that later starts disrupt family routines, push after-school sports into the evening, and create expensive problems for bus schedules. One school principal I interviewed insisted, "Teenagers will simply stay up later, so nothing will change." Yet the data do not support this. In schools that changed their timetables, students slept on average 45 minutes longer, rather than moving their bedtimes later by the same amount.</p>
+<p>Some districts have gone further than simply moving the bell. In one county, administrators spent a year consulting parents, drivers and coaches before changing anything, and they introduced the new timetable in stages. Early complaints about transport faded once the bus routes were redesigned, and several head teachers later admitted that their worst fears had not been realised. Still, the experience was not uniformly positive. Staff in some schools reported that the extra morning hour was quickly absorbed by longer lunch breaks or late-arriving students, which suggests that how a change is introduced may matter as much as the change itself.</p>
+<p>Of course, no timetable can solve everything. Screens, homework and part-time jobs all steal hours from the night, and teenagers themselves bear some responsibility for their habits. But if a simple administrative change can improve health and learning at almost no cost to the individual, it is difficult to justify ignoring it. Schools exist to help young people thrive; it makes little sense to begin each day by working against their bodies.</p>
+</section>
+<div id="div" title="Drag to widen or narrow"></div>
+<section class="pane" id="right" tabindex="0"><div id="qs"></div></section>
+</div>
+<footer><div id="nav"></div>
+<button class="arr" id="prev" onclick="go(cur-1)">◀ Back</button><button class="arr" id="next" onclick="go(cur+1)">Next ▶</button></footer>
+</div>
+<div id="menu"><button id="mh">Highlight</button><button id="mc">Clear</button></div>
+<div id="res"><div class="box" id="resbox"></div></div>
+<script>
+const N=9;
+const MC=[["The author suggests that a teenager who cannot sleep at ten o'clock is ...",["behaving badly","probably affected by a natural change in the body","using too many screens","suffering from an illness"]],
+["According to surveys, most teenagers ...",["sleep more than ten hours a night","do not get enough sleep on school nights","go to bed before ten o'clock","sleep well at weekends"]],
+["After some US school districts started lessons later, researchers found ...",["better test scores in every school","slightly better attendance and grades","no changes at all","fewer road accidents"]],
+["In the third paragraph, by saying 'this', the author refers to the idea that ...",["family routines will be disrupted","bus schedules will become expensive","sports will be moved to the evening","teenagers will just go to bed later"]]];
+const TF=["Parents usually sympathise with teenagers' complaints about early school starts.","During adolescence, the time when the body naturally becomes sleepy moves about two hours later.","Teenagers in Europe sleep less than teenagers in the United States.","In schools with later starts, students' bedtimes moved later by 45 minutes.","The author believes that changing school hours costs individuals very little."];
+const KEY={1:"B",2:"B",3:"B",4:"D",5:"B",6:"A",7:"C",8:"B",9:"A"};
+const L=["A","B","C","D"],T3=["True","False","No Information"];
+const A={},F={};let cur=1;
+const fl=n=>`<button class="flg" onclick="flag(${n})">⚑ Review</button>`;
+let h=`<div class="grp"><b>Questions 1–4</b><br>For questions 1–4, choose the correct answer <b>A, B, C, or D</b>.</div>`;
+MC.forEach((q,i)=>{const n=i+1;h+=`<div class="q" id="q${n}">${fl(n)}<span class="qn">${n}</span>${q[0]}<div class="opts v">${q[1].map((o,j)=>`<label><input type="radio" name="r${n}" value="${L[j]}"> ${L[j]}) ${o}</label>`).join("")}</div></div>`});
+h+=`<div class="grp" style="margin-top:22px"><b>Questions 5–9</b><br>For questions 5–9, decide if the following statements agree with the information given in the text. Choose <b>A) True</b>, <b>B) False</b>, or <b>C) No Information</b>.</div>`;
+TF.forEach((t,i)=>{const n=i+5;h+=`<div class="q" id="q${n}">${fl(n)}<span class="qn">${n}</span>${t}<div class="opts">${T3.map((o,j)=>`<label><input type="radio" name="r${n}" value="${L[j]}"> ${L[j]}) ${o}</label>`).join("")}</div></div>`});
+document.getElementById("qs").innerHTML=h;
+const nav=document.getElementById("nav");
+for(let i=1;i<=N;i++){const b=document.createElement("button");b.textContent=i;b.id="nb"+i;b.onclick=()=>go(i);nav.appendChild(b)}
+function paint(){for(let i=1;i<=N;i++){const b=document.getElementById("nb"+i);b.className=(A[i]?"ans ":"")+(F[i]?"fl ":"")+(i==cur?"cur":"");document.getElementById("q"+i).classList.toggle("flag",!!F[i])}
+prev.disabled=cur<=1;next.disabled=cur>=N}
+function go(n){if(n<1||n>N)return;cur=n;const e=document.getElementById("q"+n);right.scrollTo({top:e.offsetTop-right.offsetTop-10,behavior:"smooth"});paint()}
+function flag(n){F[n]=!F[n];paint()}
+qs.addEventListener("change",e=>{const t=e.target;if(t.type==="radio"){A[+t.name.slice(1)]=t.value}paint()});
+qs.addEventListener("input",e=>{const t=e.target;if(t.dataset.n){A[+t.dataset.n]=t.value.trim();paint()}});
+qs.addEventListener("focusin",e=>{const q=e.target.closest(".q");if(q){cur=+q.id.slice(1);paint()}});
+// font size
+let size=16;function fs(d){size=Math.max(12,Math.min(28,size+d*2));document.documentElement.style.setProperty("--fs",size+"px")}
+// resizable split
+const dv=document.getElementById("div");let drag=false;
+dv.addEventListener("mousedown",e=>{drag=true;dv.classList.add("drag");document.body.style.userSelect="none";e.preventDefault()});
+addEventListener("mousemove",e=>{if(!drag)return;const r=main.getBoundingClientRect();let w=e.clientX-r.left;w=Math.max(180,Math.min(r.width-190,w));left.style.width=w+"px"});
+addEventListener("mouseup",()=>{drag=false;dv.classList.remove("drag");document.body.style.userSelect=""});
+function resetSplit(){left.style.width="50%"}
+// highlighting
+const menu=document.getElementById("menu");let selR=null,selMark=null;
+function wrap(r){const root=r.commonAncestorContainer.nodeType==3?r.commonAncestorContainer.parentNode:r.commonAncestorContainer;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];
+while(w.nextNode()){const n=w.currentNode;if(r.intersectsNode(n)&&n.parentNode.tagName!=="MARK"&&!n.parentNode.closest("button,#menu"))ns.push(n)}
+ns.forEach(n=>{const s=n===r.startContainer?r.startOffset:0,e=n===r.endContainer?r.endOffset:n.length;if(s>=e)return;const x=document.createRange();x.setStart(n,s);x.setEnd(n,e);if(!x.toString().trim())return;x.surroundContents(document.createElement("mark"))})}
+function unmark(m){const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()}
+function show(x,y,hl){menu.style.left=Math.min(x,innerWidth-170)+"px";menu.style.top=Math.max(4,y-44)+"px";menu.style.display="block";mh.style.display=hl?"":"none"}
+document.addEventListener("mouseup",e=>{if(menu.contains(e.target))return;setTimeout(()=>{const s=getSelection();
+if(s.rangeCount&&!s.isCollapsed&&(left.contains(s.anchorNode)||right.contains(s.anchorNode))&&!(s.anchorNode.parentNode.closest&&s.anchorNode.parentNode.closest("input"))){selR=s.getRangeAt(0).cloneRange();selMark=null;const b=selR.getBoundingClientRect();show(b.left+b.width/2-60,b.top,true)}
+else if(e.target.tagName==="MARK"){selMark=e.target;selR=null;show(e.clientX-40,e.clientY,false)}
+else menu.style.display="none"},0)});
+mh.onclick=()=>{if(selR){wrap(selR);getSelection().removeAllRanges()}menu.style.display="none"};
+mc.onclick=()=>{if(selMark)unmark(selMark);else if(selR){const root=selR.commonAncestorContainer.nodeType==3?selR.commonAncestorContainer.parentNode:selR.commonAncestorContainer;[...root.querySelectorAll("mark")].filter(m=>selR.intersectsNode(m)).forEach(unmark);if(root.tagName==="MARK")unmark(root)}getSelection().removeAllRanges();menu.style.display="none"};
+function clearAll(){document.querySelectorAll("mark").forEach(unmark)}
+// submit
+function ok(n){const a=(A[n]||"").toString().toLowerCase().trim(),k=KEY[n];return Array.isArray(k)?k.includes(a):a===k.toLowerCase()}
+function submitTest(auto){const un=[];for(let i=1;i<=N;i++)if(!A[i])un.push(i);
+if(!auto&&un.length&&!confirm("You have not answered: "+un.join(", ")+".\nSubmit anyway?"))return;
+let sc=0,rows="";
+for(let i=1;i<=N;i++){const g=ok(i);if(g)sc++;const k=Array.isArray(KEY[i])?KEY[i][0]:KEY[i];rows+=`<tr><td>${i}</td><td>${A[i]||"—"}</td><td>${k}</td><td class="${g?"ok":"no"}">${g?"✔":"✘"}</td></tr>`;document.getElementById("q"+i).classList.add(g?"ok":"no")}
+document.getElementById("qs").parentNode.classList.add("rv");qs.querySelectorAll("input").forEach(x=>x.disabled=true);
+resbox.innerHTML=`<h2 style="font-style:normal;color:#000">Your score: ${sc} / 9</h2><table><tr><th>Q</th><th>Your answer</th><th>Correct</th><th></th></tr>${rows}</table><button class="arr" onclick="res.style.display='none'">Review answers</button>`;
+res.style.display="flex";sub2.disabled=true}
+paint();
+</script></body></html>
