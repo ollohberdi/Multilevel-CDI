@@ -109,3 +109,20 @@ export interface TestEvaluationSummary {
   partBreakdowns: PartScoreBreakdown[];
   questionResults: EvaluatedQuestionResult[];
 }
+
+export interface StudentCertificateResult {
+  id: string;
+  studentName: string;
+  examDate: string;
+  listeningScore: number;
+  readingScore: number;
+  writingScore: number;
+  speakingScore: number;
+  overallScore: number;
+  cefrLevel: 'C1' | 'B2' | 'B1';
+  ieltsEquivalent: string;
+  certificateImageUrl?: string;
+  teacherNote?: string;
+  createdAt: string;
+}
+

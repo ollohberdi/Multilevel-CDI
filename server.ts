@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { INITIAL_STUDENT_RESULTS } from './src/data/studentResults';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1093,6 +1094,11 @@ Provide a fair, accurate evaluation that reflects this specific speaker's true l
       );
       res.json(fallbackEvaluation);
     }
+  });
+
+  // Read-only Official Student Certificate Results endpoint
+  app.get('/api/student-results', (_req, res) => {
+    res.json({ results: INITIAL_STUDENT_RESULTS });
   });
 
   if (process.env.NODE_ENV !== 'production') {

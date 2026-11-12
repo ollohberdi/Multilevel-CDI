@@ -19,6 +19,7 @@ import { pickRandomPartTest } from './utils/scoring';
 import { TopNav } from './components/TopNav';
 import { ReadingPracticeHub } from './components/ReadingPracticeHub';
 import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
+import { StudentResultsHub } from './components/StudentResultsHub';
 import { SectionPreviewPanel } from './components/SectionPreviewPanel';
 import { CDITestEnvironment } from './components/CDITestEnvironment';
 import { EvaluationModal } from './components/EvaluationModal';
@@ -146,17 +147,13 @@ export default function App() {
         {activeTab === 'speaking' && <SpeakingPracticeHub />}
 
         {activeTab === 'history' && (
-          <ReadingPracticeHub
-            allTests={READING_PART_TESTS}
-            fullMockExams={FULL_READING_MOCK_EXAMS}
+          <StudentResultsHub
             attempts={attempts}
-            onSelectSection={(sec) => setActiveTab(sec)}
+            fullMockExams={FULL_READING_MOCK_EXAMS}
             onStartPartByNumber={handleStartPartByNumber}
-            onStartSpecificPartTest={handleStartSpecificPartTest}
             onStartFullTest={handleStartFullTest}
             onReviewAttempt={(att) => setReviewingAttempt(att)}
             onClearHistory={handleClearHistory}
-            showHistoryOnly
           />
         )}
 
