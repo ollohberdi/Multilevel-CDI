@@ -14,6 +14,8 @@ import {
   XCircle,
   BarChart3,
   AlertTriangle,
+  Link2,
+  Check,
 } from 'lucide-react';
 import {
   CDIFontSize,
@@ -29,11 +31,13 @@ import {
   isAnswerCorrect,
 } from '../utils/scoring';
 import { EvaluationModal } from './EvaluationModal';
+import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
 
 interface CDITestEnvironmentProps {
   mode: 'part_random' | 'full_test';
   parts: ReadingPartTest[];
   sessionTitle?: string;
+  mockExamId?: string;
   onExit: () => void;
   onCompleteEvaluation: (summary: TestEvaluationSummary) => void;
 }
@@ -42,6 +46,7 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
   mode,
   parts,
   sessionTitle,
+  mockExamId,
   onExit,
   onCompleteEvaluation,
 }) => {
@@ -80,6 +85,17 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
   const [showEvaluationModal, setShowEvaluationModal] =
     useState<boolean>(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState<boolean>(false);
+  const [linkCopied, setLinkCopied] = useState<boolean>(false);
+
+  const handleCopyCurrentTestLink = async () => {
+    const shareUrl =
+      mode === 'full_test'
+        ? buildShareUrl({ mock: mockExamId || 'full-mock-1' })
+        : buildShareUrl({ test: activePart.id });
+    await copyTextToClipboard(shareUrl);
+    setLinkCopied(true);
+    window.setTimeout(() => setLinkCopied(false), 2200);
+  };
 
   // Highlighting context menu state
   const [highlightMenu, setHighlightMenu] = useState<{
@@ -556,6 +572,29 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
             <span aria-hidden="true">·</span>
             <span className="truncate max-w-xs">{activePart.title}</span>
           </div>
+
+          <button
+            type="button"
+            onClick={handleCopyCurrentTestLink}
+            title="Copy direct link to this Reading test"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg border transition-colors cursor-pointer ${
+              linkCopied
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+            }`}
+          >
+            {linkCopied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-emerald-700" />
+                <span>Link Copied!</span>
+              </>
+            ) : (
+              <>
+                <Link2 className="w-3.5 h-3.5" />
+                <span>Copy Test Link</span>
+              </>
+            )}
+          </button>
         </div>
 
         {/* Right: Timer + Font Size + Contrast Themes + Clear Highlights */}

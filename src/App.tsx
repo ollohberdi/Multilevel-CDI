@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   ExamSectionId,
   ReadingPartNumber,
@@ -15,7 +15,9 @@ import {
   FullReadingMockExam,
   READING_PART_TESTS,
 } from './data/readingTests';
+import { SPEAKING_MOCK_TESTS } from './data/speakingTests';
 import { pickRandomPartTest } from './utils/scoring';
+import { syncBrowserUrl } from './utils/shareLink';
 import { TopNav } from './components/TopNav';
 import { ReadingPracticeHub } from './components/ReadingPracticeHub';
 import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
@@ -26,15 +28,107 @@ import { EvaluationModal } from './components/EvaluationModal';
 
 const STORAGE_KEY = 'multilevel_cdi_attempts_v1';
 
-export default function App() {
-  const [activeTab, setActiveTab] = useState<ExamSectionId | 'history'>('reading');
+interface ActiveReadingSession {
+  mode: 'part_random' | 'full_test';
+  parts: ReadingPartTest[];
+  sessionTitle?: string;
+  mockExamId?: string;
+}
 
-  // Active CDI test session (null when on dashboard/hub)
-  const [activeSession, setActiveSession] = useState<{
-    mode: 'part_random' | 'full_test';
-    parts: ReadingPartTest[];
-    sessionTitle?: string;
-  } | null>(null);
+function parseRouteFromLocation(): {
+  tab: ExamSectionId | 'history';
+  session: ActiveReadingSession | null;
+  speakingMockId: string | null;
+} {
+  const params = new URLSearchParams(window.location.search);
+  const testId = params.get('test');
+  const mockId = params.get('mock');
+  const speakingId = params.get('speaking');
+  const tabParam = params.get('tab');
+
+  if (testId) {
+    const matchedTest = READING_PART_TESTS.find((t) => t.id === testId);
+    if (matchedTest) {
+      return {
+        tab: 'reading',
+        session: {
+          mode: 'part_random',
+          parts: [matchedTest],
+        },
+        speakingMockId: null,
+      };
+    }
+  }
+
+  if (mockId) {
+    const matchedMock =
+      FULL_READING_MOCK_EXAMS.find((m) => m.id === mockId) ??
+      FULL_READING_MOCK_EXAMS[0];
+    if (matchedMock) {
+      return {
+        tab: 'reading',
+        session: {
+          mode: 'full_test',
+          parts: matchedMock.parts,
+          sessionTitle: `${matchedMock.title} (Parts 1–5)`,
+          mockExamId: matchedMock.id,
+        },
+        speakingMockId: null,
+      };
+    }
+  }
+
+  if (speakingId) {
+    const matchedSpeaking = SPEAKING_MOCK_TESTS.find(
+      (s) => s.id === speakingId
+    );
+    if (matchedSpeaking) {
+      return {
+        tab: 'speaking',
+        session: null,
+        speakingMockId: matchedSpeaking.id,
+      };
+    }
+  }
+
+  if (
+    tabParam === 'speaking' ||
+    tabParam === 'listening' ||
+    tabParam === 'writing'
+  ) {
+    return {
+      tab: tabParam,
+      session: null,
+      speakingMockId: null,
+    };
+  }
+
+  if (tabParam === 'results' || tabParam === 'history') {
+    return {
+      tab: 'history',
+      session: null,
+      speakingMockId: null,
+    };
+  }
+
+  return {
+    tab: 'reading',
+    session: null,
+    speakingMockId: null,
+  };
+}
+
+export default function App() {
+  const initialRoute = parseRouteFromLocation();
+
+  const [activeTab, setActiveTab] = useState<ExamSectionId | 'history'>(
+    initialRoute.tab
+  );
+  const [activeSession, setActiveSession] =
+    useState<ActiveReadingSession | null>(initialRoute.session);
+  const [activeSpeakingMockId, setActiveSpeakingMockId] = useState<
+    string | null
+  >(initialRoute.speakingMockId);
 
   // Track last opened test ID per part so consecutive sessions don't repeat the same passage
   const [lastPartTestIds, setLastPartTestIds] = useState<
@@ -63,6 +157,27 @@ export default function App() {
     }
   }, [attempts]);
 
+  // Listen for browser Back / Forward navigation (popstate)
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseRouteFromLocation();
+      setActiveTab(parsed.tab);
+      setActiveSession(parsed.session);
+      setActiveSpeakingMockId(parsed.speakingMockId);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleSelectTab = useCallback((nextTab: ExamSectionId | 'history') => {
+    setActiveTab(nextTab);
+    setActiveSession(null);
+    setActiveSpeakingMockId(null);
+    syncBrowserUrl({
+      tab: nextTab === 'history' ? 'results' : nextTab,
+    });
+  }, []);
+
   const handleStartPartByNumber = (partNumber: ReadingPartNumber) => {
     const chosenTest = pickRandomPartTest(
       READING_PART_TESTS,
@@ -77,6 +192,7 @@ export default function App() {
       mode: 'part_random',
       parts: [chosenTest],
     });
+    syncBrowserUrl({ test: chosenTest.id });
   };
 
   const handleStartSpecificPartTest = (test: ReadingPartTest) => {
@@ -88,6 +204,7 @@ export default function App() {
       mode: 'part_random',
       parts: [test],
     });
+    syncBrowserUrl({ test: test.id });
   };
 
   const handleStartFullTest = (exam?: FullReadingMockExam) => {
@@ -96,6 +213,15 @@ export default function App() {
       mode: 'full_test',
       parts: targetExam.parts,
       sessionTitle: `${targetExam.title} (Parts 1–5)`,
+      mockExamId: targetExam.id,
+    });
+    syncBrowserUrl({ mock: targetExam.id });
+  };
+
+  const handleExitReadingSession = () => {
+    setActiveSession(null);
+    syncBrowserUrl({
+      tab: activeTab === 'history' ? 'results' : activeTab,
     });
   };
 
@@ -115,7 +241,8 @@ export default function App() {
         mode={activeSession.mode}
         parts={activeSession.parts}
         sessionTitle={activeSession.sessionTitle}
-        onExit={() => setActiveSession(null)}
+        mockExamId={activeSession.mockExamId}
+        onExit={handleExitReadingSession}
         onCompleteEvaluation={handleCompleteEvaluation}
       />
     );
@@ -125,7 +252,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <TopNav
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         onStartFullTest={() => handleStartFullTest(FULL_READING_MOCK_EXAMS[0])}
       />
 
@@ -135,7 +262,7 @@ export default function App() {
             allTests={READING_PART_TESTS}
             fullMockExams={FULL_READING_MOCK_EXAMS}
             attempts={attempts}
-            onSelectSection={(sec) => setActiveTab(sec)}
+            onSelectSection={handleSelectTab}
             onStartPartByNumber={handleStartPartByNumber}
             onStartSpecificPartTest={handleStartSpecificPartTest}
             onStartFullTest={handleStartFullTest}
@@ -144,7 +271,12 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'speaking' && <SpeakingPracticeHub />}
+        {activeTab === 'speaking' && (
+          <SpeakingPracticeHub
+            initialMockId={activeSpeakingMockId}
+            onChangeActiveMockId={setActiveSpeakingMockId}
+          />
+        )}
 
         {activeTab === 'history' && (
           <StudentResultsHub
@@ -160,7 +292,7 @@ export default function App() {
         {(activeTab === 'listening' || activeTab === 'writing') && (
           <SectionPreviewPanel
             section={activeTab}
-            onReturnToReading={() => setActiveTab('reading')}
+            onReturnToReading={() => handleSelectTab('reading')}
           />
         )}
       </main>

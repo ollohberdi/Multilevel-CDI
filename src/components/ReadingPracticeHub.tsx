@@ -13,6 +13,8 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Link2,
+  Check,
 } from 'lucide-react';
 import {
   ExamSectionId,
@@ -25,6 +27,7 @@ import {
   FullReadingMockExam,
 } from '../data/readingTests';
 import { formatTimer } from '../utils/scoring';
+import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
 
 interface ReadingPracticeHubProps {
   allTests: ReadingPartTest[];
@@ -54,6 +57,21 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
   const [selectedPartFilter, setSelectedPartFilter] = useState<
     'all' | ReadingPartNumber
   >('all');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopyItemLink = async (
+    e: React.MouseEvent,
+    params: { test?: string; mock?: string },
+    itemId: string
+  ) => {
+    e.stopPropagation();
+    const url = buildShareUrl(params);
+    await copyTextToClipboard(url);
+    setCopiedId(itemId);
+    window.setTimeout(() => {
+      setCopiedId((prev) => (prev === itemId ? null : prev));
+    }, 2000);
+  };
 
   const recyclerRefs = useRef<Partial<Record<ReadingPartNumber, HTMLDivElement | null>>>({});
 
@@ -420,10 +438,31 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-700/60">
-                    <span className="text-xs text-slate-400">
-                      Standalone 5-Part Exam · B1–C1 Scale
-                    </span>
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-700/60 gap-2">
+                    <button
+                      type="button"
+                      onClick={(e) =>
+                        handleCopyItemLink(e, { mock: exam.id }, exam.id)
+                      }
+                      title="Copy direct link to this Full Reading Mock Exam"
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                        copiedId === exam.id
+                          ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700'
+                          : 'bg-slate-900/70 text-slate-300 border-slate-700 hover:text-white hover:border-slate-500'
+                      }`}
+                    >
+                      {copiedId === exam.id ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>Link Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Link2 className="w-3.5 h-3.5" />
+                          <span>Copy Link</span>
+                        </>
+                      )}
+                    </button>
                     <span className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-950 bg-white group-hover:bg-blue-50 rounded-lg transition-colors shadow-2xs">
                       <Play className="w-3.5 h-3.5 fill-current text-blue-700" />
                       <span>Start Full Test {exam.testNumber}</span>
@@ -642,9 +681,39 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
                               </div>
                             </div>
 
-                            <div className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold text-white bg-blue-700 group-hover:bg-blue-800 transition-colors shadow-2xs">
-                              <Play className="w-3 h-3 fill-current" />
-                              <span>Start Test {idx + 1}</span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={(e) =>
+                                  handleCopyItemLink(
+                                    e,
+                                    { test: testItem.id },
+                                    testItem.id
+                                  )
+                                }
+                                title={`Copy direct link to ${testItem.title}`}
+                                className={`inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+                                  copiedId === testItem.id
+                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+                                }`}
+                              >
+                                {copiedId === testItem.id ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                    <span>Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Link2 className="w-3.5 h-3.5" />
+                                    <span>Link</span>
+                                  </>
+                                )}
+                              </button>
+                              <div className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-bold text-white bg-blue-700 group-hover:bg-blue-800 transition-colors shadow-2xs">
+                                <Play className="w-3 h-3 fill-current" />
+                                <span>Start Test {idx + 1}</span>
+                              </div>
                             </div>
                           </div>
                         );

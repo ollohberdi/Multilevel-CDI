@@ -15,6 +15,8 @@ import {
   Upload,
   Loader2,
   Award,
+  Link2,
+  Check,
 } from 'lucide-react';
 import {
   SpeakingMockTest,
@@ -35,6 +37,11 @@ import {
   buildCompactAiEvaluationWav,
 } from '../utils/speakingAudio';
 import { formatTimer } from '../utils/scoring';
+import {
+  buildShareUrl,
+  copyTextToClipboard,
+  syncBrowserUrl,
+} from '../utils/shareLink';
 
 type StepPhase =
   | 'reading_prompt'
@@ -88,8 +95,37 @@ const normalizeVoicePcm = (samples: Float32Array): Float32Array => {
   return out;
 };
 
-export const SpeakingPracticeHub: React.FC = () => {
-  const [activeMock, setActiveMock] = useState<SpeakingMockTest | null>(null);
+interface SpeakingPracticeHubProps {
+  initialMockId?: string | null;
+  onChangeActiveMockId?: (mockId: string | null) => void;
+}
+
+export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
+  initialMockId,
+  onChangeActiveMockId,
+}) => {
+  const [activeMock, setActiveMock] = useState<SpeakingMockTest | null>(() => {
+    if (initialMockId) {
+      return (
+        SPEAKING_MOCK_TESTS.find((m) => m.id === initialMockId) ?? null
+      );
+    }
+    return null;
+  });
+  const [copiedSpeakingId, setCopiedSpeakingId] = useState<string | null>(null);
+
+  const handleCopySpeakingLink = async (
+    e: React.MouseEvent,
+    mockId: string
+  ) => {
+    e.stopPropagation();
+    const url = buildShareUrl({ speaking: mockId });
+    await copyTextToClipboard(url);
+    setCopiedSpeakingId(mockId);
+    window.setTimeout(() => {
+      setCopiedSpeakingId((prev) => (prev === mockId ? null : prev));
+    }, 2000);
+  };
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [phase, setPhase] = useState<StepPhase>('reading_prompt');
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
@@ -247,6 +283,21 @@ export const SpeakingPracticeHub: React.FC = () => {
     }
   };
 
+  // Sync if initialMockId prop changes from URL navigation
+  useEffect(() => {
+    if (initialMockId) {
+      const found = SPEAKING_MOCK_TESTS.find((m) => m.id === initialMockId);
+      if (found && activeMock?.id !== found.id) {
+        handleStartSpeakingTest(found);
+      }
+    } else if (initialMockId === null && activeMock) {
+      stopPromptPlayback();
+      disconnectLiveMicNodes();
+      setActiveMock(null);
+      setCompletedSession(null);
+    }
+  }, [initialMockId]);
+
   // Start a Speaking Mock Test
   const handleStartSpeakingTest = async (mock: SpeakingMockTest) => {
     stopPromptPlayback();
@@ -261,6 +312,8 @@ export const SpeakingPracticeHub: React.FC = () => {
     setActiveMock(mock);
     setCurrentStepIndex(0);
     setPhase('reading_prompt');
+    syncBrowserUrl({ speaking: mock.id });
+    onChangeActiveMockId?.(mock.id);
   };
 
   // Fetch & play spoken examiner question audio whenever a new step starts in 'reading_prompt'
@@ -1017,6 +1070,8 @@ export const SpeakingPracticeHub: React.FC = () => {
             onClick={() => {
               setActiveMock(null);
               setCompletedSession(null);
+              syncBrowserUrl({ tab: 'speaking' });
+              onChangeActiveMockId?.(null);
             }}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
@@ -1217,7 +1272,10 @@ export const SpeakingPracticeHub: React.FC = () => {
               type="button"
               onClick={() => {
                 stopPromptPlayback();
+                disconnectLiveMicNodes();
                 setActiveMock(null);
+                syncBrowserUrl({ tab: 'speaking' });
+                onChangeActiveMockId?.(null);
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
             >
@@ -1232,6 +1290,28 @@ export const SpeakingPracticeHub: React.FC = () => {
                 {currentStep.partTitle} · {currentStep.questionLabel}
               </span>
             </div>
+            <button
+              type="button"
+              onClick={(e) => handleCopySpeakingLink(e, activeMock.id)}
+              title="Copy direct link to this Speaking Mock Test"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold rounded-lg border transition-colors cursor-pointer ${
+                copiedSpeakingId === activeMock.id
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                  : 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100'
+              }`}
+            >
+              {copiedSpeakingId === activeMock.id ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  <span>Link Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>Copy Mock Link</span>
+                </>
+              )}
+            </button>
           </div>
 
           {/* Step Pills 1..8 */}
@@ -1692,14 +1772,38 @@ export const SpeakingPracticeHub: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleStartSpeakingTest(mock)}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-colors cursor-pointer shadow-2xs"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Start Speaking Mock {mock.testNumber}</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => handleCopySpeakingLink(e, mock.id)}
+                  title={`Copy direct link to ${mock.title}`}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-semibold rounded-xl border transition-colors cursor-pointer shrink-0 ${
+                    copiedSpeakingId === mock.id
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                      : 'bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100'
+                  }`}
+                >
+                  {copiedSpeakingId === mock.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Link2 className="w-3.5 h-3.5" />
+                      <span>Copy Link</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStartSpeakingTest(mock)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-colors cursor-pointer shadow-2xs"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Start Mock {mock.testNumber}</span>
+                </button>
+              </div>
             </div>
           ))}
         </div>
