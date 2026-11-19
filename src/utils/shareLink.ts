@@ -15,7 +15,7 @@ export function buildShareUrl(params: {
     url.searchParams.set('mock', params.mock);
   } else if (params.speaking) {
     url.searchParams.set('speaking', params.speaking);
-  } else if (params.tab && params.tab !== 'reading') {
+  } else if (params.tab && params.tab !== 'home') {
     url.searchParams.set('tab', params.tab);
   }
   return url.toString();

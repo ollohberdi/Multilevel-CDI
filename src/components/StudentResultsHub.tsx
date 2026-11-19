@@ -84,47 +84,41 @@ export const StudentResultsHub: React.FC<StudentResultsHubProps> = ({
       : 0;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-8">
+    <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-10 space-y-6">
       {/* Top Header & Sub-tab Switcher */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700">
-            <Award className="w-4 h-4" />
-            <span>Official Uzbekistan National Multilevel (CEFR) Results</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Student Results & Certificate Hall of Fame
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-3xl sm:text-[34px] font-bold text-slate-900 tracking-tight">
+            Results
           </h1>
-          <p className="text-sm text-slate-600">
-            Verified Uzbekistan National Multilevel (CEFR) student certificates and section scores, plus your personal practice test history.
+          <p className="text-[15px] text-slate-500">
+            Verified student CEFR certificates (C1 & B2) and your practice test history.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
-            <button
-              type="button"
-              onClick={() => setSubTab('students')}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                subTab === 'students'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Students&apos; Results ({studentResults.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab('my_history')}
-              className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                subTab === 'my_history'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              My Practice History ({attempts.length})
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSubTab('students')}
+            className={`px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
+              subTab === 'students'
+                ? 'bg-[#EBF2FF] text-[#185ADB]'
+                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            Students&apos; Results ({studentResults.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSubTab('my_history')}
+            className={`px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
+              subTab === 'my_history'
+                ? 'bg-[#EBF2FF] text-[#185ADB]'
+                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            My Practice History ({attempts.length})
+          </button>
         </div>
       </div>
 
@@ -242,34 +236,33 @@ export const StudentResultsHub: React.FC<StudentResultsHubProps> = ({
                       ) : null}
 
                       <div className="p-5 space-y-4">
-                        {/* Header: Name + Overall Badge */}
+                        {/* Header: Name + Overall Score */}
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <h3 className="text-base font-bold text-slate-900 leading-snug">
+                            <h3 className="font-display text-base font-bold text-slate-950 leading-snug">
                               {student.studentName}
                             </h3>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
+                            <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1 font-mono-tabular">
                               <Calendar className="w-3.5 h-3.5 text-slate-400" />
                               <span>{student.examDate}</span>
                             </div>
                           </div>
 
-                          <div className="text-right shrink-0">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                          <div className="text-right shrink-0 font-mono-tabular">
+                            <div
+                              className={`text-sm font-extrabold ${
                                 isC1
-                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                : isB2
-                                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                  ? 'text-emerald-700'
+                                  : isB2
+                                  ? 'text-blue-700'
+                                  : 'text-amber-700'
                               }`}
                             >
-                              <Sparkles className="w-3 h-3" />
-                              <span>CEFR {student.cefrLevel}</span>
-                            </span>
-                            <div className="text-xs font-semibold text-slate-500 mt-1 font-mono-tabular">
+                              CEFR {student.cefrLevel}
+                            </div>
+                            <div className="text-xs font-semibold text-slate-500 mt-0.5">
                               Overall:{' '}
-                              <span className="text-slate-900 font-extrabold">
+                              <span className="text-slate-950 font-extrabold">
                                 {student.overallScore}/75
                               </span>
                             </div>
@@ -320,7 +313,7 @@ export const StudentResultsHub: React.FC<StudentResultsHubProps> = ({
                         </div>
 
                         {student.teacherNote ? (
-                          <p className="text-xs text-slate-600 bg-slate-50/80 border-l-2 border-blue-600 pl-3 py-1.5 italic leading-relaxed">
+                          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 leading-relaxed">
                             {student.teacherNote}
                           </p>
                         ) : null}

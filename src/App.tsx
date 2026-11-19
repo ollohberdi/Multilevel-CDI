@@ -5,7 +5,6 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  ExamSectionId,
   ReadingPartNumber,
   ReadingPartTest,
   TestEvaluationSummary,
@@ -18,7 +17,8 @@ import {
 import { SPEAKING_MOCK_TESTS } from './data/speakingTests';
 import { pickRandomPartTest } from './utils/scoring';
 import { syncBrowserUrl } from './utils/shareLink';
-import { TopNav } from './components/TopNav';
+import { SidebarNav, NavTabId } from './components/SidebarNav';
+import { HomeDashboard } from './components/HomeDashboard';
 import { ReadingPracticeHub } from './components/ReadingPracticeHub';
 import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
 import { StudentResultsHub } from './components/StudentResultsHub';
@@ -36,7 +36,7 @@ interface ActiveReadingSession {
 }
 
 function parseRouteFromLocation(): {
-  tab: ExamSectionId | 'history';
+  tab: NavTabId;
   session: ActiveReadingSession | null;
   speakingMockId: string | null;
 } {
@@ -92,6 +92,7 @@ function parseRouteFromLocation(): {
   }
 
   if (
+    tabParam === 'reading' ||
     tabParam === 'speaking' ||
     tabParam === 'listening' ||
     tabParam === 'writing'
@@ -112,7 +113,7 @@ function parseRouteFromLocation(): {
   }
 
   return {
-    tab: 'reading',
+    tab: 'home',
     session: null,
     speakingMockId: null,
   };
@@ -121,9 +122,7 @@ function parseRouteFromLocation(): {
 export default function App() {
   const initialRoute = parseRouteFromLocation();
 
-  const [activeTab, setActiveTab] = useState<ExamSectionId | 'history'>(
-    initialRoute.tab
-  );
+  const [activeTab, setActiveTab] = useState<NavTabId>(initialRoute.tab);
   const [activeSession, setActiveSession] =
     useState<ActiveReadingSession | null>(initialRoute.session);
   const [activeSpeakingMockId, setActiveSpeakingMockId] = useState<
@@ -169,7 +168,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const handleSelectTab = useCallback((nextTab: ExamSectionId | 'history') => {
+  const handleSelectTab = useCallback((nextTab: NavTabId) => {
     setActiveTab(nextTab);
     setActiveSession(null);
     setActiveSpeakingMockId(null);
@@ -249,62 +248,61 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      <TopNav
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        onStartFullTest={() => handleStartFullTest(FULL_READING_MOCK_EXAMS[0])}
-      />
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#F7F9FC] text-slate-900">
+      <SidebarNav activeTab={activeTab} onSelectTab={handleSelectTab} />
 
-      <main className="flex-1">
-        {activeTab === 'reading' && (
-          <ReadingPracticeHub
-            allTests={READING_PART_TESTS}
-            fullMockExams={FULL_READING_MOCK_EXAMS}
-            attempts={attempts}
-            onSelectSection={handleSelectTab}
-            onStartPartByNumber={handleStartPartByNumber}
-            onStartSpecificPartTest={handleStartSpecificPartTest}
-            onStartFullTest={handleStartFullTest}
-            onReviewAttempt={(att) => setReviewingAttempt(att)}
-            onClearHistory={handleClearHistory}
-          />
-        )}
+      <div className="flex-1 flex flex-col min-w-0">
+        <main className="flex-1">
+          {activeTab === 'home' && (
+            <HomeDashboard
+              attempts={attempts}
+              fullMockExams={FULL_READING_MOCK_EXAMS}
+              onSelectSection={handleSelectTab}
+              onStartFullTest={handleStartFullTest}
+              onReviewAttempt={(att) => setReviewingAttempt(att)}
+            />
+          )}
 
-        {activeTab === 'speaking' && (
-          <SpeakingPracticeHub
-            initialMockId={activeSpeakingMockId}
-            onChangeActiveMockId={setActiveSpeakingMockId}
-          />
-        )}
+          {activeTab === 'reading' && (
+            <ReadingPracticeHub
+              allTests={READING_PART_TESTS}
+              fullMockExams={FULL_READING_MOCK_EXAMS}
+              attempts={attempts}
+              onSelectSection={handleSelectTab}
+              onStartPartByNumber={handleStartPartByNumber}
+              onStartSpecificPartTest={handleStartSpecificPartTest}
+              onStartFullTest={handleStartFullTest}
+              onReviewAttempt={(att) => setReviewingAttempt(att)}
+              onClearHistory={handleClearHistory}
+            />
+          )}
 
-        {activeTab === 'history' && (
-          <StudentResultsHub
-            attempts={attempts}
-            fullMockExams={FULL_READING_MOCK_EXAMS}
-            onStartPartByNumber={handleStartPartByNumber}
-            onStartFullTest={handleStartFullTest}
-            onReviewAttempt={(att) => setReviewingAttempt(att)}
-            onClearHistory={handleClearHistory}
-          />
-        )}
+          {activeTab === 'speaking' && (
+            <SpeakingPracticeHub
+              initialMockId={activeSpeakingMockId}
+              onChangeActiveMockId={setActiveSpeakingMockId}
+            />
+          )}
 
-        {(activeTab === 'listening' || activeTab === 'writing') && (
-          <SectionPreviewPanel
-            section={activeTab}
-            onReturnToReading={() => handleSelectTab('reading')}
-          />
-        )}
-      </main>
+          {activeTab === 'history' && (
+            <StudentResultsHub
+              attempts={attempts}
+              fullMockExams={FULL_READING_MOCK_EXAMS}
+              onStartPartByNumber={handleStartPartByNumber}
+              onStartFullTest={handleStartFullTest}
+              onReviewAttempt={(att) => setReviewingAttempt(att)}
+              onClearHistory={handleClearHistory}
+            />
+          )}
 
-      <footer className="bg-white border-t border-slate-200 py-5 px-6 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div>
-          MultilevelCDI · Uzbekistan National CEFR Language Exam Preparation Platform
-        </div>
-        <div>
-          Reading Parts 1–5 (35 Qs) & Speaking Parts 1.1, 1.2, 2 & 3 (Combined Audio)
-        </div>
-      </footer>
+          {(activeTab === 'listening' || activeTab === 'writing') && (
+            <SectionPreviewPanel
+              section={activeTab}
+              onReturnToReading={() => handleSelectTab('reading')}
+            />
+          )}
+        </main>
+      </div>
 
       {reviewingAttempt && (
         <EvaluationModal

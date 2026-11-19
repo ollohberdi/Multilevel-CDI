@@ -11,7 +11,17 @@
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
+    background-color: #f8fafc;
+    color: #0f172a;
   }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  }
+}
+
+.font-display {
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
 }
 
 .font-serif-passage {
@@ -21,6 +31,12 @@
 .font-mono-tabular {
   font-family: 'JetBrains Mono', monospace;
   font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid backdrop for hero surfaces */
+.academic-grid-bg {
+  background-image: radial-gradient(rgba(29, 78, 216, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* Custom subtle scrollbars for split panes */

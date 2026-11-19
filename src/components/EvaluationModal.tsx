@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   BookOpen,
   ArrowRight,
+  Compass,
 } from 'lucide-react';
 import { ReadingPartNumber, TestEvaluationSummary } from '../types/exam';
 import { formatTimer } from '../utils/scoring';
@@ -24,11 +25,23 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
   onNextPassage,
 }) => {
   const [partFilter, setPartFilter] = useState<'all' | ReadingPartNumber>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | 'incorrect' | 'correct'
+  >('all');
 
-  const filteredQuestions =
-    partFilter === 'all'
-      ? evaluation.questionResults
-      : evaluation.questionResults.filter((q) => q.partNumber === partFilter);
+  const incorrectCount = evaluation.questionResults.filter(
+    (q) => !q.isCorrect
+  ).length;
+  const correctCount = evaluation.questionResults.filter(
+    (q) => q.isCorrect
+  ).length;
+
+  const filteredQuestions = evaluation.questionResults.filter((q) => {
+    if (partFilter !== 'all' && q.partNumber !== partFilter) return false;
+    if (statusFilter === 'incorrect' && q.isCorrect) return false;
+    if (statusFilter === 'correct' && !q.isCorrect) return false;
+    return true;
+  });
 
   return (
     <div
@@ -41,13 +54,15 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50">
           <div>
+            <span className="text-xs font-mono-tabular font-bold text-blue-700 block">
+              OFFICIAL MULTILEVEL SCORE REPORT & VERBATIM TEXT PROOF
+            </span>
             <h2
               id="evaluation-modal-title"
-              className="text-xl font-bold text-slate-900"
+              className="font-display text-xl font-extrabold text-slate-950 mt-0.5"
             >
-              Test Score & Detailed Text Proof
+              {evaluation.title}
             </h2>
-            <p className="text-xs text-slate-600 mt-0.5">{evaluation.title}</p>
           </div>
           <button
             type="button"
@@ -77,25 +92,31 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
 
             <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
               <span className="text-xs text-slate-600 font-semibold block font-sans">
-                Multilevel Scale
+                Rasch Scaled Score
               </span>
               <span className="text-2xl font-extrabold text-emerald-700 mt-1 block">
                 {evaluation.scaledScore} / 75
               </span>
               <span className="text-xs text-slate-600 mt-0.5 block">
-                Standardized Score
+                Official 0–75 Scale
               </span>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-100 border border-slate-200">
               <span className="text-xs text-slate-600 font-semibold block font-sans">
-                CEFR / Band
+                CEFR Level Achieved
               </span>
               <span className="text-2xl font-extrabold text-slate-900 mt-1 block">
                 {evaluation.cefrLevel}
               </span>
-              <span className="text-xs text-slate-600 mt-0.5 block">
-                IELTS ~{evaluation.ieltsEquivalent}
+              <span className="text-xs text-slate-600 mt-0.5 block font-sans">
+                {evaluation.scaledScore >= 65
+                  ? 'Advanced (65–75)'
+                  : evaluation.scaledScore >= 51
+                  ? 'Upper-Intermediate (51–64)'
+                  : evaluation.scaledScore >= 38
+                  ? 'Intermediate (38–50)'
+                  : 'Below B1 (<38)'}
               </span>
             </div>
 
@@ -106,17 +127,34 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
               <span className="text-2xl font-extrabold text-slate-900 mt-1 block">
                 {formatTimer(evaluation.elapsedSeconds)}
               </span>
-              <span className="text-xs text-slate-600 mt-0.5 block">
-                CDI Session
+              <span className="text-xs text-slate-600 mt-0.5 block font-sans">
+                CDI Exam Session
               </span>
+            </div>
+          </div>
+
+          {/* Educational Next-Step Advice Banner */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3 text-xs">
+            <Compass className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <span className="font-bold text-slate-900 block">
+                Study Recommendation Based on Your Score ({evaluation.scaledScore}/75 · CEFR {evaluation.cefrLevel}):
+              </span>
+              <p className="text-slate-600 leading-relaxed">
+                {incorrectCount === 0
+                  ? 'Outstanding performance! You answered every question correctly. Challenge yourself with another passage or a Full 60-Minute Reading Mock.'
+                  : `Review the ${incorrectCount} missed ${
+                      incorrectCount === 1 ? 'question' : 'questions'
+                    } below. Pay close attention to the verbatim Text Proof quote from the passage to see how synonyms and paraphrases signal the correct answer.`}
+              </p>
             </div>
           </div>
 
           {/* Part-by-Part Breakdown if Full Test */}
           {evaluation.partBreakdowns.length > 1 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-slate-900">
-                Part-by-Part Performance Breakdown
+              <h3 className="font-display text-sm font-bold text-slate-900">
+                Part-by-Part Performance Breakdown (Click any part to filter)
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
                 {evaluation.partBreakdowns.map((pb) => (
@@ -151,99 +189,144 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
 
           {/* Detailed Answers & Text Proof */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">
-                Detailed Explanation & Text Proof ({filteredQuestions.length}{' '}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 className="font-display text-base font-bold text-slate-900">
+                Detailed Explanation & Verbatim Text Proof ({filteredQuestions.length}{' '}
                 Questions)
               </h3>
-              {partFilter !== 'all' && (
+
+              {/* Filter by All / Incorrect / Correct */}
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setPartFilter('all')}
-                  className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer"
-                >
-                  Show All Parts (1–5)
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              {filteredQuestions.map((item) => (
-                <div
-                  key={item.questionKey}
-                  className={`p-4 rounded-xl border ${
-                    item.isCorrect
-                      ? 'border-emerald-200 bg-emerald-50/40'
-                      : 'border-red-200 bg-red-50/40'
+                  onClick={() => setStatusFilter('all')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                    statusFilter === 'all'
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4 mb-2">
-                    <div className="text-sm font-bold text-slate-900">
-                      <span className="font-mono-tabular mr-1.5">
-                        Q{item.canonicalNumber}:
-                      </span>
-                      <span>{item.prompt}</span>
-                    </div>
+                  All ({evaluation.questionResults.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter('incorrect')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                    statusFilter === 'incorrect'
+                      ? 'bg-red-700 text-white border-red-700'
+                      : 'bg-white text-red-700 border-red-200 hover:bg-red-50'
+                  }`}
+                >
+                  Mistakes to Review ({incorrectCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStatusFilter('correct')}
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                    statusFilter === 'correct'
+                      ? 'bg-emerald-700 text-white border-emerald-700'
+                      : 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50'
+                  }`}
+                >
+                  Correct ({correctCount})
+                </button>
+                {partFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setPartFilter('all')}
+                    className="text-xs font-semibold text-blue-700 hover:underline ml-2 cursor-pointer"
+                  >
+                    Reset Part Filter
+                  </button>
+                )}
+              </div>
+            </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold shrink-0 ${
-                        item.isCorrect
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-red-100 text-red-800'
-                      }`}
-                    >
-                      {item.isCorrect ? (
-                        <>
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Correct</span>
-                        </>
-                      ) : (
-                        <>
-                          <XCircle className="w-3.5 h-3.5" />
-                          <span>Incorrect</span>
-                        </>
-                      )}
-                    </span>
-                  </div>
+            {filteredQuestions.length === 0 ? (
+              <div className="p-8 text-center bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-600">
+                No questions match the selected filter.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredQuestions.map((item) => (
+                  <div
+                    key={item.questionKey}
+                    className={`p-4 rounded-xl border ${
+                      item.isCorrect
+                        ? 'border-emerald-200 bg-emerald-50/40'
+                        : 'border-red-200 bg-red-50/40'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-4 mb-2">
+                      <div className="text-sm font-bold text-slate-900">
+                        <span className="font-mono-tabular mr-1.5">
+                          Q{item.canonicalNumber}:
+                        </span>
+                        <span>{item.prompt}</span>
+                      </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
-                    <div>
-                      <span className="font-semibold text-slate-600">
-                        Your Answer:{' '}
-                      </span>
                       <span
-                        className={`font-bold ${
-                          item.isCorrect ? 'text-emerald-700' : 'text-red-700'
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold shrink-0 ${
+                          item.isCorrect
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-red-100 text-red-800'
                         }`}
                       >
-                        {item.userAnswer || '(Not Answered)'}
+                        {item.isCorrect ? (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Correct</span>
+                          </>
+                        ) : (
+                          <>
+                            <XCircle className="w-3.5 h-3.5" />
+                            <span>Incorrect</span>
+                          </>
+                        )}
                       </span>
                     </div>
-                    <div>
-                      <span className="font-semibold text-slate-600">
-                        Correct Answer:{' '}
-                      </span>
-                      <span className="font-bold text-slate-900">
-                        {item.correctAnswerDisplay}
-                      </span>
-                    </div>
-                  </div>
 
-                  <div className="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1.5">
-                    <p className="italic text-slate-600">
-                      <strong className="not-italic text-slate-800">
-                        Text Proof:{' '}
-                      </strong>
-                      {item.quote}
-                    </p>
-                    <p className="text-slate-800 font-medium">
-                      <strong className="text-slate-900">Explanation: </strong>
-                      {item.explanation}
-                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
+                      <div>
+                        <span className="font-semibold text-slate-600">
+                          Your Answer:{' '}
+                        </span>
+                        <span
+                          className={`font-bold ${
+                            item.isCorrect ? 'text-emerald-700' : 'text-red-700'
+                          }`}
+                        >
+                          {item.userAnswer || '(Not Answered)'}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-slate-600">
+                          Correct Answer:{' '}
+                        </span>
+                        <span className="font-bold text-slate-900">
+                          {item.correctAnswerDisplay}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1.5">
+                      <p className="italic text-slate-600">
+                        <strong className="not-italic text-slate-800">
+                          Text Proof:{' '}
+                        </strong>
+                        {item.quote}
+                      </p>
+                      <p className="text-slate-800 font-medium">
+                        <strong className="text-slate-900">
+                          Explanation:{' '}
+                        </strong>
+                        {item.explanation}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
