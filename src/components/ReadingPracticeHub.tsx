@@ -240,6 +240,59 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
         })}
       </div>
 
+      {/* Featured Part 4 Passage (Test 46: The Invention of the Doorbell) */}
+      {(() => {
+        const doorbellTest = allTests.find(
+          (t) => t.id === 'p4-set4-invention-of-the-doorbell'
+        );
+        if (!doorbellTest) return null;
+        return (
+          <div className="bg-white border border-slate-200/90 rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                  Part 4 · {doorbellTest.questionRangeLabel}
+                </span>
+                <span className="text-xs font-semibold text-slate-500">
+                  {doorbellTest.sourceTag}
+                </span>
+              </div>
+              <h2 className="text-lg font-bold text-slate-900">
+                {doorbellTest.title}
+              </h2>
+              <p className="text-sm text-slate-500">
+                4 multiple-choice questions (25–28) + 3 True / False / Not Given statements (29–31).
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+              <button
+                type="button"
+                onClick={(e) =>
+                  handleCopyItemLink(
+                    e,
+                    { test: doorbellTest.id },
+                    `featured-${doorbellTest.id}`
+                  )
+                }
+                className="py-2.5 px-3.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                {copiedId === `featured-${doorbellTest.id}`
+                  ? 'Copied'
+                  : 'Copy link'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onStartSpecificPartTest(doorbellTest)}
+                className="py-2.5 px-5 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer"
+              >
+                Start Part 4
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Part Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <h2 className="text-lg font-bold text-slate-900">
@@ -287,7 +340,18 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
       <div className="space-y-8">
         {visibleParts.map((pNum) => {
           const meta = READING_PART_DESCRIPTIONS[pNum];
-          const testsForPart = allTests.filter((t) => t.partNumber === pNum);
+          const rawTestsForPart = allTests.filter((t) => t.partNumber === pNum);
+          const testsForPart =
+            pNum === 4
+              ? [
+                  ...rawTestsForPart.filter(
+                    (t) => t.id === 'p4-set4-invention-of-the-doorbell'
+                  ),
+                  ...rawTestsForPart.filter(
+                    (t) => t.id !== 'p4-set4-invention-of-the-doorbell'
+                  ),
+                ]
+              : rawTestsForPart;
 
           return (
             <section key={pNum} className="space-y-4">

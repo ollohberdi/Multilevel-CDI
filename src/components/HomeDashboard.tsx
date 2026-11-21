@@ -1,23 +1,34 @@
 import React from 'react';
-import { ExamSectionId, TestEvaluationSummary } from '../types/exam';
+import {
+  ExamSectionId,
+  ReadingPartTest,
+  TestEvaluationSummary,
+} from '../types/exam';
 import { FullReadingMockExam } from '../data/readingTests';
 
 interface HomeDashboardProps {
   attempts: TestEvaluationSummary[];
   fullMockExams: FullReadingMockExam[];
+  allReadingTests: ReadingPartTest[];
   onSelectSection: (section: ExamSectionId | 'history') => void;
   onStartFullTest: (exam?: FullReadingMockExam) => void;
+  onStartSpecificPartTest: (test: ReadingPartTest) => void;
   onReviewAttempt: (attempt: TestEvaluationSummary) => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   attempts,
   fullMockExams,
+  allReadingTests,
   onSelectSection,
   onStartFullTest,
+  onStartSpecificPartTest,
   onReviewAttempt,
 }) => {
   const latestAttempt = attempts[0] ?? null;
+  const doorbellPart4Test = allReadingTests.find(
+    (t) => t.id === 'p4-set4-invention-of-the-doorbell'
+  );
 
   const formattedLatestDate = latestAttempt
     ? new Date(latestAttempt.completedAt).toLocaleDateString('en-GB', {
@@ -117,6 +128,34 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         ))}
       </div>
+
+      {/* Newly Added Reading Part 4 Strip */}
+      {doorbellPart4Test && (
+        <div className="bg-white border border-slate-200/90 rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <h3 className="text-base font-bold text-slate-900">
+              {doorbellPart4Test.title}
+            </h3>
+            <p className="text-sm text-slate-500">
+              Reading Part 4 · {doorbellPart4Test.sourceTag} (
+              {doorbellPart4Test.questionRangeLabel})
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 self-start sm:self-center">
+            <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+              Part 4
+            </span>
+            <button
+              type="button"
+              onClick={() => onStartSpecificPartTest(doorbellPart4Test)}
+              className="px-5 py-2.5 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Start Part 4
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Latest Result Strip */}
       <div className="bg-white border border-slate-200/90 rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

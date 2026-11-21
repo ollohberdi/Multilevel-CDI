@@ -254,5 +254,36 @@ test('SPEAKING_MOCK_TESTS has 3 complete mocks with 8 steps each (Part 1.1, 1.2,
   );
 });
 
+test('Part 4 The Invention of the Doorbell (Test 46) has 5 paragraphs and 7 questions (Q25-31) that evaluate to 100%', () => {
+  const doorbellTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p4-set4-invention-of-the-doorbell'
+  );
+  assert.ok(doorbellTest, 'Expected p4-set4-invention-of-the-doorbell to exist');
+  assert.equal(doorbellTest.partNumber, 4);
+  assert.equal(doorbellTest.passageParagraphs.length, 5);
+  assert.equal(doorbellTest.questions.length, 7);
+  assert.deepEqual(
+    doorbellTest.questions.map((q) => q.canonicalNumber),
+    [25, 26, 27, 28, 29, 30, 31]
+  );
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(doorbellTest.id, 1)]: 'B',
+    [getQuestionKey(doorbellTest.id, 2)]: 'B',
+    [getQuestionKey(doorbellTest.id, 3)]: 'B',
+    [getQuestionKey(doorbellTest.id, 4)]: 'A',
+    [getQuestionKey(doorbellTest.id, 5)]: 'B',
+    [getQuestionKey(doorbellTest.id, 6)]: 'A',
+    [getQuestionKey(doorbellTest.id, 7)]: 'C',
+  };
+
+  const result = evaluateTestSession([doorbellTest], answers, 360, 'part_random');
+  assert.equal(result.correctCount, 7);
+  assert.equal(result.totalQuestions, 7);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
+
 
 

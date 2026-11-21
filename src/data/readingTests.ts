@@ -3097,6 +3097,188 @@ export const READING_PART_TESTS: ReadingPartTest[] = [
       },
     ],
   },
+  {
+    id: 'p4-set4-invention-of-the-doorbell',
+    partNumber: 4,
+    title: 'The Invention of the Doorbell',
+    subtitle: 'Part 4 · Extended Feature Comprehension (Test 46)',
+    sourceTag: 'Otabek Saidakhmadovich · Multilevel zone mock · Test 46',
+    cefrTarget: 'B2 – C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 25–31',
+    instructions:
+      'For questions 25–28, choose the correct answer A, B, C, or D. For questions 29–31, do the following statements agree with the information in the text? Write TRUE, FALSE, or NOT GIVEN.',
+    passageTitle: 'THE INVENTION OF THE DOORBELL',
+    passageSubtitle:
+      'How a nineteenth-century electrical experiment became a standard household fitting',
+    passageParagraphs: [
+      {
+        id: 'p4-doorbell-1',
+        text: 'For most of human history, visitors announced their arrival simply by knocking on a door or calling out from outside, a system that worked reasonably well in small households but became increasingly impractical as homes grew larger and families employed domestic staff working in distant parts of the building.',
+      },
+      {
+        id: 'p4-doorbell-2',
+        text: 'In 1817, the American inventor Joseph Henry demonstrated one of the earliest electric doorbells, using an electromagnet to make a bell ring when a visitor pressed a button at the entrance, a far more reliable alternative to shouting through a closed door or relying on a servant to notice a knock. Although his design proved the basic principle was possible, it would be several more decades before electric doorbells became practical for ordinary homes.',
+      },
+      {
+        id: 'p4-doorbell-3',
+        text: 'The real breakthrough for everyday households came only after cheaper batteries and simpler electrical components became widely available in the late nineteenth century. William Morrison and other inventors working during this period developed designs that could be installed by ordinary tradespeople rather than skilled electrical engineers, and by the early twentieth century, electric doorbells had started appearing in middle-class homes across both Europe and North America.',
+      },
+      {
+        id: 'p4-doorbell-4',
+        text: 'Not everyone welcomed the new invention immediately. Some homeowners worried that an electric bell wired directly into the house represented a fire risk, since early wiring insulation was often of questionable quality, while others simply preferred the familiar sound of a traditional mechanical knocker and saw no need to replace something that had worked perfectly well for generations.',
+      },
+      {
+        id: 'p4-doorbell-5',
+        text: 'Despite this early scepticism, the convenience of the electric doorbell eventually won out, and by the mid-twentieth century it had become a standard fitting in new houses. The long-term consequences of this modest invention proved significant, paving the way for an entire industry of home security and smart-entry systems that continue to shape how people answer their front doors today.',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 25,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What problem existed before the doorbell was invented?',
+        options: [
+          { label: 'A', text: 'Visitors could not find the correct house' },
+          {
+            label: 'B',
+            text: "There was no reliable way to announce a visitor's arrival in larger homes",
+          },
+          { label: 'C', text: 'Knocking on doors was considered rude' },
+          { label: 'D', text: 'Servants refused to answer the door' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"For most of human history, visitors announced their arrival simply by knocking on a door or calling out from outside, a system that worked reasonably well in small households but became increasingly impractical as homes grew larger and families employed domestic staff working in distant parts of the building."',
+        explanation:
+          'Paragraph 1 explains that knocking or calling out became increasingly impractical in larger homes where domestic staff worked in distant parts of the building, meaning there was no reliable way to announce a visitor\'s arrival (B).',
+      },
+      {
+        id: 2,
+        canonicalNumber: 26,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What did Joseph Henry demonstrate in 1817?',
+        options: [
+          { label: 'A', text: 'A mechanical door knocker' },
+          {
+            label: 'B',
+            text: 'An early electric doorbell using an electromagnet',
+          },
+          { label: 'C', text: 'A battery-powered security system' },
+          { label: 'D', text: 'A wireless intercom' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"In 1817, the American inventor Joseph Henry demonstrated one of the earliest electric doorbells, using an electromagnet to make a bell ring when a visitor pressed a button at the entrance..."',
+        explanation:
+          'Paragraph 2 directly states that Joseph Henry demonstrated one of the earliest electric doorbells using an electromagnet in 1817 (B).',
+      },
+      {
+        id: 3,
+        canonicalNumber: 27,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt:
+          'Why did it take decades for electric doorbells to become common in ordinary homes?',
+        options: [
+          { label: 'A', text: 'The design was kept secret' },
+          {
+            label: 'B',
+            text: 'Cheaper batteries and components were not yet widely available',
+          },
+          {
+            label: 'C',
+            text: 'Governments banned electrical wiring in homes',
+          },
+          { label: 'D', text: 'Most households could not afford servants' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"The real breakthrough for everyday households came only after cheaper batteries and simpler electrical components became widely available in the late nineteenth century."',
+        explanation:
+          'Paragraph 3 notes that electric doorbells only became practical for everyday households once cheaper batteries and simpler electrical components became widely available (B).',
+      },
+      {
+        id: 4,
+        canonicalNumber: 28,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt:
+          'How did some homeowners initially react to the electric doorbell?',
+        options: [
+          { label: 'A', text: 'They worried it was a fire risk' },
+          { label: 'B', text: 'They demanded a refund' },
+          { label: 'C', text: 'They installed it in every room' },
+          {
+            label: 'D',
+            text: 'They immediately replaced all their knockers',
+          },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"Not everyone welcomed the new invention immediately. Some homeowners worried that an electric bell wired directly into the house represented a fire risk..."',
+        explanation:
+          'Paragraph 4 explains that some homeowners initially worried an electric bell wired into the house posed a fire risk due to questionable wiring insulation (A).',
+      },
+      {
+        id: 5,
+        canonicalNumber: 29,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          "Joseph Henry's 1817 design was immediately adopted by most households.",
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"Although his design proved the basic principle was possible, it would be several more decades before electric doorbells became practical for ordinary homes."',
+        explanation:
+          'Paragraph 2 explicitly states that it took several more decades after 1817 before electric doorbells became practical for ordinary homes, so the statement is False (B).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 30,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'Early electrical insulation was sometimes considered a fire risk.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"Some homeowners worried that an electric bell wired directly into the house represented a fire risk, since early wiring insulation was often of questionable quality..."',
+        explanation:
+          'Paragraph 4 confirms that homeowners worried about fire risk because early wiring insulation was often of questionable quality, making the statement True (A).',
+      },
+      {
+        id: 7,
+        canonicalNumber: 31,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'William Morrison invented the first mechanical door knocker.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['C', 'B'],
+        quote:
+          '"William Morrison and other inventors working during this period developed designs that could be installed by ordinary tradespeople... while others simply preferred the familiar sound of a traditional mechanical knocker and saw no need to replace something that had worked perfectly well for generations."',
+        explanation:
+          'The text never states who invented the first mechanical door knocker (Not Given, C), and notes that William Morrison worked on late-nineteenth-century electric doorbell designs while mechanical knockers had already existed for generations (also accepted: False, B).',
+      },
+    ],
+  },
 
   // ============================================================================
   // PART 5 TESTS (Questions 30–35)

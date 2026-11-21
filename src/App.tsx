@@ -257,8 +257,10 @@ export default function App() {
             <HomeDashboard
               attempts={attempts}
               fullMockExams={FULL_READING_MOCK_EXAMS}
+              allReadingTests={READING_PART_TESTS}
               onSelectSection={handleSelectTab}
               onStartFullTest={handleStartFullTest}
+              onStartSpecificPartTest={handleStartSpecificPartTest}
               onReviewAttempt={(att) => setReviewingAttempt(att)}
             />
           )}
