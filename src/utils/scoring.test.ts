@@ -284,6 +284,37 @@ test('Part 4 The Invention of the Doorbell (Test 46) has 5 paragraphs and 7 ques
   assert.equal(result.cefrLevel, 'C1');
 });
 
+test('Part 3 Science Under Scrutiny (7-8 November) has 8 headings (A-H) and 6 paragraphs (Q15-20) matching official answer key E, C, H, A, D, G', () => {
+  const scienceTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p3-set3-science-under-scrutiny'
+  );
+  assert.ok(scienceTest, 'Expected p3-set3-science-under-scrutiny to exist');
+  assert.equal(scienceTest.partNumber, 3);
+  assert.equal(scienceTest.headingsList?.length, 8);
+  assert.equal(scienceTest.passageParagraphs.length, 6);
+  assert.equal(scienceTest.questions.length, 6);
+  assert.deepEqual(
+    scienceTest.questions.map((q) => q.canonicalNumber),
+    [15, 16, 17, 18, 19, 20]
+  );
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(scienceTest.id, 1)]: 'E',
+    [getQuestionKey(scienceTest.id, 2)]: 'C',
+    [getQuestionKey(scienceTest.id, 3)]: 'H',
+    [getQuestionKey(scienceTest.id, 4)]: 'A',
+    [getQuestionKey(scienceTest.id, 5)]: 'D',
+    [getQuestionKey(scienceTest.id, 6)]: 'G',
+  };
+
+  const result = evaluateTestSession([scienceTest], answers, 300, 'part_random');
+  assert.equal(result.correctCount, 6);
+  assert.equal(result.totalQuestions, 6);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
+
 
 
 

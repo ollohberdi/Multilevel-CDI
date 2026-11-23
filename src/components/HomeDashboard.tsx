@@ -26,6 +26,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onReviewAttempt,
 }) => {
   const latestAttempt = attempts[0] ?? null;
+  const sciencePart3Test = allReadingTests.find(
+    (t) => t.id === 'p3-set3-science-under-scrutiny'
+  );
   const doorbellPart4Test = allReadingTests.find(
     (t) => t.id === 'p4-set4-invention-of-the-doorbell'
   );
@@ -129,31 +132,40 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         ))}
       </div>
 
-      {/* Newly Added Reading Part 4 Strip */}
-      {doorbellPart4Test && (
-        <div className="bg-white border border-slate-200/90 rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-0.5">
-            <h3 className="text-base font-bold text-slate-900">
-              {doorbellPart4Test.title}
-            </h3>
-            <p className="text-sm text-slate-500">
-              Reading Part 4 · {doorbellPart4Test.sourceTag} (
-              {doorbellPart4Test.questionRangeLabel})
-            </p>
-          </div>
+      {/* Newly Added Reading Passages (Part 3 & Part 4) */}
+      {(sciencePart3Test || doorbellPart4Test) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[sciencePart3Test, doorbellPart4Test].map((item) => {
+            if (!item) return null;
+            return (
+              <div
+                key={item.id}
+                className="bg-white border border-slate-200/90 rounded-2xl px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-0.5">
+                  <h3 className="text-base font-bold text-slate-900">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Reading Part {item.partNumber} · {item.questionRangeLabel}
+                  </p>
+                </div>
 
-          <div className="flex items-center gap-3 self-start sm:self-center">
-            <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-              Part 4
-            </span>
-            <button
-              type="button"
-              onClick={() => onStartSpecificPartTest(doorbellPart4Test)}
-              className="px-5 py-2.5 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              Start Part 4
-            </button>
-          </div>
+                <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+                  <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                    Part {item.partNumber}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onStartSpecificPartTest(item)}
+                    className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Start Part {item.partNumber}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
