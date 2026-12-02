@@ -1,5 +1,19 @@
 import React from 'react';
 import {
+  BookOpen,
+  Headphones,
+  Mic,
+  PenLine,
+  ClipboardCheck,
+  Calendar,
+  ArrowRight,
+  ChevronRight,
+  Play,
+  FileText,
+  Lightbulb,
+  Trophy,
+} from 'lucide-react';
+import {
   ExamSectionId,
   ReadingPartTest,
   TestEvaluationSummary,
@@ -33,66 +47,118 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     (t) => t.id === 'p4-set4-invention-of-the-doorbell'
   );
 
+  const todayDisplay = new Date().toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+
   const formattedLatestDate = latestAttempt
     ? new Date(latestAttempt.completedAt).toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'long',
+        year: 'numeric',
       })
-    : '12 November';
+    : '28 November 2024';
+
+  const readingProgress =
+    attempts.length > 0
+      ? Math.min(100, Math.max(70, attempts[0].percentage))
+      : 70;
 
   const sections: {
     id: ExamSectionId;
-    badge: string;
     title: string;
     description: string;
+    progress: number;
+    buttonLabel: string;
+    icon: React.ComponentType<{ className?: string }>;
   }[] = [
     {
       id: 'reading',
-      badge: 'Reading',
       title: 'Reading',
-      description:
-        '35 questions. Passage on the left, questions on the right.',
+      description: '35 questions · Passage on the left, questions on the right.',
+      progress: readingProgress,
+      buttonLabel: 'Continue',
+      icon: BookOpen,
     },
     {
       id: 'listening',
-      badge: 'Listening',
       title: 'Listening',
-      description:
-        '35 questions. Audio plays once, like the real test.',
+      description: '35 questions. Audio plays once, like the real test.',
+      progress: 60,
+      buttonLabel: 'Continue',
+      icon: Headphones,
     },
     {
       id: 'speaking',
-      badge: 'Speaking',
       title: 'Speaking',
       description: '3 parts. Record your answers in the browser.',
+      progress: 40,
+      buttonLabel: 'Start',
+      icon: Mic,
     },
     {
       id: 'writing',
-      badge: 'Writing',
       title: 'Writing',
       description: '2 tasks, with sample answers to study.',
+      progress: 50,
+      buttonLabel: 'Start',
+      icon: PenLine,
     },
   ];
 
+  const overallProgress = Math.round(
+    sections.reduce((acc, s) => acc + s.progress, 0) / sections.length
+  );
+
   return (
-    <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-10 space-y-6">
-      {/* Greeting Header */}
-      <div className="space-y-1.5">
-        <h1 className="text-3xl sm:text-[34px] font-bold text-slate-900 tracking-tight">
-          Welcome back, Aziza
-        </h1>
-        <p className="text-[15px] text-slate-500">
-          Practice one section, or take a full mock test.
-        </p>
+    <div className="max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-9 space-y-6">
+      {/* Greeting Header + Progress Bar + Date Badge */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="space-y-2.5 flex-1 max-w-xl">
+          <h1 className="text-3xl sm:text-[34px] font-extrabold text-slate-900 tracking-tight">
+            Welcome back, Aziza
+          </h1>
+          <div className="space-y-2">
+            <p className="text-[15px] text-slate-600">
+              Your learning progress:{' '}
+              <strong className="font-bold text-slate-900">
+                {overallProgress}%
+              </strong>
+            </p>
+            <div className="w-full max-w-md h-2.5 bg-blue-100/90 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#185ADB] rounded-full transition-all duration-500"
+                style={{ width: `${overallProgress}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200/90 shadow-xs text-xs font-semibold text-slate-700 self-start">
+          <Calendar className="w-3.5 h-3.5 text-slate-500" />
+          <span>{todayDisplay}</span>
+        </div>
       </div>
 
-      {/* Blue Full Mock Test Banner */}
-      <div className="bg-[#185ADB] text-white rounded-2xl px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold text-white">Full mock test</h2>
-          <p className="text-sm sm:text-[15px] text-blue-100">
-            All four sections in one sitting, with the same screens as the real exam.
-          </p>
+      {/* Royal Blue Full Mock Test Banner */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#185ADB] via-[#1D63E8] to-[#2572FF] text-white rounded-2xl px-6 sm:px-7 py-5 shadow-md shadow-blue-600/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Subtle decorative diagonal sheen */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-12 w-72 h-48 bg-white/10 rotate-12 rounded-3xl"
+        />
+        <div className="flex items-center gap-4 relative z-10">
+          <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center shrink-0 border border-white/20">
+            <ClipboardCheck className="w-6 h-6 text-white" />
+          </div>
+          <div className="space-y-0.5">
+            <h2 className="text-xl font-bold text-white">Full mock test</h2>
+            <p className="text-sm text-blue-100">
+              Take a full Multilevel practice test with real exam format (Mock 1, Mock 2 & Mock 4).
+            </p>
+          </div>
         </div>
 
         <button
@@ -103,121 +169,165 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 fullMockExams[fullMockExams.length - 1]
             )
           }
-          className="px-5 py-3 rounded-xl bg-white text-[#185ADB] font-bold text-sm hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center"
+          className="relative z-10 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#185ADB] font-bold text-sm hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center shadow-xs"
         >
-          Start mock test
+          <span>Start mock test</span>
+          <ArrowRight className="w-4 h-4" />
         </button>
       </div>
 
       {/* 4 Section Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {sections.map((sec) => (
-          <div
-            key={sec.id}
-            className="bg-white border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between gap-6"
-          >
-            <div className="space-y-3">
-              <span className="inline-block px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                {sec.badge}
-              </span>
-              <h3 className="text-xl font-bold text-slate-900">{sec.title}</h3>
-              <p className="text-sm text-slate-500 leading-relaxed">
-                {sec.description}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onSelectSection(sec.id)}
-              className="w-full py-2.5 px-4 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer"
-            >
-              Start
-            </button>
-          </div>
-        ))}
-      </div>
-
-      {/* Newly Added Full Mock 4 & Reading Passages */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {fullMockExams
-          .filter((m) => m.id === 'full-reading-mock-4')
-          .map((mock4) => (
-            <div
-              key={mock4.id}
-              className="bg-white border border-slate-200/90 rounded-2xl px-6 py-4 flex flex-col justify-between gap-4"
-            >
-              <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-slate-900">
-                  {mock4.title}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Parts 1–5 · 35 questions · 60 mins
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between gap-2.5">
-                <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                  Full Mock 4
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onStartFullTest(mock4)}
-                  className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Start Mock 4
-                </button>
-              </div>
-            </div>
-          ))}
-
-        {[sciencePart3Test, doorbellPart4Test].map((item) => {
-          if (!item) return null;
+        {sections.map((sec) => {
+          const Icon = sec.icon;
           return (
             <div
-              key={item.id}
-              className="bg-white border border-slate-200/90 rounded-2xl px-6 py-4 flex flex-col justify-between gap-4"
+              key={sec.id}
+              onClick={() => onSelectSection(sec.id)}
+              className="group bg-white border border-slate-200/80 hover:border-blue-300 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-5 cursor-pointer"
             >
-              <div className="space-y-0.5">
-                <h3 className="text-base font-bold text-slate-900">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Reading Part {item.partNumber} · {item.questionRangeLabel}
+              <div className="space-y-3.5">
+                {/* Top Icon Circle + Chevron */}
+                <div className="flex items-center justify-between">
+                  <div className="w-12 h-12 rounded-full bg-[#EBF2FF] text-[#185ADB] flex items-center justify-center">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#185ADB] group-hover:translate-x-0.5 transition-all" />
+                </div>
+
+                {/* Title + Green Progress Pill */}
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xl font-bold text-slate-900">
+                    {sec.title}
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold">
+                    {sec.progress}%
+                  </span>
+                </div>
+
+                {/* Description */}
+                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed min-h-[38px]">
+                  {sec.description}
                 </p>
+
+                {/* Progress Bar */}
+                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#185ADB] rounded-full transition-all duration-500"
+                    style={{ width: `${sec.progress}%` }}
+                  />
+                </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2.5">
-                <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                  Part {item.partNumber}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onStartSpecificPartTest(item)}
-                  className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Start Part {item.partNumber}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelectSection(sec.id);
+                }}
+                className="w-full py-2.5 px-4 rounded-xl border border-[#185ADB]/80 text-[#185ADB] font-bold text-xs sm:text-sm hover:bg-[#EBF2FF]/70 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-[#185ADB]" />
+                <span>{sec.buttonLabel}</span>
+              </button>
             </div>
           );
         })}
       </div>
 
+      {/* Featured Reading Passages Row (Part 3 Science Under Scrutiny & Part 4 The Invention of the Doorbell) */}
+      {(sciencePart3Test || doorbellPart4Test) && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {sciencePart3Test && (
+            <div className="bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="space-y-0.5">
+                  <h3 className="text-[15px] font-bold text-slate-900">
+                    {sciencePart3Test.title}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Reading Part 3 · {sciencePart3Test.questionRangeLabel}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+                <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                  Part 3
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onStartSpecificPartTest(sciencePart3Test)}
+                  className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Start Part 3
+                </button>
+              </div>
+            </div>
+          )}
+
+          {doorbellPart4Test && (
+            <div className="bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+                  <Lightbulb className="w-5 h-5" />
+                </div>
+                <div className="space-y-0.5">
+                  <h3 className="text-[15px] font-bold text-slate-900">
+                    {doorbellPart4Test.title}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Reading Part 4 · {doorbellPart4Test.questionRangeLabel}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+                <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                  Part 4
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onStartSpecificPartTest(doorbellPart4Test)}
+                  className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Start Part 4
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Latest Result Strip */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-0.5">
-          <h3 className="text-base font-bold text-slate-900">Latest result</h3>
-          <p className="text-sm text-slate-500">
-            {latestAttempt
-              ? `${latestAttempt.title}, ${formattedLatestDate}`
-              : 'Mock test, 12 November'}
-          </p>
+      <div className="bg-white border border-slate-200/80 rounded-2xl px-6 py-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+            <Trophy className="w-6 h-6 text-amber-500" />
+          </div>
+          <div className="space-y-0.5">
+            <h3 className="text-base font-bold text-slate-900">
+              Latest result
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500">
+              {latestAttempt
+                ? `${latestAttempt.title} · ${formattedLatestDate}`
+                : 'Mock test · 28 November 2024'}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-center">
-          <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+        <div className="flex items-center gap-4 self-start sm:self-center">
+          <span className="px-3.5 py-1.5 rounded-full bg-[#EBF2FF] text-[#185ADB] text-sm font-extrabold">
             {latestAttempt ? latestAttempt.cefrLevel : 'B2'}
           </span>
+          <div className="text-slate-900 font-extrabold text-xl tracking-tight">
+            {latestAttempt ? latestAttempt.scaledScore : 62}{' '}
+            <span className="text-sm font-semibold text-slate-400">/ 75</span>
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -227,9 +337,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 onSelectSection('history');
               }
             }}
-            className="px-5 py-2.5 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F5F8FF] hover:bg-[#EBF2FF] text-slate-800 hover:text-[#185ADB] font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
           >
-            View results
+            <span>View results</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>

@@ -6,6 +6,10 @@ import {
   Trash2,
   Link2,
   Check,
+  ClipboardCheck,
+  ArrowRight,
+  Play,
+  Lightbulb,
 } from 'lucide-react';
 import {
   ExamSectionId,
@@ -86,7 +90,7 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
 
   if (showHistoryOnly) {
     return (
-      <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-10 space-y-6">
+      <div className="max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-10 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
@@ -157,10 +161,10 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-10 space-y-8">
+    <div className="max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-9 space-y-8">
       {/* Header */}
       <div className="space-y-1.5">
-        <h1 className="text-3xl sm:text-[34px] font-bold text-slate-900 tracking-tight">
+        <h1 className="text-3xl sm:text-[34px] font-extrabold text-slate-900 tracking-tight">
           Reading
         </h1>
         <p className="text-[15px] text-slate-500">
@@ -168,8 +172,8 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
         </p>
       </div>
 
-      {/* Full Reading Mock Exams (Clean Blue Banner Cards matching Home design) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Full Reading Mock Exams (Engaging Blue Banner Cards) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {fullMockExams.map((exam) => {
           const firstPartId = exam.parts[0]?.id ?? '';
           const completedExamAttempt = attempts.find(
@@ -187,42 +191,48 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
           return (
             <div
               key={exam.id}
-              className="bg-[#185ADB] text-white rounded-2xl p-6 flex flex-col justify-between gap-5"
+              className="relative overflow-hidden bg-gradient-to-br from-[#185ADB] via-[#1D63E8] to-[#2572FF] text-white rounded-2xl p-6 shadow-md shadow-blue-600/10 flex flex-col justify-between gap-5"
             >
-              <div className="space-y-1.5">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-blue-100 uppercase tracking-wider">
-                    Full Mock Test {exam.testNumber} · 60 mins
-                  </span>
-                  {completedExamAttempt && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-xs font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center">
+                    <ClipboardCheck className="w-5 h-5 text-white" />
+                  </div>
+                  {completedExamAttempt ? (
+                    <span className="px-2.5 py-1 rounded-full bg-white/20 text-white text-xs font-bold">
                       {completedExamAttempt.cefrLevel} ({completedExamAttempt.scaledScore}/75)
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-1 rounded-full bg-white/15 text-blue-50 text-xs font-bold">
+                      35 Qs · 60m
                     </span>
                   )}
                 </div>
-                <h2 className="text-xl font-bold text-white">{exam.title}</h2>
-                <p className="text-sm text-blue-100 leading-relaxed">
-                  {exam.partsSummary}
-                </p>
+                <div className="space-y-1">
+                  <h2 className="text-xl font-bold text-white">{exam.title}</h2>
+                  <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
+                    {exam.partsSummary}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 pt-2">
+              <div className="flex items-center justify-between gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={(e) =>
                     handleCopyItemLink(e, { mock: exam.id }, exam.id)
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {copiedId === exam.id ? (
                     <>
                       <Check className="w-3.5 h-3.5" />
-                      <span>Link copied</span>
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
                       <Link2 className="w-3.5 h-3.5" />
-                      <span>Copy link</span>
+                      <span>Link</span>
                     </>
                   )}
                 </button>
@@ -230,9 +240,10 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartFullTest(exam)}
-                  className="px-5 py-2.5 rounded-xl bg-white text-[#185ADB] font-bold text-sm hover:bg-blue-50 transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-[#185ADB] font-bold text-xs sm:text-sm hover:bg-blue-50 transition-colors cursor-pointer whitespace-nowrap shadow-xs"
                 >
-                  Start mock test
+                  <span>Start mock test</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -241,54 +252,50 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
       </div>
 
       {/* Featured Newly Added Passages (Part 3 Science Under Scrutiny & Part 4 The Invention of the Doorbell) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {['p3-set3-science-under-scrutiny', 'p4-set4-invention-of-the-doorbell'].map(
           (featuredId) => {
             const featuredTest = allTests.find((t) => t.id === featuredId);
             if (!featuredTest) return null;
+            const isPart3 = featuredTest.partNumber === 3;
             return (
               <div
                 key={featuredTest.id}
-                className="bg-white border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                className="bg-white border border-slate-200/80 rounded-2xl px-5 py-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                      Part {featuredTest.partNumber} ·{' '}
-                      {featuredTest.questionRangeLabel}
-                    </span>
-                    <span className="text-xs font-medium text-slate-400">
-                      {featuredTest.questions.length} Qs
-                    </span>
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
+                      isPart3
+                        ? 'bg-indigo-50 text-indigo-600'
+                        : 'bg-violet-50 text-violet-600'
+                    }`}
+                  >
+                    {isPart3 ? (
+                      <FileText className="w-5 h-5" />
+                    ) : (
+                      <Lightbulb className="w-5 h-5" />
+                    )}
                   </div>
-                  <h2 className="text-lg font-bold text-slate-900">
-                    {featuredTest.title}
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    {featuredTest.sourceTag}
-                  </p>
+                  <div className="space-y-0.5">
+                    <h2 className="text-[15px] font-bold text-slate-900">
+                      {featuredTest.title}
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Reading Part {featuredTest.partNumber} ·{' '}
+                      {featuredTest.questionRangeLabel}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) =>
-                      handleCopyItemLink(
-                        e,
-                        { test: featuredTest.id },
-                        `featured-${featuredTest.id}`
-                      )
-                    }
-                    className="py-2.5 px-3.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-colors cursor-pointer shrink-0"
-                  >
-                    {copiedId === `featured-${featuredTest.id}`
-                      ? 'Copied'
-                      : 'Link'}
-                  </button>
+                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                  <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                    Part {featuredTest.partNumber}
+                  </span>
                   <button
                     type="button"
                     onClick={() => onStartSpecificPartTest(featuredTest)}
-                    className="flex-1 py-2.5 px-4 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Start Part {featuredTest.partNumber}
                   </button>
@@ -413,7 +420,7 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
                   return (
                     <div
                       key={testItem.id}
-                      className="bg-white border border-slate-200/90 rounded-2xl p-5 flex flex-col justify-between gap-5"
+                      className="bg-white border border-slate-200/80 hover:border-blue-300 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-5"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
@@ -421,7 +428,7 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
                             Part {pNum} · {testItem.questionRangeLabel}
                           </span>
                           {completedAttempt ? (
-                            <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold flex items-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>
                                 {completedAttempt.correctCount}/
@@ -429,7 +436,7 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
                               </span>
                             </span>
                           ) : (
-                            <span className="text-xs text-slate-400 font-medium">
+                            <span className="text-xs text-slate-400 font-semibold">
                               {testItem.questions.length} Qs
                             </span>
                           )}
@@ -461,9 +468,10 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
                         <button
                           type="button"
                           onClick={() => onStartSpecificPartTest(testItem)}
-                          className="flex-1 py-2.5 px-4 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer"
+                          className="flex-1 py-2.5 px-4 rounded-xl border border-[#185ADB]/80 text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/70 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          Start
+                          <Play className="w-3.5 h-3.5 fill-[#185ADB]" />
+                          <span>{completedAttempt ? 'Continue' : 'Start'}</span>
                         </button>
                       </div>
                     </div>
