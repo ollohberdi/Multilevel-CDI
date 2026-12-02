@@ -5009,6 +5009,731 @@ export const FULL_READING_MOCK_2_PARTS: ReadingPartTest[] = [
   },
 ];
 
+export const FULL_READING_MOCK_3_PARTS: ReadingPartTest[] = [
+  // --------------------------------------------------------------------------
+  // FULL MOCK 3 (Uploaded Full Mock 4) · PART 1 (Questions 1–6): WHO Air Quality Update
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-3-p1-who-air-quality',
+    partNumber: 1,
+    title: 'WHO Air Quality Update',
+    subtitle: 'Full Mock · Part 1 (Questions 1–6)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 4 · Part 1',
+    cefrTarget: 'A2–B1',
+    recommendedMinutes: 8,
+    questionRangeLabel: 'Questions 1–6',
+    instructions:
+      'Read the text. Fill in each gap with ONE word. You must use a word which is somewhere in the rest of the text.',
+    passageTitle: 'WHO Air Quality Update',
+    passageParagraphs: [
+      {
+        id: 'fm3-p1-1',
+        text: 'The WHO has announced a shocking finding about the air we breathe. It said almost everyone on Earth breathes unhealthy {{1}}. The WHO\'s air quality update said that 99 per cent of the world\'s population breathes air that breaks air quality limits. Researchers looked at data from over 6,000 cities in 117 countries. People living in poorer {{2}} breathe the unhealthiest air. Millions of {{3}} die in these countries from pollution-related diseases. The WHO said: "After surviving a pandemic, it is unacceptable to still have 7 million preventable deaths due to air pollution." The WHO stressed the need to move away from fossil fuels. It asked governments to do more to cut air {{4}}. It wants the world to quickly change to cleaner and healthier energy. It added that high gas prices, energy security, air pollution, and climate change mean the world must use {{5}} fuels less. The WHO report has many recommendations for change. One of these is the use of clean {{6}} for cooking, heating and lighting. Another is to "build safe and affordable public transport systems and pedestrian- and cycle-friendly networks".',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 1,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'It said almost everyone on Earth breathes unhealthy (1) ______.',
+        acceptedAnswers: ['air'],
+        quote:
+          '"The WHO has announced a shocking finding about the air we breathe... 99 per cent of the world\'s population breathes air that breaks air quality limits."',
+        explanation:
+          'The passage opens by discussing "the air we breathe" and states that almost everyone on Earth breathes unhealthy "air".',
+      },
+      {
+        id: 2,
+        canonicalNumber: 2,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'People living in poorer (2) ______ breathe the unhealthiest air.',
+        acceptedAnswers: ['countries', 'cities'],
+        quote:
+          '"Researchers looked at data from over 6,000 cities in 117 countries. People living in poorer countries breathe the unhealthiest air. Millions of people die in these countries..."',
+        explanation:
+          'The following sentence refers back to "these countries", confirming the missing word is "countries".',
+      },
+      {
+        id: 3,
+        canonicalNumber: 3,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'Millions of (3) ______ die in these countries from pollution-related diseases.',
+        acceptedAnswers: ['people'],
+        quote:
+          '"People living in poorer countries breathe the unhealthiest air. Millions of people die in these countries from pollution-related diseases."',
+        explanation:
+          'The word "People" appears at the start of the previous sentence and fits "Millions of people die in these countries".',
+      },
+      {
+        id: 4,
+        canonicalNumber: 4,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'It asked governments to do more to cut air (4) ______.',
+        acceptedAnswers: ['pollution'],
+        quote:
+          '"...it is unacceptable to still have 7 million preventable deaths due to air pollution... It added that high gas prices, energy security, air pollution, and climate change..."',
+        explanation:
+          'The phrase "air pollution" appears twice in the text and completes "to cut air pollution".',
+      },
+      {
+        id: 5,
+        canonicalNumber: 5,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt:
+          'It added that high gas prices, energy security, air pollution, and climate change mean the world must use (5) ______ fuels less.',
+        acceptedAnswers: ['fossil'],
+        quote: '"The WHO stressed the need to move away from fossil fuels."',
+        explanation:
+          'Earlier in the text, the WHO stresses the need to move away from "fossil fuels", so the world must use "fossil" fuels less.',
+      },
+      {
+        id: 6,
+        canonicalNumber: 6,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'One of these is the use of clean (6) ______ for cooking, heating and lighting.',
+        acceptedAnswers: ['energy'],
+        quote:
+          '"It wants the world to quickly change to cleaner and healthier energy."',
+        explanation:
+          'The text states that the WHO wants the world to switch to "cleaner and healthier energy", matching "the use of clean energy for cooking, heating and lighting".',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 3 (Uploaded Full Mock 4) · PART 2 (Questions 7–14): Community Clubs & Volunteer Groups
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-3-p2-community-clubs',
+    partNumber: 2,
+    title: 'Community Clubs & Volunteer Groups',
+    subtitle: 'Full Mock · Part 2 (Questions 7–14)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 4 · Part 2',
+    cefrTarget: 'B1',
+    recommendedMinutes: 10,
+    questionRangeLabel: 'Questions 7–14',
+    instructions:
+      'Read the texts 7–14 and the statements A–J. Decide which text matches the situation described in the statements. Each statement can be used only ONCE. There are TWO extra statements you do not need to use.',
+    passageTitle: 'Statements A–J',
+    passageParagraphs: [],
+    matchingTexts: [
+      {
+        letter: 'A',
+        text: "You'd like to discuss your favorite books with others.",
+      },
+      {
+        letter: 'B',
+        text: "You're looking for a friendly group to practice photography.",
+      },
+      {
+        letter: 'C',
+        text: 'You want to do something useful for elderly neighbors.',
+      },
+      {
+        letter: 'D',
+        text: "You'd love to learn street dance and perform with others.",
+      },
+      {
+        letter: 'E',
+        text: "You're interested in learning different world languages.",
+      },
+      {
+        letter: 'F',
+        text: 'You enjoy being around animals and want to help them.',
+      },
+      {
+        letter: 'G',
+        text: 'You want to help clean your town and care for green spaces.',
+      },
+      {
+        letter: 'H',
+        text: "You're eager to try acting and meet other theatre lovers.",
+      },
+      {
+        letter: 'I',
+        text: 'You want to join weekend cycling events.',
+      },
+      {
+        letter: 'J',
+        text: "You'd like to help children improve their reading.",
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 7,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          "7. Book Talk Circle — Enjoy reading? In this club, we meet weekly to discuss novels and share our favorite characters, endings, and plot twists. It's a great space for book lovers to connect.",
+        acceptedAnswers: ['A'],
+        quote: '"A. You\'d like to discuss your favorite books with others."',
+        explanation:
+          'Book Talk Circle meets weekly to discuss novels, characters, and plot twists, matching Statement A.',
+      },
+      {
+        id: 2,
+        canonicalNumber: 8,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          '8. Pet Shelter Support Team — Join us to help care for rescued animals. From feeding and cleaning to walking and playing, your time makes a difference for cats and dogs in need.',
+        acceptedAnswers: ['F'],
+        quote: '"F. You enjoy being around animals and want to help them."',
+        explanation:
+          'Pet Shelter Support Team cares for rescued cats and dogs, matching Statement F.',
+      },
+      {
+        id: 3,
+        canonicalNumber: 9,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          '9. Dance Street Crew — Love to move? Our club offers hip-hop and street dance classes every Friday evening. We also perform at local events and festivals.',
+        acceptedAnswers: ['D'],
+        quote: '"D. You\'d love to learn street dance and perform with others."',
+        explanation:
+          'Dance Street Crew offers street dance classes and performs at local events and festivals, matching Statement D.',
+      },
+      {
+        id: 4,
+        canonicalNumber: 10,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          "10. Kind Steps — This group helps older residents with grocery shopping, housework, or just keeping them company. Your help can brighten someone's day.",
+        acceptedAnswers: ['C'],
+        quote: '"C. You want to do something useful for elderly neighbors."',
+        explanation:
+          'Kind Steps assists older residents with shopping, housework, and companionship, matching Statement C.',
+      },
+      {
+        id: 5,
+        canonicalNumber: 11,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          '11. The Language Lounge — Practice languages like German, Spanish, and Arabic in a relaxed setting. We do group activities and pair conversations for all levels.',
+        acceptedAnswers: ['E'],
+        quote: '"E. You\'re interested in learning different world languages."',
+        explanation:
+          'The Language Lounge offers practice in German, Spanish, and Arabic for all levels, matching Statement E.',
+      },
+      {
+        id: 6,
+        canonicalNumber: 12,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          '12. Eco Friends Group — We run recycling drives, park clean-ups, and flower planting events. A great way to care for the environment and meet like-minded people.',
+        acceptedAnswers: ['G'],
+        quote: '"G. You want to help clean your town and care for green spaces."',
+        explanation:
+          'Eco Friends Group organizes recycling drives, park clean-ups, and flower planting events, matching Statement G.',
+      },
+      {
+        id: 7,
+        canonicalNumber: 13,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          '13. Kids Reading Helpers — Support young children at the local library as they learn to read. Volunteers read aloud, help with words, and play simple word games.',
+        acceptedAnswers: ['J'],
+        quote: '"J. You\'d like to help children improve their reading."',
+        explanation:
+          'Kids Reading Helpers supports young children at the library as they learn to read, matching Statement J.',
+      },
+      {
+        id: 8,
+        canonicalNumber: 14,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          '14. Acting Start Club — Always wanted to act? Join our beginner workshops and take part in small stage plays. No experience needed — just your creativity!',
+        acceptedAnswers: ['H'],
+        quote: '"H. You\'re eager to try acting and meet other theatre lovers."',
+        explanation:
+          'Acting Start Club runs beginner acting workshops and small stage plays, matching Statement H.',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 3 (Uploaded Full Mock 4) · PART 3 (Questions 15–20): The Statue of Liberty
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-3-p3-statue-of-liberty',
+    partNumber: 3,
+    title: 'The Statue of Liberty',
+    subtitle: 'Full Mock · Part 3 (Questions 15–20)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 4 · Part 3',
+    cefrTarget: 'B1–B2',
+    recommendedMinutes: 12,
+    questionRangeLabel: 'Questions 15–20',
+    instructions:
+      'Match the following headings (A–H) to the texts (Q15–Q20). Note: There are two extra headings which you do not need to use.',
+    passageTitle: 'The Statue of Liberty Enlightening the World',
+    headingsList: [
+      { letter: 'A', text: 'Collecting money' },
+      { letter: 'B', text: 'Better see once' },
+      { letter: 'C', text: 'An international present' },
+      { letter: 'D', text: 'Size and weight' },
+      { letter: 'E', text: 'Change of colour' },
+      { letter: 'F', text: 'American dream' },
+      { letter: 'G', text: 'Piece by piece' },
+      { letter: 'H', text: 'Division of labour' },
+    ],
+    passageParagraphs: [
+      {
+        id: 'fm3-p3-1',
+        label: '15',
+        text: 'The Statue of Liberty Enlightening the World was a gift of friendship from the people of France to the people of the United States and is a universal symbol of freedom and democracy. The Statue of Liberty was dedicated on October 28, 1886, designated as a National Monument in 1924 and restored for her 100th birthday on July 4, 1986.',
+      },
+      {
+        id: 'fm3-p3-2',
+        label: '16',
+        text: 'Sculptor Frederic Auguste Bartholdi was asked to design the sculpture with the year 1876 in mind for completion, to commemorate the 100th anniversary of the American Declaration of Independence. The Statue was a joint effort between America and France and it was agreed upon that the American people would build the pedestal, and the French people were responsible for the Statue.',
+      },
+      {
+        id: 'fm3-p3-3',
+        label: '17',
+        text: 'In America, fund raising for the pedestal was going slowly, so Joseph Pulitzer opened up the editorial pages of his newspaper “The World” to support the fund raising effort. Pulitzer used his newspaper to criticize both the rich who didn’t finance the pedestal construction and the middle class who relied on the wealthy to provide the funds. Pulitzer’s campaign of criticism was successful in motivating the people of America to donate.',
+      },
+      {
+        id: 'fm3-p3-4',
+        label: '18',
+        text: 'The pedestal construction was finished in April of 1886. The Statue was completed in France in July, 1884 and arrived in New York Harbor in June of 1885 on board the French frigate “Isere” which transported the Statue of Liberty from France to the United States. In transit, the Statue was reduced to 350 individual parts and packed in 214 boxes.',
+      },
+      {
+        id: 'fm3-p3-5',
+        label: '19',
+        text: 'The height of the Statue from her heel to the top of her head is 111 feet, 6 inches and there are 154 steps from the pedestal to the head of the Statue of Liberty. Another interesting fact is connected with the Statue’s crown. There are seven rays on her crown, one for each of the seven continents, 9 feet in length each and weighing as much as 150 pounds.',
+      },
+      {
+        id: 'fm3-p3-6',
+        label: '20',
+        text: 'The island, which has been the Statue’s home for more than 120 years, was officially renamed Liberty Island in 1956. Today this imposing work of art continues to capture the imagination of all who see her, whether in person or as the subject of countless photographs or artistic renderings.',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 15,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph 15',
+        acceptedAnswers: ['C'],
+        quote:
+          '"The Statue of Liberty Enlightening the World was a gift of friendship from the people of France to the people of the United States..."',
+        explanation:
+          'Paragraph 15 explains that the Statue of Liberty was a gift of friendship from France to the United States, matching "C) An international present".',
+      },
+      {
+        id: 2,
+        canonicalNumber: 16,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph 16',
+        acceptedAnswers: ['H'],
+        quote:
+          '"The Statue was a joint effort between America and France and it was agreed upon that the American people would build the pedestal, and the French people were responsible for the Statue."',
+        explanation:
+          'Paragraph 16 describes how the work was divided between the two nations (Americans built the pedestal, French built the Statue), matching "H) Division of labour".',
+      },
+      {
+        id: 3,
+        canonicalNumber: 17,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph 17',
+        acceptedAnswers: ['A'],
+        quote:
+          '"In America, fund raising for the pedestal was going slowly, so Joseph Pulitzer opened up the editorial pages of his newspaper \'The World\' to support the fund raising effort... motivating the people of America to donate."',
+        explanation:
+          'Paragraph 17 focuses on Joseph Pulitzer\'s fundraising campaign to motivate Americans to donate money for the pedestal, matching "A) Collecting money".',
+      },
+      {
+        id: 4,
+        canonicalNumber: 18,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph 18',
+        acceptedAnswers: ['G'],
+        quote:
+          '"In transit, the Statue was reduced to 350 individual parts and packed in 214 boxes."',
+        explanation:
+          'Paragraph 18 explains that for shipping across the Atlantic, the Statue was disassembled into 350 individual parts packed in 214 boxes, matching "G) Piece by piece".',
+      },
+      {
+        id: 5,
+        canonicalNumber: 19,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph 19',
+        acceptedAnswers: ['D'],
+        quote:
+          '"The height of the Statue from her heel to the top of her head is 111 feet, 6 inches... 9 feet in length each and weighing as much as 150 pounds."',
+        explanation:
+          'Paragraph 19 details the Statue\'s measurements (111 feet 6 inches tall, 9-foot rays) and weight (150 pounds per ray), matching "D) Size and weight".',
+      },
+      {
+        id: 6,
+        canonicalNumber: 20,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph 20',
+        acceptedAnswers: ['B'],
+        quote:
+          '"Today this imposing work of art continues to capture the imagination of all who see her, whether in person or as the subject of countless photographs or artistic renderings."',
+        explanation:
+          'Paragraph 20 describes how the Statue captures the imagination of all who see her in person or in photographs, matching "B) Better see once".',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 3 (Uploaded Full Mock 4) · PART 4 (Questions 21–29): The First Stamp
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-3-p4-the-first-stamp',
+    partNumber: 4,
+    title: 'The First Stamp',
+    subtitle: 'Full Mock · Part 4 (Questions 21–29)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 4 · Part 4',
+    cefrTarget: 'B2',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 21–29',
+    instructions:
+      'For questions 21–24, choose the correct answer A, B, C, or D. For questions 25–29, decide if the following statements agree with the information given in the text: choose A) True, B) False, or C) Not Given.',
+    passageTitle: 'The first stamp',
+    passageParagraphs: [
+      {
+        id: 'fm3-p4-1',
+        text: 'Great Britain was the first country in the world to issue a postage stamp. It was in 1840. Before stamps were invented, the person who received the letter had to pay for it. The postal cost was very expensive. To calculate the cost, the postal service calculated the distance the letter had travelled. The route was also important. People were unhappy with the postal service and asked to improve the situation.',
+      },
+      {
+        id: 'fm3-p4-2',
+        text: 'The changes in Britain’s national mail service started when an Englishman called Rowland Hill came up with the idea of pre-paying for letters with ‘postage stamps’. He considered that it was fairer to make the sender pay for the letters. There is a legend about how Rowland Hill thought up his invention. One morning, on his way to work, he met a very sad young lady. She had just refused to take the letter from the postman. Rowland Hill felt that this letter was a message from the girl’s dear friend. He thought that she could not read the letter because she did not have the money to pay for its delivery. He came up to the lady and the postman, paid the postal fee and handed the letter to the girl. To his great surprise, she informed him that she didn’t want the letter. She had already known the news that was in the letter. The girl explained that because of the high postage cost, her dear friend coded the message in the address. The girl needed only to look at the address to understand the message. Then she gave back the letter to the postman without paying for it.',
+      },
+      {
+        id: 'fm3-p4-3',
+        text: 'Rowland Hill was astonished at their inventive plan, but this incident gave him the idea that postage should be paid in advance. Rowland Hill was a successful businessman who understood postal issues. In 1837 he presented the Post Office Reform Project to the government. He proposed to set up a single rate of one penny for a prepaid letter. According to the reform the sender had to buy a stamp for his letter for one penny.',
+      },
+      {
+        id: 'fm3-p4-4',
+        text: 'Hill’s Post Office Reform Project started in January 1840. A special competition for the first postage stamp was announced. There were a lot of proposals and designs. At last it was decided to use a portrait of Queen Victoria painted when she was just a 15-year-old princess. The penny stamp known as the Penny Black presents a portrait of Queen Victoria, who was Queen at that time. The image stands against a black background. It’s called the Penny Black because it cost a penny, and it is black. Nowadays the Penny Black is not rare — 68 million of them were printed — but if you have one in excellent condition it could be worth 1000 pounds. On May 7, 1840, Britain placed on sale a second stamp, the Two-Penny Blue. Nowadays the United Kingdom is the only country that doesn’t have its name on its stamps, usually they have only the monarch’s head. The first person other than royalty to appear on a British stamp was William Shakespeare in 1964.',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 21,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt:
+          'What problem led to the introduction of the idea of pre-paying for letters with postage stamps?',
+        options: [
+          { label: 'A', text: 'High demand for letters' },
+          { label: 'B', text: 'High postal costs' },
+          { label: 'C', text: 'A need for increased government revenue' },
+          { label: 'D', text: 'A desire to reduce postal service workload' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"The postal cost was very expensive... The girl explained that because of the high postage cost, her dear friend coded the message in the address... this incident gave him the idea that postage should be paid in advance."',
+        explanation:
+          'The passage explains that postal costs were very expensive, leading people to code messages in the address and refuse delivery—which inspired Rowland Hill to propose pre-paid postage stamps (B).',
+      },
+      {
+        id: 2,
+        canonicalNumber: 22,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What was the design of the first postage stamp, the Penny Black?',
+        options: [
+          { label: 'A', text: 'A portrait of Queen Victoria' },
+          { label: 'B', text: 'A portrait of William Shakespeare' },
+          { label: 'C', text: 'A black background with no image' },
+          { label: 'D', text: 'A portrait of a 15-year-old princess' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"The penny stamp known as the Penny Black presents a portrait of Queen Victoria, who was Queen at that time."',
+        explanation:
+          'The text explicitly states: "The penny stamp known as the Penny Black presents a portrait of Queen Victoria, who was Queen at that time" (A).',
+      },
+      {
+        id: 3,
+        canonicalNumber: 23,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What was the value of a Penny Black stamp?',
+        options: [
+          { label: 'A', text: 'One penny' },
+          { label: 'B', text: 'Two pence' },
+          { label: 'C', text: 'Five pence' },
+          { label: 'D', text: 'Ten pence' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"According to the reform the sender had to buy a stamp for his letter for one penny... It’s called the Penny Black because it cost a penny, and it is black."',
+        explanation:
+          'The Penny Black cost one penny (A).',
+      },
+      {
+        id: 4,
+        canonicalNumber: 24,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'When did Britain place on sale a second stamp, the Two-Penny Blue?',
+        options: [
+          { label: 'A', text: 'January 1840' },
+          { label: 'B', text: 'May 7, 1840' },
+          { label: 'C', text: '1964' },
+          { label: 'D', text: '1840' },
+        ],
+        acceptedAnswers: ['B'],
+        quote: '"On May 7, 1840, Britain placed on sale a second stamp, the Two-Penny Blue."',
+        explanation:
+          'Paragraph 4 directly states: "On May 7, 1840, Britain placed on sale a second stamp, the Two-Penny Blue" (B).',
+      },
+      {
+        id: 5,
+        canonicalNumber: 25,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Before 1840 the postal cost depended on the distance the letter had covered.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"To calculate the cost, the postal service calculated the distance the letter had travelled."',
+        explanation:
+          'Paragraph 1 explicitly states that before 1840 the postal service calculated the distance the letter had travelled to determine the cost, so this is True (A).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 26,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Rowland Hill had to use the postal services regularly.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"Rowland Hill was a successful businessman who understood postal issues."',
+        explanation:
+          'The passage mentions that Rowland Hill was a successful businessman who understood postal issues, but never states whether he personally had to use the postal services regularly (Not Given, C).',
+      },
+      {
+        id: 7,
+        canonicalNumber: 27,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Rowland Hill saw that the girl paid the postman for a letter from her friend.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"She had just refused to take the letter from the postman... He came up to the lady and the postman, paid the postal fee and handed the letter to the girl."',
+        explanation:
+          'The girl refused to pay for the letter and Rowland Hill paid the postal fee himself, so the statement is False (B).',
+      },
+      {
+        id: 8,
+        canonicalNumber: 28,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'The first stamp got its name due to its price and colour.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['A'],
+        quote: '"It’s called the Penny Black because it cost a penny, and it is black."',
+        explanation:
+          'Paragraph 4 explicitly states: "It’s called the Penny Black because it cost a penny, and it is black", making this True (A).',
+      },
+      {
+        id: 9,
+        canonicalNumber: 29,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'The official name of the country is printed on every British stamp.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'Not Given' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"Nowadays the United Kingdom is the only country that doesn’t have its name on its stamps, usually they have only the monarch’s head."',
+        explanation:
+          'Paragraph 4 states the exact opposite: the United Kingdom is the only country that does NOT have its name on its stamps, so this is False (B).',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 3 (Uploaded Full Mock 4) · PART 5 (Questions 30–35): The Pursuit of Happiness
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-3-p5-pursuit-of-happiness',
+    partNumber: 5,
+    title: 'The Pursuit of Happiness',
+    subtitle: 'Full Mock · Part 5 (Questions 30–35)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 4 · Part 5',
+    cefrTarget: 'C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 30–35',
+    instructions:
+      'For questions 30–33, fill in the missing information in the numbered spaces. Write no more than ONE WORD and / or A NUMBER for each question. For questions 34–35, choose the correct answer A, B, C, or D.',
+    passageTitle: 'The Pursuit of Happiness',
+    passageParagraphs: [
+      {
+        id: 'fm3-p5-1',
+        text: 'Compared with misery, happiness is a relatively unexplored terrain for social scientists. Between 1967 and 1994, 46,380 articles indexed in Psychological Abstracts mentioned depression, 36,851 anxiety, and 5,099 anger. Only 2,389 spoke of happiness, 2,340 life satisfaction, and 405 joy. Recently we and other researchers have begun systematic study of happiness. During the past two decades, dozens of investigators throughout the world have asked several hundred thousand representative sampled people to reflect on their happiness and satisfaction with life or what psychologists call "subjective well-being". In the US the National Opinion Research Center at the University of Chicago has surveyed a representative sample of roughly 1,500 people a year since 1957; the Institute for Social Research at the University of Michigan has carried out similar studies on a less regular basis, as has the Gallup Organization. Government-funded efforts have also probed the moods of European countries.',
+      },
+      {
+        id: 'fm3-p5-2',
+        text: 'We have uncovered some surprising findings. People are happier than one might expect, and happiness does not appear to depend significantly on external circumstances. Although viewing life as a tragedy has a long and honorable history, the responses of random samples of people around the world about their happiness paints a much rosier picture. In the University of Chicago surveys, three in 10 Americans say they are very happy, for example. Only one in 10 chooses the most negative description "not too happy". The majority describe themselves as "pretty happy".',
+      },
+      {
+        id: 'fm3-p5-3',
+        text: 'How can social scientists measure something as hard to pin down as happiness? Most researchers simply ask people to report their feelings of happiness or unhappiness and to assess how satisfying their lives are. Such self-reported well-being is moderately consistent over years of retesting. Furthermore, those who say they are happy and satisfied seem happy to their close friends and family members and to a psychologist-interviewer. Their daily mood ratings reveal more positive emotions, and they smile more than those who call themselves unhappy. Self-reported happiness also predicts other indicators of well-being. Compared with the depressed, happy people are less self-focused, less hostile and abusive, and less susceptible to disease.',
+      },
+      {
+        id: 'fm3-p5-4',
+        text: 'We have found that the even distribution of happiness cuts across almost all demographic classifications of age, economic class, race and educational level. In addition, almost all strategies for assessing subjective well-being - including those that sample people\'s experience by polling them at random times with beepers - turn up similar findings. Interviews with representative samples of people of all ages, for example, reveal that no time of life is notably happier or unhappier. Similarly, men and women are equally likely to declare themselves "very happy" and "satisfied" with life, according to a statistical digest of 146 studies by Marilyn J. Haring, William Stock and Morris A. Okun, all then at Arizona State University.',
+      },
+      {
+        id: 'fm3-p5-5',
+        text: 'Wealth is also a poor predictor of happiness. People have not become happier over time as their cultures have become more affluent. Even though Americans earn twice as much in today\'s dollars as they did in 1957, the proportion of those telling surveyors from the National Opinion Research Center that they are "very happy" has declined from 35 to 29 percent. Even very rich people - those surveyed among Forbes magazine\'s 100 wealthiest Americans - are only slightly happier than the average American. Those whose income has increased over a 10-year period are not happier than those whose income is stagnant. Indeed, in most nations the correlation between income and happiness is negligible - only in the poorest countries, such as Bangladesh and India, is income a good measure of emotional well-being.',
+      },
+    ],
+    summaryBlock: {
+      title: 'The Pursuit of Happiness · Summary Completion',
+      instruction:
+        'For questions 30–33, fill in the missing information in the numbered spaces. Write no more than ONE WORD and / or A NUMBER for each question.',
+      paragraphs: [
+        'Social scientists have researched unhappiness enough, but happiness is still quite {{30}} area for them.',
+        'Among depressed people, {{31}} can develop more than among happy people. Incomes in the States have doubled over the past forty years, but happiness levels have {{32}} over the same period.',
+        'Happiness level was found to be equal between the people whose earnings rose over a decade and those whose income stayed {{33}} the same time.',
+      ],
+    },
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 30,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'Social scientists have researched unhappiness enough, but happiness is still quite (30) ______ area for them.',
+        acceptedAnswers: ['unexplored'],
+        quote:
+          '"Compared with misery, happiness is a relatively unexplored terrain for social scientists."',
+        explanation:
+          'The opening sentence states that compared with misery, happiness is a relatively "unexplored" terrain (area) for social scientists.',
+      },
+      {
+        id: 2,
+        canonicalNumber: 31,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'Among depressed people, (31) ______ can develop more than among happy people.',
+        acceptedAnswers: ['disease', 'diseases'],
+        quote:
+          '"Compared with the depressed, happy people are less self-focused, less hostile and abusive, and less susceptible to disease."',
+        explanation:
+          'Because happy people are less susceptible to "disease" than the depressed, disease can develop more among depressed people.',
+      },
+      {
+        id: 3,
+        canonicalNumber: 32,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'Incomes in the States have doubled over the past forty years, but happiness levels have (32) ______ over the same period.',
+        acceptedAnswers: ['declined'],
+        quote:
+          '"Even though Americans earn twice as much in today\'s dollars as they did in 1957, the proportion of those telling surveyors from the National Opinion Research Center that they are \'very happy\' has declined from 35 to 29 percent."',
+        explanation:
+          'The final paragraph states that even though Americans earn twice as much as in 1957, the proportion saying they are very happy has "declined".',
+      },
+      {
+        id: 4,
+        canonicalNumber: 33,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'Happiness level was found to be equal between the people whose earnings rose over a decade and those whose income stayed (33) ______ the same time.',
+        acceptedAnswers: ['stagnant'],
+        quote:
+          '"Those whose income has increased over a 10-year period are not happier than those whose income is stagnant."',
+        explanation:
+          'The passage states that people whose income increased over a 10-year period (a decade) are not happier than those whose income is "stagnant".',
+      },
+      {
+        id: 5,
+        canonicalNumber: 34,
+        partNumber: 5,
+        type: 'multiple_choice',
+        prompt: 'What point are the writers making in the opening paragraph?',
+        options: [
+          { label: 'A', text: 'Happiness levels have risen since 1967.' },
+          { label: 'B', text: 'Journals take a biased view of happiness.' },
+          { label: 'C', text: 'Happiness is not a well-documented research area.' },
+          { label: 'D', text: 'People tend to think negatively about themselves.' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"Compared with misery, happiness is a relatively unexplored terrain for social scientists. Between 1967 and 1994, 46,380 articles indexed in Psychological Abstracts mentioned depression... Only 2,389 spoke of happiness..."',
+        explanation:
+          'The opening paragraph contrasts the tens of thousands of studies on negative emotions with the comparatively few studies on happiness, showing that happiness is not a well-documented research area (C).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 35,
+        partNumber: 5,
+        type: 'multiple_choice',
+        prompt: 'What do the writers say about their research findings?',
+        options: [
+          { label: 'A', text: 'They had predicted the results correctly.' },
+          { label: 'B', text: 'They felt people had responded dishonestly.' },
+          { label: 'C', text: 'They conflict with those of other researchers.' },
+          {
+            label: 'D',
+            text: 'Happiness levels are higher than they had believed.',
+          },
+        ],
+        acceptedAnswers: ['D'],
+        quote:
+          '"We have uncovered some surprising findings. People are happier than one might expect, and happiness does not appear to depend significantly on external circumstances."',
+        explanation:
+          'The writers state that they uncovered surprising findings: "People are happier than one might expect" (D).',
+      },
+    ],
+  },
+];
+
 export interface FullReadingMockExam {
   id: string;
   testNumber: number;
@@ -5037,6 +5762,16 @@ export const FULL_READING_MOCK_EXAMS: FullReadingMockExam[] = [
       'P1: Whale Talk (1–6) · P2: Places & Shops (7–14) · P3: Study Habits (15–20) · P4: Pugilism (21–29) · P5: Mite Harvestmen (30–35)',
     parts: FULL_READING_MOCK_2_PARTS,
   },
+  {
+    id: 'full-reading-mock-4',
+    testNumber: 4,
+    title: 'Full Reading Mock Test 4',
+    subtitle: 'WHO Air Quality · Community Clubs · Statue of Liberty · The First Stamp · Pursuit of Happiness',
+    partsSummary:
+      'P1: WHO Air Quality (1–6) · P2: Community Clubs (7–14) · P3: Statue of Liberty (15–20) · P4: The First Stamp (21–29) · P5: Pursuit of Happiness (30–35)',
+    parts: FULL_READING_MOCK_3_PARTS,
+  },
 ];
+
 
 

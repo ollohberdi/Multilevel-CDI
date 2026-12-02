@@ -97,7 +97,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
         <button
           type="button"
-          onClick={() => onStartFullTest(fullMockExams[0])}
+          onClick={() =>
+            onStartFullTest(
+              fullMockExams.find((m) => m.id === 'full-reading-mock-4') ??
+                fullMockExams[fullMockExams.length - 1]
+            )
+          }
           className="px-5 py-3 rounded-xl bg-white text-[#185ADB] font-bold text-sm hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-center"
         >
           Start mock test
@@ -132,42 +137,71 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         ))}
       </div>
 
-      {/* Newly Added Reading Passages (Part 3 & Part 4) */}
-      {(sciencePart3Test || doorbellPart4Test) && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[sciencePart3Test, doorbellPart4Test].map((item) => {
-            if (!item) return null;
-            return (
-              <div
-                key={item.id}
-                className="bg-white border border-slate-200/90 rounded-2xl px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="space-y-0.5">
-                  <h3 className="text-base font-bold text-slate-900">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Reading Part {item.partNumber} · {item.questionRangeLabel}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
-                  <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                    Part {item.partNumber}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onStartSpecificPartTest(item)}
-                    className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Start Part {item.partNumber}
-                  </button>
-                </div>
+      {/* Newly Added Full Mock 4 & Reading Passages */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {fullMockExams
+          .filter((m) => m.id === 'full-reading-mock-4')
+          .map((mock4) => (
+            <div
+              key={mock4.id}
+              className="bg-white border border-slate-200/90 rounded-2xl px-6 py-4 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-0.5">
+                <h3 className="text-base font-bold text-slate-900">
+                  {mock4.title}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Parts 1–5 · 35 questions · 60 mins
+                </p>
               </div>
-            );
-          })}
-        </div>
-      )}
+
+              <div className="flex items-center justify-between gap-2.5">
+                <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                  Full Mock 4
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onStartFullTest(mock4)}
+                  className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Start Mock 4
+                </button>
+              </div>
+            </div>
+          ))}
+
+        {[sciencePart3Test, doorbellPart4Test].map((item) => {
+          if (!item) return null;
+          return (
+            <div
+              key={item.id}
+              className="bg-white border border-slate-200/90 rounded-2xl px-6 py-4 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-0.5">
+                <h3 className="text-base font-bold text-slate-900">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Reading Part {item.partNumber} · {item.questionRangeLabel}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2.5">
+                <span className="px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                  Part {item.partNumber}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onStartSpecificPartTest(item)}
+                  className="px-4 py-2 rounded-xl border border-[#185ADB] text-[#185ADB] font-bold text-xs hover:bg-[#EBF2FF]/60 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Start Part {item.partNumber}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
       {/* Latest Result Strip */}
       <div className="bg-white border border-slate-200/90 rounded-2xl px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

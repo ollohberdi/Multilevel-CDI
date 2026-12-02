@@ -65,8 +65,8 @@ test('buildFullReadingTest assembles all 5 parts totalling 35 questions in offic
   assert.deepEqual(canonicalNums, expectedNums);
 });
 
-test('FULL_READING_MOCK_EXAMS (Mock 1 and Mock 2) each contain 35 questions across Parts 1-5 and do not overlap with separated Part 1-5 tests', () => {
-  assert.equal(FULL_READING_MOCK_EXAMS.length, 2);
+test('FULL_READING_MOCK_EXAMS (Mock 1, Mock 2, and Mock 4) each contain 35 questions across Parts 1-5 and do not overlap with separated Part 1-5 tests', () => {
+  assert.equal(FULL_READING_MOCK_EXAMS.length, 3);
   assert.equal(FULL_READING_MOCK_PARTS.length, 5);
   assert.equal(FULL_READING_MOCK_2_PARTS.length, 5);
 
@@ -111,6 +111,67 @@ test('FULL_READING_MOCK_EXAMS (Mock 1 and Mock 2) each contain 35 questions acro
     assert.equal(summary.cefrLevel, 'C1');
     assert.equal(summary.title, `${exam.title} (Parts 1–5)`);
   }
+
+  // Explicitly verify Full Reading Mock Test 4 against the user's 1-35 answer key screenshot
+  const mock4 = FULL_READING_MOCK_EXAMS.find((e) => e.id === 'full-reading-mock-4')!;
+  assert.ok(mock4);
+  const officialKeyByCanonical: Record<number, string> = {
+    1: 'Air',
+    2: 'Countries',
+    3: 'People',
+    4: 'Pollution',
+    5: 'Fossil',
+    6: 'Energy',
+    7: 'A',
+    8: 'F',
+    9: 'D',
+    10: 'C',
+    11: 'E',
+    12: 'G',
+    13: 'J',
+    14: 'H',
+    15: 'C',
+    16: 'H',
+    17: 'A',
+    18: 'G',
+    19: 'D',
+    20: 'B',
+    21: 'B',
+    22: 'A',
+    23: 'A',
+    24: 'B',
+    25: 'A',
+    26: 'C',
+    27: 'B',
+    28: 'A',
+    29: 'B',
+    30: 'unexplored',
+    31: 'disease',
+    32: 'declined',
+    33: 'stagnant',
+    34: 'C',
+    35: 'D',
+  };
+
+  const mock4Answers: Record<string, string> = {};
+  for (const part of mock4.parts) {
+    for (const q of part.questions) {
+      mock4Answers[getQuestionKey(part.id, q.id)] =
+        officialKeyByCanonical[q.canonicalNumber];
+    }
+  }
+
+  const mock4Eval = evaluateTestSession(
+    mock4.parts,
+    mock4Answers,
+    2100,
+    'full_test',
+    mock4.title
+  );
+  assert.equal(mock4Eval.correctCount, 35);
+  assert.equal(mock4Eval.totalQuestions, 35);
+  assert.equal(mock4Eval.scaledScore, 75);
+  assert.equal(mock4Eval.cefrLevel, 'C1');
 });
 
 test('Part 1 bank contains all 11 official Part 1 tests with 6 inline gaps each and pickRandomPartTest avoids immediate repeats', () => {
