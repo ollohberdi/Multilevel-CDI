@@ -375,7 +375,37 @@ test('Part 3 Science Under Scrutiny (7-8 November) has 8 headings (A-H) and 6 pa
   assert.equal(result.cefrLevel, 'C1');
 });
 
+test('speakingProsodyEvaluator shrinks WAV and produces valid 0-75 Uzbekistan Multilevel AI speaking evaluation without throwing on any WAV input', async () => {
+  const { encodePcmToWavBuffer } = await import('./speakingAudio');
+  const { buildAcousticFallbackEvaluation, shrinkWavForUpstreamApi } =
+    await import('./speakingProsodyEvaluator');
 
+  const sampleRate = 8000;
+  const totalSamples = sampleRate * 8; // 8 seconds of simulated modulated speech
+  const pcm = new Float32Array(totalSamples);
+  for (let i = 0; i < totalSamples; i++) {
+    const t = i / sampleRate;
+    const syllableEnvelope = 0.5 + 0.45 * Math.sin(2 * Math.PI * 2.6 * t);
+    const carrier =
+      0.5 * Math.sin(2 * Math.PI * 210 * t) +
+      0.3 * Math.sin(2 * Math.PI * 620 * t);
+    pcm[i] = syllableEnvelope * carrier * 0.4;
+  }
 
+  const wavBuf = encodePcmToWavBuffer(pcm, sampleRate);
+  const base64 = Buffer.from(wavBuf).toString('base64');
+  const shrunk = shrinkWavForUpstreamApi(base64, 64_000);
+  assert.ok(shrunk.length > 44);
 
+  const evaluation = buildAcousticFallbackEvaluation(
+    base64,
+    'Speaking Mock Test 1',
+    [{ partTitle: 'Part 1.1', promptText: 'Tell me about your hometown.' }]
+  );
+
+  assert.ok(
+    evaluation.overallScaledScore >= 38 && evaluation.overallScaledScore <= 75
+  );
+  assert.equal(evaluation.partBreakdown?.length, 4);
+});
 

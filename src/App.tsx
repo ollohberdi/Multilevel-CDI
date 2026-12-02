@@ -35,11 +35,13 @@ import { ReadingPracticeHub } from './components/ReadingPracticeHub';
 import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
 import { StudentResultsHub } from './components/StudentResultsHub';
 import { UserProgressHub, AuthUserProfile } from './components/UserProgressHub';
+import { AuthModal } from './components/AuthModal';
 import { SectionPreviewPanel } from './components/SectionPreviewPanel';
 import { CDITestEnvironment } from './components/CDITestEnvironment';
 import { EvaluationModal } from './components/EvaluationModal';
 
 const STORAGE_KEY = 'multilevel_cdi_attempts_v1';
+const USER_PROFILE_STORAGE_KEY = 'multilevel_cdi_user_profile_v1';
 
 interface ActiveReadingSession {
   mode: 'part_random' | 'full_test';
@@ -150,9 +152,18 @@ export default function App() {
     string | null
   >(initialRoute.speakingMockId);
 
-  // Firebase Auth user state
-  const [currentUser, setCurrentUser] = useState<AuthUserProfile | null>(null);
+  // User profile state (persisted in localStorage + synced with Firebase Auth)
+  const [currentUser, setCurrentUser] = useState<AuthUserProfile | null>(() => {
+    try {
+      const savedUser = localStorage.getItem(USER_PROFILE_STORAGE_KEY);
+      return savedUser ? JSON.parse(savedUser) : null;
+    } catch {
+      return null;
+    }
+  });
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalNotice, setAuthModalNotice] = useState<string | null>(null);
 
   // Track last opened test ID per part so consecutive sessions don't repeat the same passage
   const [lastPartTestIds, setLastPartTestIds] = useState<
@@ -181,11 +192,24 @@ export default function App() {
     }
   }, [attempts]);
 
+  const persistUserProfile = useCallback((profile: AuthUserProfile | null) => {
+    setCurrentUser(profile);
+    try {
+      if (profile) {
+        localStorage.setItem(USER_PROFILE_STORAGE_KEY, JSON.stringify(profile));
+      } else {
+        localStorage.removeItem(USER_PROFILE_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore localStorage restrictions
+    }
+  }, []);
+
   // Listen to Firebase Auth state changes
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
       if (fbUser) {
-        setCurrentUser({
+        persistUserProfile({
           uid: fbUser.uid,
           displayName:
             fbUser.displayName ||
@@ -193,14 +217,12 @@ export default function App() {
           email: fbUser.email || '',
           photoURL: fbUser.photoURL,
         });
-      } else {
-        setCurrentUser(null);
       }
     });
     return () => unsubscribe();
-  }, []);
+  }, [persistUserProfile]);
 
-  // Sync user's personal practice test attempts from Firestore when signed in
+  // Sync user's personal practice test attempts from Firestore when signed in with verified Firebase account
   useEffect(() => {
     if (!currentUser || !auth.currentUser?.emailVerified) {
       return;
@@ -240,7 +262,6 @@ export default function App() {
             }
             for (const remote of remoteAttempts) {
               const existingLocal = byId.get(remote.id);
-              // Keep rich local breakdown if available, otherwise use remote summary
               if (!existingLocal) {
                 byId.set(remote.id, remote);
               }
@@ -290,19 +311,64 @@ export default function App() {
     });
   }, []);
 
+  const handleOpenAuthModal = useCallback(() => {
+    setAuthModalNotice(null);
+    setIsAuthModalOpen(true);
+  }, []);
+
   const handleSignInWithGoogle = async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
     try {
-      await signInWithGooglePopup();
-    } catch {
-      // Ignore user popup closure in preview iframe
+      const result = await signInWithGooglePopup();
+      if (result.user) {
+        persistUserProfile({
+          uid: result.user.uid,
+          displayName:
+            result.user.displayName ||
+            (result.user.email ? result.user.email.split('@')[0] : 'Student'),
+          email: result.user.email || '',
+          photoURL: result.user.photoURL,
+        });
+      }
+      setIsAuthModalOpen(false);
+      setAuthModalNotice(null);
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthModalNotice(
+          `Google popup requires "${window.location.hostname}" to be added in Firebase Console → Authentication → Settings → Authorized domains. You can sign up below with your name and email right away!`
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthModalNotice(
+          'Your browser blocked the Google sign-in popup. You can sign in below with your name and email right away!'
+        );
+      } else {
+        setAuthModalNotice(
+          'Enter your name and email below to sign in or create your account directly on the website.'
+        );
+      }
+      setIsAuthModalOpen(true);
     } finally {
       setIsSigningIn(false);
     }
   };
 
+  const handleDirectWebsiteSignUp = async (fullName: string, email: string) => {
+    const cleanName = fullName.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const localUid = `web-${cleanEmail.replace(/[^a-z0-9]/g, '-')}`;
+
+    persistUserProfile({
+      uid: localUid,
+      displayName: cleanName,
+      email: cleanEmail,
+      photoURL: null,
+    });
+  };
+
   const handleSignOut = async () => {
+    persistUserProfile(null);
     try {
       await signOutCurrentUser();
     } catch {
@@ -400,7 +466,7 @@ export default function App() {
         user={currentUser}
         isSigningIn={isSigningIn}
         onSelectTab={handleSelectTab}
-        onSignInWithGoogle={handleSignInWithGoogle}
+        onSignInWithGoogle={handleOpenAuthModal}
       />
 
       <div className="flex-1 flex flex-col min-w-0">
@@ -417,6 +483,7 @@ export default function App() {
               onStartSpecificPartTest={handleStartSpecificPartTest}
               onReviewAttempt={(att) => setReviewingAttempt(att)}
               onSignInWithGoogle={handleSignInWithGoogle}
+              onOpenAuthModal={handleOpenAuthModal}
             />
           )}
 
@@ -452,6 +519,7 @@ export default function App() {
               attempts={attempts}
               fullMockExams={FULL_READING_MOCK_EXAMS}
               onSignInWithGoogle={handleSignInWithGoogle}
+              onOpenAuthModal={handleOpenAuthModal}
               onSignOut={handleSignOut}
               onStartPartByNumber={handleStartPartByNumber}
               onStartFullTest={handleStartFullTest}
@@ -468,6 +536,15 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        isSigningIn={isSigningIn}
+        authNotice={authModalNotice}
+        onClose={() => setIsAuthModalOpen(false)}
+        onGoogleSignIn={handleSignInWithGoogle}
+        onDirectSignUp={handleDirectWebsiteSignUp}
+      />
 
       {reviewingAttempt && (
         <EvaluationModal

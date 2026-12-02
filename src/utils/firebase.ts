@@ -3,6 +3,9 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
   signOut,
 } from 'firebase/auth';
 import {
@@ -21,6 +24,9 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  prompt: 'select_account',
+});
 
 export enum OperationType {
   CREATE = 'create',
@@ -91,6 +97,30 @@ testConnection();
 
 export async function signInWithGooglePopup() {
   return signInWithPopup(auth, googleProvider);
+}
+
+export async function signUpOrSignInWithEmail(
+  fullName: string,
+  email: string,
+  password: string
+) {
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    if (cred.user && fullName.trim()) {
+      await updateProfile(cred.user, { displayName: fullName.trim() });
+    }
+    return cred.user;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/email-already-in-use') {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      if (cred.user && fullName.trim() && !cred.user.displayName) {
+        await updateProfile(cred.user, { displayName: fullName.trim() });
+      }
+      return cred.user;
+    }
+    throw err;
+  }
 }
 
 export async function signOutCurrentUser() {

@@ -35,6 +35,7 @@ interface HomeDashboardProps {
   onStartSpecificPartTest: (test: ReadingPartTest) => void;
   onReviewAttempt: (attempt: TestEvaluationSummary) => void;
   onSignInWithGoogle: () => void;
+  onOpenAuthModal: () => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
@@ -48,6 +49,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onStartSpecificPartTest,
   onReviewAttempt,
   onSignInWithGoogle,
+  onOpenAuthModal,
 }) => {
   const latestAttempt = attempts[0] ?? null;
   const sciencePart3Test = allReadingTests.find(
@@ -126,7 +128,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-9 space-y-6">
-      {/* Greeting Header + Progress Bar + Google Sign-In / Date Badge */}
+      {/* Greeting Header + Progress Bar + Google Sign-In / Sign Up / Date Badge */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="space-y-2.5 flex-1 max-w-xl">
           <h1 className="text-3xl sm:text-[34px] font-extrabold text-slate-900 tracking-tight">
@@ -159,15 +161,24 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5 self-start">
           {!user ? (
-            <button
-              type="button"
-              onClick={onSignInWithGoogle}
-              disabled={isSigningIn}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#185ADB] hover:bg-blue-700 text-white shadow-xs text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onOpenAuthModal}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-blue-50 text-[#185ADB] border border-[#185ADB]/40 shadow-2xs text-xs font-bold transition-colors cursor-pointer"
+              >
+                <span>Sign up</span>
+              </button>
+              <button
+                type="button"
+                onClick={onSignInWithGoogle}
+                disabled={isSigningIn}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#185ADB] hover:bg-blue-700 text-white shadow-xs text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
+              </button>
+            </>
           ) : (
             <button
               type="button"

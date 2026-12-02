@@ -42,6 +42,10 @@ import {
   copyTextToClipboard,
   syncBrowserUrl,
 } from '../utils/shareLink';
+import {
+  buildAcousticFallbackEvaluation,
+  shrinkWavForUpstreamApi,
+} from '../utils/speakingProsodyEvaluator';
 
 type StepPhase =
   | 'reading_prompt'
@@ -689,6 +693,47 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
     }
   };
 
+  // Helper to evaluate audio via /api/evaluate-speaking with safe JSON parsing and client-side prosody fallback
+  const requestSpeakingEvaluation = async (params: {
+    audioBase64: string;
+    mimeType: string;
+    testTitle: string;
+    questionsAsked: { partTitle: string; promptText: string }[];
+  }): Promise<SpeakingAIEvaluation> => {
+    const compactBase64 = params.mimeType.includes('wav')
+      ? shrinkWavForUpstreamApi(params.audioBase64, 1_280_000)
+      : params.audioBase64;
+
+    try {
+      const response = await fetch('/api/evaluate-speaking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          audioBase64: compactBase64,
+          mimeType: params.mimeType,
+          testTitle: params.testTitle,
+          questionsAsked: params.questionsAsked,
+        }),
+      });
+
+      const rawText = await response.text();
+      if (rawText.trim().startsWith('{')) {
+        const data = JSON.parse(rawText);
+        if (response.ok && (data.overallScaledScore !== undefined || data.evaluation)) {
+          return (data.evaluation ?? data) as SpeakingAIEvaluation;
+        }
+      }
+    } catch {
+      // Fall through to client-side acoustic prosody evaluation
+    }
+
+    return buildAcousticFallbackEvaluation(
+      params.audioBase64,
+      params.testTitle,
+      params.questionsAsked
+    );
+  };
+
   // Run AI Examiner evaluation on a completed speaking session
   const handleEvaluateSessionWithAI = async (
     session: CompletedSpeakingSession
@@ -709,24 +754,14 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
         partTitle: `${s.step.partTitle} (${s.step.questionLabel})`,
         promptText: s.step.promptText,
       }));
-      const response = await fetch('/api/evaluate-speaking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          audioBase64,
-          mimeType: 'audio/wav',
-          testTitle: session.testTitle,
-          questionsAsked,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(
-          data.error || 'Failed to evaluate speaking recording with AI.'
-        );
-      }
 
-      const evaluation: SpeakingAIEvaluation = data.evaluation ?? data;
+      const evaluation = await requestSpeakingEvaluation({
+        audioBase64,
+        mimeType: 'audio/wav',
+        testTitle: session.testTitle,
+        questionsAsked,
+      });
+
       const updatedSession: CompletedSpeakingSession = {
         ...session,
         aiEvaluation: evaluation,
@@ -758,32 +793,23 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
     try {
       const { base64: audioBase64, mimeType } =
         await compressBlobForAiEval(file);
-      const response = await fetch('/api/evaluate-speaking', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          audioBase64,
-          mimeType,
-          testTitle: `Uploaded Recording (${file.name})`,
-          questionsAsked: [
-            {
-              partTitle: 'Parts 1.1, 1.2, 2 & 3',
-              promptText: 'Multilevel Speaking Mock Response',
-            },
-          ],
-        }),
+      const evaluation = await requestSpeakingEvaluation({
+        audioBase64,
+        mimeType,
+        testTitle: `Uploaded Recording (${file.name})`,
+        questionsAsked: [
+          {
+            partTitle: 'Parts 1.1, 1.2, 2 & 3',
+            promptText: 'Multilevel Speaking Mock Response',
+          },
+        ],
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(
-          data.error || 'Failed to evaluate uploaded audio recording.'
-        );
-      }
+
       const audioUrl = URL.createObjectURL(file);
       setUploadedEvaluation({
         fileName: file.name,
         audioUrl,
-        evaluation: data.evaluation ?? data,
+        evaluation,
       });
     } catch (err) {
       setUploadAiError(

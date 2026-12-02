@@ -34,6 +34,7 @@ interface UserProgressHubProps {
   attempts: TestEvaluationSummary[];
   fullMockExams: FullReadingMockExam[];
   onSignInWithGoogle: () => void;
+  onOpenAuthModal: () => void;
   onSignOut: () => void;
   onStartPartByNumber: (partNumber: ReadingPartNumber) => void;
   onStartFullTest: (exam?: FullReadingMockExam) => void;
@@ -47,6 +48,7 @@ export const UserProgressHub: React.FC<UserProgressHubProps> = ({
   attempts,
   fullMockExams,
   onSignInWithGoogle,
+  onOpenAuthModal,
   onSignOut,
   onStartPartByNumber,
   onStartFullTest,
@@ -130,18 +132,18 @@ export const UserProgressHub: React.FC<UserProgressHubProps> = ({
                 {user ? userName : 'My Progress & Account'}
               </h1>
               <span className="px-3 py-0.5 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                {user ? 'Google Account Synced' : 'Guest Mode'}
+                {user ? 'Account Active' : 'Guest Mode'}
               </span>
             </div>
             <p className="text-sm text-slate-500">
               {user
-                ? `${user.email ?? 'Signed in with Google'} · Your progress and completed tests are saved to your account.`
-                : 'Sign in with Google to sync your personal progress and practice test history across devices.'}
+                ? `${user.email ?? 'Signed in'} · Your progress and completed tests are saved to your account.`
+                : 'Sign in with Google or create your account on the website to save your personal progress.'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-center shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center shrink-0">
           {user ? (
             <button
               type="button"
@@ -152,17 +154,26 @@ export const UserProgressHub: React.FC<UserProgressHubProps> = ({
               <span>Sign out</span>
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={isSigningIn}
-              onClick={onSignInWithGoogle}
-              className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#185ADB] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm cursor-pointer disabled:opacity-60"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>
-                {isSigningIn ? 'Signing in...' : 'Sign in with Google'}
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onOpenAuthModal}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#185ADB] text-[#185ADB] hover:bg-[#EBF2FF]/70 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+              >
+                <span>Sign up on Website</span>
+              </button>
+              <button
+                type="button"
+                disabled={isSigningIn}
+                onClick={onSignInWithGoogle}
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-xl bg-[#185ADB] hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>
+                  {isSigningIn ? 'Signing in...' : 'Sign in with Google'}
+                </span>
+              </button>
+            </>
           )}
         </div>
       </div>
