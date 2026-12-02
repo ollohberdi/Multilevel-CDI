@@ -4,6 +4,8 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { onSnapshot, query, where } from 'firebase/firestore';
 import {
   ReadingPartNumber,
   ReadingPartTest,
@@ -17,11 +19,22 @@ import {
 import { SPEAKING_MOCK_TESTS } from './data/speakingTests';
 import { pickRandomPartTest } from './utils/scoring';
 import { syncBrowserUrl } from './utils/shareLink';
+import {
+  auth,
+  OperationType,
+  handleFirestoreError,
+  getUserAttemptsCollectionRef,
+  saveUserAttemptToFirestore,
+  deleteUserAttemptFromFirestore,
+  signInWithGooglePopup,
+  signOutCurrentUser,
+} from './utils/firebase';
 import { SidebarNav, NavTabId } from './components/SidebarNav';
 import { HomeDashboard } from './components/HomeDashboard';
 import { ReadingPracticeHub } from './components/ReadingPracticeHub';
 import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
 import { StudentResultsHub } from './components/StudentResultsHub';
+import { UserProgressHub, AuthUserProfile } from './components/UserProgressHub';
 import { SectionPreviewPanel } from './components/SectionPreviewPanel';
 import { CDITestEnvironment } from './components/CDITestEnvironment';
 import { EvaluationModal } from './components/EvaluationModal';
@@ -112,6 +125,14 @@ function parseRouteFromLocation(): {
     };
   }
 
+  if (tabParam === 'account' || tabParam === 'progress') {
+    return {
+      tab: 'account',
+      session: null,
+      speakingMockId: null,
+    };
+  }
+
   return {
     tab: 'home',
     session: null,
@@ -129,12 +150,16 @@ export default function App() {
     string | null
   >(initialRoute.speakingMockId);
 
+  // Firebase Auth user state
+  const [currentUser, setCurrentUser] = useState<AuthUserProfile | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
   // Track last opened test ID per part so consecutive sessions don't repeat the same passage
   const [lastPartTestIds, setLastPartTestIds] = useState<
     Partial<Record<ReadingPartNumber, string>>
   >({});
 
-  // Completed attempts persisted in localStorage
+  // Completed attempts persisted in localStorage (and synced with Firestore when signed in)
   const [attempts, setAttempts] = useState<TestEvaluationSummary[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -156,6 +181,94 @@ export default function App() {
     }
   }, [attempts]);
 
+  // Listen to Firebase Auth state changes
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+      if (fbUser) {
+        setCurrentUser({
+          uid: fbUser.uid,
+          displayName:
+            fbUser.displayName ||
+            (fbUser.email ? fbUser.email.split('@')[0] : 'Student'),
+          email: fbUser.email || '',
+          photoURL: fbUser.photoURL,
+        });
+      } else {
+        setCurrentUser(null);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Sync user's personal practice test attempts from Firestore when signed in
+  useEffect(() => {
+    if (!currentUser || !auth.currentUser?.emailVerified) {
+      return;
+    }
+
+    const attemptsCol = getUserAttemptsCollectionRef(currentUser.uid);
+    const q = query(attemptsCol, where('userId', '==', currentUser.uid));
+
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const remoteAttempts: TestEvaluationSummary[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          remoteAttempts.push({
+            id: docSnap.id,
+            mode: data.mode === 'full_test' ? 'full_test' : 'part_random',
+            title: data.title || 'Practice Test',
+            completedAt: data.completedAtIso || new Date().toISOString(),
+            elapsedSeconds: Number(data.elapsedSeconds) || 0,
+            correctCount: Number(data.correctCount) || 0,
+            totalQuestions: Number(data.totalQuestions) || 35,
+            percentage: Number(data.percentage) || 0,
+            scaledScore: Number(data.scaledScore) || 0,
+            cefrLevel: data.cefrLevel || 'Below B1',
+            ieltsEquivalent: '',
+            partBreakdowns: [],
+            questionResults: [],
+          });
+        });
+
+        if (remoteAttempts.length > 0) {
+          setAttempts((prev) => {
+            const byId = new Map<string, TestEvaluationSummary>();
+            for (const item of prev) {
+              byId.set(item.id, item);
+            }
+            for (const remote of remoteAttempts) {
+              const existingLocal = byId.get(remote.id);
+              // Keep rich local breakdown if available, otherwise use remote summary
+              if (!existingLocal) {
+                byId.set(remote.id, remote);
+              }
+            }
+            return Array.from(byId.values()).sort(
+              (a, b) =>
+                new Date(b.completedAt).getTime() -
+                new Date(a.completedAt).getTime()
+            );
+          });
+        }
+      },
+      (error) => {
+        try {
+          handleFirestoreError(
+            error,
+            OperationType.LIST,
+            `users/${currentUser.uid}/attempts`
+          );
+        } catch {
+          // Error already logged with structured context
+        }
+      }
+    );
+
+    return () => unsubscribe();
+  }, [currentUser]);
+
   // Listen for browser Back / Forward navigation (popstate)
   useEffect(() => {
     const handlePopState = () => {
@@ -176,6 +289,26 @@ export default function App() {
       tab: nextTab === 'history' ? 'results' : nextTab,
     });
   }, []);
+
+  const handleSignInWithGoogle = async () => {
+    if (isSigningIn) return;
+    setIsSigningIn(true);
+    try {
+      await signInWithGooglePopup();
+    } catch {
+      // Ignore user popup closure in preview iframe
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOutCurrentUser();
+    } catch {
+      // Ignore sign-out errors
+    }
+  };
 
   const handleStartPartByNumber = (partNumber: ReadingPartNumber) => {
     const chosenTest = pickRandomPartTest(
@@ -226,11 +359,24 @@ export default function App() {
 
   const handleCompleteEvaluation = (summary: TestEvaluationSummary) => {
     setAttempts((prev) => [summary, ...prev]);
+    if (currentUser && auth.currentUser?.emailVerified) {
+      saveUserAttemptToFirestore(currentUser.uid, summary).catch(() => {
+        // Error logged by handleFirestoreError
+      });
+    }
   };
 
   const handleClearHistory = () => {
+    const previousAttempts = attempts;
     setAttempts([]);
     localStorage.removeItem(STORAGE_KEY);
+    if (currentUser && auth.currentUser?.emailVerified) {
+      for (const att of previousAttempts) {
+        deleteUserAttemptFromFirestore(currentUser.uid, att.id).catch(() => {
+          // Error logged by handleFirestoreError
+        });
+      }
+    }
   };
 
   // If a CDI test session is active, render the full-viewport CDI Exam Environment
@@ -249,12 +395,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#F7F9FC] text-slate-900">
-      <SidebarNav activeTab={activeTab} onSelectTab={handleSelectTab} />
+      <SidebarNav
+        activeTab={activeTab}
+        user={currentUser}
+        isSigningIn={isSigningIn}
+        onSelectTab={handleSelectTab}
+        onSignInWithGoogle={handleSignInWithGoogle}
+      />
 
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1">
           {activeTab === 'home' && (
             <HomeDashboard
+              user={currentUser}
+              isSigningIn={isSigningIn}
               attempts={attempts}
               fullMockExams={FULL_READING_MOCK_EXAMS}
               allReadingTests={READING_PART_TESTS}
@@ -262,6 +416,7 @@ export default function App() {
               onStartFullTest={handleStartFullTest}
               onStartSpecificPartTest={handleStartSpecificPartTest}
               onReviewAttempt={(att) => setReviewingAttempt(att)}
+              onSignInWithGoogle={handleSignInWithGoogle}
             />
           )}
 
@@ -286,10 +441,18 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'history' && (
-            <StudentResultsHub
+          {/* Results Tab -> Exclusively Students' Results (25 Verified Certificates) */}
+          {activeTab === 'history' && <StudentResultsHub />}
+
+          {/* Account Tab -> Exclusively User's Personal Progress & My Practice Test History */}
+          {activeTab === 'account' && (
+            <UserProgressHub
+              user={currentUser}
+              isSigningIn={isSigningIn}
               attempts={attempts}
               fullMockExams={FULL_READING_MOCK_EXAMS}
+              onSignInWithGoogle={handleSignInWithGoogle}
+              onSignOut={handleSignOut}
               onStartPartByNumber={handleStartPartByNumber}
               onStartFullTest={handleStartFullTest}
               onReviewAttempt={(att) => setReviewingAttempt(att)}

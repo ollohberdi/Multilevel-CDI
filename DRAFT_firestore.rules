@@ -1,0 +1,107 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserAttempt(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'title',
+          'mode',
+          'correctCount',
+          'totalQuestions',
+          'percentage',
+          'scaledScore',
+          'cefrLevel',
+          'elapsedSeconds',
+          'completedAtIso',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId',
+          'title',
+          'mode',
+          'correctCount',
+          'totalQuestions',
+          'percentage',
+          'scaledScore',
+          'cefrLevel',
+          'elapsedSeconds',
+          'completedAtIso',
+          'createdAt'
+        ]) &&
+        data.userId is string &&
+        data.userId.size() >= 1 &&
+        data.userId.size() <= 128 &&
+        data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.userId == request.auth.uid &&
+        data.userId == userId &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 200 &&
+        data.mode is string &&
+        data.mode.size() >= 1 &&
+        data.mode.size() <= 32 &&
+        (data.mode == 'part_random' || data.mode == 'full_test') &&
+        data.correctCount is int &&
+        data.correctCount >= 0 &&
+        data.correctCount <= 35 &&
+        data.totalQuestions is int &&
+        data.totalQuestions >= 1 &&
+        data.totalQuestions <= 35 &&
+        data.percentage is int &&
+        data.percentage >= 0 &&
+        data.percentage <= 100 &&
+        data.scaledScore is int &&
+        data.scaledScore >= 0 &&
+        data.scaledScore <= 75 &&
+        data.cefrLevel is string &&
+        data.cefrLevel.size() >= 2 &&
+        data.cefrLevel.size() <= 16 &&
+        (data.cefrLevel == 'C1' || data.cefrLevel == 'B2' || data.cefrLevel == 'B1' || data.cefrLevel == 'Below B1') &&
+        data.elapsedSeconds is int &&
+        data.elapsedSeconds >= 0 &&
+        data.elapsedSeconds <= 86400 &&
+        data.completedAtIso is string &&
+        data.completedAtIso.size() >= 10 &&
+        data.completedAtIso.size() <= 40 &&
+        data.createdAt == request.time;
+    }
+
+    match /users/{userId}/attempts/{attemptId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(attemptId) && existing().userId == request.auth.uid;
+      allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidId(attemptId) && isValidUserAttempt(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(attemptId) && existing().userId == request.auth.uid;
+    }
+  }
+}

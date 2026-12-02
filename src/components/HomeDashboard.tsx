@@ -12,6 +12,8 @@ import {
   FileText,
   Lightbulb,
   Trophy,
+  LogIn,
+  UserCheck,
 } from 'lucide-react';
 import {
   ExamSectionId,
@@ -19,18 +21,25 @@ import {
   TestEvaluationSummary,
 } from '../types/exam';
 import { FullReadingMockExam } from '../data/readingTests';
+import { AuthUserProfile } from './UserProgressHub';
+import { NavTabId } from './SidebarNav';
 
 interface HomeDashboardProps {
+  user: AuthUserProfile | null;
+  isSigningIn?: boolean;
   attempts: TestEvaluationSummary[];
   fullMockExams: FullReadingMockExam[];
   allReadingTests: ReadingPartTest[];
-  onSelectSection: (section: ExamSectionId | 'history') => void;
+  onSelectSection: (section: NavTabId) => void;
   onStartFullTest: (exam?: FullReadingMockExam) => void;
   onStartSpecificPartTest: (test: ReadingPartTest) => void;
   onReviewAttempt: (attempt: TestEvaluationSummary) => void;
+  onSignInWithGoogle: () => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
+  user,
+  isSigningIn = false,
   attempts,
   fullMockExams,
   allReadingTests,
@@ -38,6 +47,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onStartFullTest,
   onStartSpecificPartTest,
   onReviewAttempt,
+  onSignInWithGoogle,
 }) => {
   const latestAttempt = attempts[0] ?? null;
   const sciencePart3Test = allReadingTests.find(
@@ -112,21 +122,32 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     sections.reduce((acc, s) => acc + s.progress, 0) / sections.length
   );
 
+  const welcomeName = user?.displayName || 'Student';
+
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-9 space-y-6">
-      {/* Greeting Header + Progress Bar + Date Badge */}
+      {/* Greeting Header + Progress Bar + Google Sign-In / Date Badge */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div className="space-y-2.5 flex-1 max-w-xl">
           <h1 className="text-3xl sm:text-[34px] font-extrabold text-slate-900 tracking-tight">
-            Welcome back, Aziza
+            Welcome back, {welcomeName}
           </h1>
           <div className="space-y-2">
-            <p className="text-[15px] text-slate-600">
-              Your learning progress:{' '}
-              <strong className="font-bold text-slate-900">
-                {overallProgress}%
-              </strong>
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="text-[15px] text-slate-600">
+                Your learning progress:{' '}
+                <strong className="font-bold text-slate-900">
+                  {overallProgress}%
+                </strong>
+              </p>
+              <button
+                type="button"
+                onClick={() => onSelectSection('account')}
+                className="text-xs font-bold text-[#185ADB] hover:underline cursor-pointer"
+              >
+                View my progress →
+              </button>
+            </div>
             <div className="w-full max-w-md h-2.5 bg-blue-100/90 rounded-full overflow-hidden">
               <div
                 className="h-full bg-[#185ADB] rounded-full transition-all duration-500"
@@ -136,9 +157,32 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200/90 shadow-xs text-xs font-semibold text-slate-700 self-start">
-          <Calendar className="w-3.5 h-3.5 text-slate-500" />
-          <span>{todayDisplay}</span>
+        <div className="flex flex-wrap items-center gap-2.5 self-start">
+          {!user ? (
+            <button
+              type="button"
+              onClick={onSignInWithGoogle}
+              disabled={isSigningIn}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#185ADB] hover:bg-blue-700 text-white shadow-xs text-xs font-bold transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onSelectSection('account')}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-bold hover:bg-emerald-100/70 transition-colors cursor-pointer"
+            >
+              <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span>{user.displayName}</span>
+            </button>
+          )}
+
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-slate-200/90 shadow-xs text-xs font-semibold text-slate-700">
+            <Calendar className="w-3.5 h-3.5 text-slate-500" />
+            <span>{todayDisplay}</span>
+          </div>
         </div>
       </div>
 
@@ -302,7 +346,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         </div>
       )}
 
-      {/* Latest Result Strip */}
+      {/* Latest Personal Result Strip -> Navigates to User's Account Progress */}
       <div className="bg-white border border-slate-200/80 rounded-2xl px-6 py-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
@@ -334,12 +378,12 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               if (latestAttempt) {
                 onReviewAttempt(latestAttempt);
               } else {
-                onSelectSection('history');
+                onSelectSection('account');
               }
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F5F8FF] hover:bg-[#EBF2FF] text-slate-800 hover:text-[#185ADB] font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap"
           >
-            <span>View results</span>
+            <span>View my progress</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

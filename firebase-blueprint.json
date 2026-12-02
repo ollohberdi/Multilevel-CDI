@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "UserAttempt": {
+      "title": "UserAttempt",
+      "description": "A user's completed Multilevel Reading practice or mock test attempt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Test or passage title.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["part_random", "full_test"],
+          "description": "Whether this attempt was a single part practice or a full 5-part mock test.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Number of questions answered correctly (0 to 35)."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the attempt (1 to 35)."
+        },
+        "percentage": {
+          "type": "integer",
+          "description": "Accuracy percentage (0 to 100)."
+        },
+        "scaledScore": {
+          "type": "integer",
+          "description": "Uzbekistan Multilevel scaled score (0 to 75)."
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": ["C1", "B2", "B1", "Below B1"],
+          "description": "Calculated CEFR proficiency band.",
+          "minLength": 2,
+          "maxLength": 16
+        },
+        "elapsedSeconds": {
+          "type": "integer",
+          "description": "Time spent in seconds."
+        },
+        "completedAtIso": {
+          "type": "string",
+          "description": "ISO timestamp string for UI display.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of when the record was created."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "mode",
+        "correctCount",
+        "totalQuestions",
+        "percentage",
+        "scaledScore",
+        "cefrLevel",
+        "elapsedSeconds",
+        "completedAtIso",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": {
+        "$ref": "#/entities/UserAttempt"
+      },
+      "description": "Private collection of a user's completed practice test attempts and progress scores."
+    }
+  }
+}

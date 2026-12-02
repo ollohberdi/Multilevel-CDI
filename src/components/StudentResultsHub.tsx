@@ -2,11 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   Award,
   Search,
-  Trash2,
   Eye,
   X,
-  FileText,
-  Sparkles,
   Image as ImageIcon,
   Calendar,
   BookOpen,
@@ -14,33 +11,10 @@ import {
   PenTool,
   Mic,
 } from 'lucide-react';
-import {
-  ReadingPartNumber,
-  StudentCertificateResult,
-  TestEvaluationSummary,
-} from '../types/exam';
-import { FullReadingMockExam } from '../data/readingTests';
+import { StudentCertificateResult } from '../types/exam';
 import { INITIAL_STUDENT_RESULTS } from '../data/studentResults';
-import { formatTimer } from '../utils/scoring';
 
-interface StudentResultsHubProps {
-  attempts: TestEvaluationSummary[];
-  fullMockExams: FullReadingMockExam[];
-  onStartPartByNumber: (partNumber: ReadingPartNumber) => void;
-  onStartFullTest: (exam?: FullReadingMockExam) => void;
-  onReviewAttempt: (attempt: TestEvaluationSummary) => void;
-  onClearHistory: () => void;
-}
-
-export const StudentResultsHub: React.FC<StudentResultsHubProps> = ({
-  attempts,
-  fullMockExams,
-  onStartPartByNumber,
-  onStartFullTest,
-  onReviewAttempt,
-  onClearHistory,
-}) => {
-  const [subTab, setSubTab] = useState<'students' | 'my_history'>('students');
+export const StudentResultsHub: React.FC = () => {
   const [studentResults, setStudentResults] = useState<
     StudentCertificateResult[]
   >(INITIAL_STUDENT_RESULTS);
@@ -53,7 +27,6 @@ export const StudentResultsHub: React.FC<StudentResultsHubProps> = ({
   const [previewStudent, setPreviewStudent] =
     useState<StudentCertificateResult | null>(null);
 
-  // Ensure official student results stay synced with INITIAL_STUDENT_RESULTS
   useEffect(() => {
     setStudentResults(INITIAL_STUDENT_RESULTS);
   }, []);
@@ -84,373 +57,240 @@ export const StudentResultsHub: React.FC<StudentResultsHubProps> = ({
       : 0;
 
   return (
-    <div className="max-w-5xl mx-auto px-5 sm:px-10 py-8 sm:py-10 space-y-6">
-      {/* Top Header & Sub-tab Switcher */}
+    <div className="max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-9 space-y-6">
+      {/* Top Header — Exclusively Official Students' Results */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <h1 className="text-3xl sm:text-[34px] font-bold text-slate-900 tracking-tight">
-            Results
+          <h1 className="text-3xl sm:text-[34px] font-extrabold text-slate-900 tracking-tight">
+            Students&apos; Results
           </h1>
           <p className="text-[15px] text-slate-500">
-            Verified student CEFR certificates (C1 & B2) and your practice test history.
+            Official verified Multilevel CEFR certificates (C1 &amp; B2) achieved by our students.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSubTab('students')}
-            className={`px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
-              subTab === 'students'
-                ? 'bg-[#EBF2FF] text-[#185ADB]'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            Students&apos; Results ({studentResults.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTab('my_history')}
-            className={`px-4 py-2 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
-              subTab === 'my_history'
-                ? 'bg-[#EBF2FF] text-[#185ADB]'
-                : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            My Practice History ({attempts.length})
-          </button>
+        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold self-start md:self-center">
+          <Award className="w-4 h-4" />
+          <span>{studentResults.length} Verified Certificates</span>
+        </span>
+      </div>
+
+      {/* KPI Summary Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs font-medium text-slate-500 block">
+            Total Verified Certificates
+          </span>
+          <span className="text-2xl font-extrabold text-slate-900 mt-1 block font-mono-tabular">
+            {studentResults.length}
+          </span>
+        </div>
+        <div className="bg-white border border-emerald-200 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs font-semibold text-emerald-700 block">
+            CEFR C1 Certificates (65–75)
+          </span>
+          <span className="text-2xl font-extrabold text-emerald-700 mt-1 block font-mono-tabular">
+            {c1Count}
+          </span>
+        </div>
+        <div className="bg-white border border-blue-200 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs font-semibold text-blue-700 block">
+            CEFR B2 Certificates (51–64)
+          </span>
+          <span className="text-2xl font-extrabold text-blue-700 mt-1 block font-mono-tabular">
+            {b2Count}
+          </span>
+        </div>
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+          <span className="text-xs font-medium text-slate-500 block">
+            Highest / Avg Overall Score
+          </span>
+          <span className="text-2xl font-extrabold text-slate-900 mt-1 block font-mono-tabular">
+            {topScore}/75{' '}
+            <span className="text-xs font-semibold text-slate-500">
+              (avg {avgScore})
+            </span>
+          </span>
         </div>
       </div>
 
-      {subTab === 'students' ? (
-        <>
-          {/* KPI Summary Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <span className="text-xs font-medium text-slate-500 block">
-                Total Verified Certificates
-              </span>
-              <span className="text-2xl font-extrabold text-slate-900 mt-1 block font-mono-tabular">
-                {studentResults.length}
-              </span>
-            </div>
-            <div className="bg-white border border-emerald-200 rounded-xl p-4">
-              <span className="text-xs font-semibold text-emerald-700 block">
-                CEFR C1 Certificates (65–75)
-              </span>
-              <span className="text-2xl font-extrabold text-emerald-700 mt-1 block font-mono-tabular">
-                {c1Count}
-              </span>
-            </div>
-            <div className="bg-white border border-blue-200 rounded-xl p-4">
-              <span className="text-xs font-semibold text-blue-700 block">
-                CEFR B2 Certificates (51–64)
-              </span>
-              <span className="text-2xl font-extrabold text-blue-700 mt-1 block font-mono-tabular">
-                {b2Count}
-              </span>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4">
-              <span className="text-xs font-medium text-slate-500 block">
-                Highest / Avg Overall Score
-              </span>
-              <span className="text-2xl font-extrabold text-slate-900 mt-1 block font-mono-tabular">
-                {topScore}/75{' '}
-                <span className="text-xs font-semibold text-slate-500">
-                  (avg {avgScore})
-                </span>
-              </span>
-            </div>
-          </div>
+      {/* Filter & Search Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          {(['ALL', 'C1', 'B2', 'B1'] as const).map((lvl) => (
+            <button
+              key={lvl}
+              type="button"
+              onClick={() => setLevelFilter(lvl)}
+              className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-colors cursor-pointer ${
+                levelFilter === lvl
+                  ? 'bg-[#EBF2FF] text-[#185ADB]'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              {lvl === 'ALL' ? 'All Levels' : `CEFR ${lvl}`}
+            </button>
+          ))}
+        </div>
 
-          {/* Filter & Search Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border border-slate-200 rounded-xl p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {(['ALL', 'C1', 'B2', 'B1'] as const).map((lvl) => (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setLevelFilter(lvl)}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
-                    levelFilter === lvl
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                  }`}
-                >
-                  {lvl === 'ALL' ? 'All Levels' : `CEFR ${lvl}`}
-                </button>
-              ))}
-            </div>
+        <div className="relative w-full sm:w-64">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search student name..."
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#185ADB] text-slate-900"
+          />
+        </div>
+      </div>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search student name..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 text-slate-900"
-              />
-            </div>
-          </div>
+      {/* Student Results Grid */}
+      {filteredResults.length === 0 ? (
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3">
+          <Award className="w-10 h-10 text-blue-600 mx-auto" />
+          <h2 className="text-base font-bold text-slate-900">
+            No Matching Student Certificates Found
+          </h2>
+          <p className="text-sm text-slate-600 max-w-md mx-auto">
+            Try clearing your search query or switching the CEFR level filter above.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredResults.map((student) => {
+            const isC1 = student.cefrLevel === 'C1';
+            const isB2 = student.cefrLevel === 'B2';
+            return (
+              <div
+                key={student.id}
+                className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md hover:border-blue-300 transition-all"
+              >
+                <div>
+                  {/* Certificate Image Banner */}
+                  {student.certificateImageUrl ? (
+                    <div className="relative h-52 bg-slate-900 overflow-hidden group">
+                      <img
+                        src={student.certificateImageUrl}
+                        alt={`${student.studentName} Certificate`}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setPreviewStudent(student)}
+                        className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-xs font-semibold text-white cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>View Full Certificate</span>
+                      </button>
+                    </div>
+                  ) : null}
 
-          {/* Student Results Grid */}
-          {filteredResults.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-3">
-              <Award className="w-10 h-10 text-blue-600 mx-auto" />
-              <h2 className="text-base font-bold text-slate-900">
-                No Matching Student Certificates Found
-              </h2>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
-                Try clearing your search query or switching the CEFR level filter above.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredResults.map((student) => {
-                const isC1 = student.cefrLevel === 'C1';
-                const isB2 = student.cefrLevel === 'B2';
-                return (
-                  <div
-                    key={student.id}
-                    className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between shadow-2xs hover:border-slate-300 transition-all"
-                  >
-                    <div>
-                      {/* Certificate Image Banner */}
-                      {student.certificateImageUrl ? (
-                        <div className="relative h-52 bg-slate-900 overflow-hidden group">
-                          <img
-                            src={student.certificateImageUrl}
-                            alt={`${student.studentName} Certificate`}
-                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setPreviewStudent(student)}
-                            className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-xs font-semibold text-white cursor-pointer"
-                          >
-                            <Eye className="w-4 h-4" />
-                            <span>View Full Certificate</span>
-                          </button>
+                  <div className="p-5 space-y-4">
+                    {/* Header: Name + Overall Score */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-display text-base font-bold text-slate-950 leading-snug">
+                          {student.studentName}
+                        </h3>
+                        <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1 font-mono-tabular">
+                          <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                          <span>{student.examDate}</span>
                         </div>
-                      ) : null}
+                      </div>
 
-                      <div className="p-5 space-y-4">
-                        {/* Header: Name + Overall Score */}
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <h3 className="font-display text-base font-bold text-slate-950 leading-snug">
-                              {student.studentName}
-                            </h3>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1 font-mono-tabular">
-                              <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{student.examDate}</span>
-                            </div>
-                          </div>
-
-                          <div className="text-right shrink-0 font-mono-tabular">
-                            <div
-                              className={`text-sm font-extrabold ${
-                                isC1
-                                  ? 'text-emerald-700'
-                                  : isB2
-                                  ? 'text-blue-700'
-                                  : 'text-amber-700'
-                              }`}
-                            >
-                              CEFR {student.cefrLevel}
-                            </div>
-                            <div className="text-xs font-semibold text-slate-500 mt-0.5">
-                              Overall:{' '}
-                              <span className="text-slate-950 font-extrabold">
-                                {student.overallScore}/75
-                              </span>
-                            </div>
-                          </div>
+                      <div className="text-right shrink-0 font-mono-tabular">
+                        <div
+                          className={`text-sm font-extrabold ${
+                            isC1
+                              ? 'text-emerald-700'
+                              : isB2
+                              ? 'text-[#185ADB]'
+                              : 'text-amber-700'
+                          }`}
+                        >
+                          CEFR {student.cefrLevel}
                         </div>
-
-                        {/* 4-Section Breakdown Grid */}
-                        <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
-                          <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                              <Headphones className="w-3.5 h-3.5 text-blue-600" />
-                              <span>Listening</span>
-                            </div>
-                            <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
-                              {student.listeningScore}/75
-                            </span>
-                          </div>
-
-                          <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                              <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>Reading</span>
-                            </div>
-                            <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
-                              {student.readingScore}/75
-                            </span>
-                          </div>
-
-                          <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                              <PenTool className="w-3.5 h-3.5 text-amber-600" />
-                              <span>Writing</span>
-                            </div>
-                            <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
-                              {student.writingScore}/75
-                            </span>
-                          </div>
-
-                          <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                              <Mic className="w-3.5 h-3.5 text-purple-600" />
-                              <span>Speaking</span>
-                            </div>
-                            <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
-                              {student.speakingScore}/75
-                            </span>
-                          </div>
+                        <div className="text-xs font-semibold text-slate-500 mt-0.5">
+                          Overall:{' '}
+                          <span className="text-slate-950 font-extrabold">
+                            {student.overallScore}/75
+                          </span>
                         </div>
-
-                        {student.teacherNote ? (
-                          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 leading-relaxed">
-                            {student.teacherNote}
-                          </p>
-                        ) : null}
                       </div>
                     </div>
 
-                    {/* Card Footer: View Certificate Only */}
-                    <div className="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-slate-500">
-                        Official Multilevel Certificate
-                      </span>
+                    {/* 4-Section Breakdown Grid */}
+                    <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+                      <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                          <Headphones className="w-3.5 h-3.5 text-blue-600" />
+                          <span>Listening</span>
+                        </div>
+                        <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
+                          {student.listeningScore}/75
+                        </span>
+                      </div>
 
-                      {student.certificateImageUrl ? (
-                        <button
-                          type="button"
-                          onClick={() => setPreviewStudent(student)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>View Certificate</span>
-                        </button>
-                      ) : null}
+                      <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                          <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Reading</span>
+                        </div>
+                        <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
+                          {student.readingScore}/75
+                        </span>
+                      </div>
+
+                      <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                          <PenTool className="w-3.5 h-3.5 text-amber-600" />
+                          <span>Writing</span>
+                        </div>
+                        <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
+                          {student.writingScore}/75
+                        </span>
+                      </div>
+
+                      <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 flex items-center justify-between">
+                        <div className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                          <Mic className="w-3.5 h-3.5 text-purple-600" />
+                          <span>Speaking</span>
+                        </div>
+                        <span className="text-xs font-extrabold text-slate-900 font-mono-tabular">
+                          {student.speakingScore}/75
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </>
-      ) : (
-        /* My Practice Test History Sub-tab */
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">
-              My Completed Reading CDI Practice Tests
-            </h2>
-            {attempts.length > 0 && (
-              <button
-                type="button"
-                onClick={onClearHistory}
-                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Clear Practice History</span>
-              </button>
-            )}
-          </div>
 
-          {attempts.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center space-y-4">
-              <FileText className="w-8 h-8 text-slate-400 mx-auto" />
-              <div className="space-y-1">
-                <h3 className="text-base font-bold text-slate-900">
-                  No Practice Tests Completed on This Device Yet
-                </h3>
-                <p className="text-sm text-slate-600 max-w-md mx-auto">
-                  Complete a Reading Part test (Parts 1–5) or a Full 35-Question Reading test to see your Multilevel scaled score and detailed answer explanations here.
-                </p>
+                    {student.teacherNote ? (
+                      <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 leading-relaxed">
+                        {student.teacherNote}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* Card Footer: View Certificate Only */}
+                <div className="px-5 py-3 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-slate-500">
+                    Official Multilevel Certificate
+                  </span>
+
+                  {student.certificateImageUrl ? (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewStudent(student)}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#185ADB] hover:text-blue-800 cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>View Certificate</span>
+                    </button>
+                  ) : null}
+                </div>
               </div>
-              <div className="flex items-center justify-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => onStartPartByNumber(1)}
-                  className="px-4 py-2.5 text-xs font-semibold text-white bg-blue-700 rounded-lg hover:bg-blue-800 transition-colors cursor-pointer"
-                >
-                  Start Part 1 Practice
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onStartFullTest(fullMockExams[0])}
-                  className="px-4 py-2.5 text-xs font-semibold text-slate-800 bg-slate-100 border border-slate-300 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer"
-                >
-                  Start Full Reading Test
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                      <th className="py-3.5 px-5">Test Title</th>
-                      <th className="py-3.5 px-5">Mode</th>
-                      <th className="py-3.5 px-5 text-right">Raw Score</th>
-                      <th className="py-3.5 px-5 text-right">
-                        Multilevel Scale
-                      </th>
-                      <th className="py-3.5 px-5">CEFR Band</th>
-                      <th className="py-3.5 px-5 text-right">Time Spent</th>
-                      <th className="py-3.5 px-5 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200 text-sm">
-                    {attempts.map((attempt) => (
-                      <tr
-                        key={attempt.id}
-                        className="hover:bg-slate-50 transition-colors"
-                      >
-                        <td className="py-3.5 px-5 font-semibold text-slate-900">
-                          {attempt.title}
-                        </td>
-                        <td className="py-3.5 px-5 text-xs text-slate-600">
-                          {attempt.mode === 'full_test'
-                            ? 'Full Reading Exam (Parts 1–5)'
-                            : 'Single Part Practice'}
-                        </td>
-                        <td className="py-3.5 px-5 text-right font-mono-tabular font-semibold text-slate-900">
-                          {attempt.correctCount} / {attempt.totalQuestions} (
-                          {attempt.percentage}%)
-                        </td>
-                        <td className="py-3.5 px-5 text-right font-mono-tabular font-bold text-blue-700">
-                          {attempt.scaledScore} / 75
-                        </td>
-                        <td className="py-3.5 px-5 font-mono-tabular font-semibold text-slate-800">
-                          CEFR {attempt.cefrLevel}
-                        </td>
-                        <td className="py-3.5 px-5 text-right font-mono-tabular text-xs text-slate-500">
-                          {formatTimer(attempt.elapsedSeconds)}
-                        </td>
-                        <td className="py-3.5 px-5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => onReviewAttempt(attempt)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Review Answers</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+            );
+          })}
         </div>
       )}
 

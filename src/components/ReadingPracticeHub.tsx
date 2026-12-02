@@ -28,7 +28,7 @@ interface ReadingPracticeHubProps {
   allTests: ReadingPartTest[];
   fullMockExams: FullReadingMockExam[];
   attempts: TestEvaluationSummary[];
-  onSelectSection: (section: ExamSectionId | 'history') => void;
+  onSelectSection: (section: ExamSectionId | 'history' | 'account' | 'home') => void;
   onStartPartByNumber: (partNumber: ReadingPartNumber) => void;
   onStartSpecificPartTest: (test: ReadingPartTest) => void;
   onStartFullTest: (exam?: FullReadingMockExam) => void;

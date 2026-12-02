@@ -7,20 +7,28 @@ import {
   PenLine,
   BarChart2,
   Crown,
-  ChevronDown,
+  ChevronRight,
+  LogIn,
 } from 'lucide-react';
 import { ExamSectionId } from '../types/exam';
+import { AuthUserProfile } from './UserProgressHub';
 
-export type NavTabId = 'home' | ExamSectionId | 'history';
+export type NavTabId = 'home' | ExamSectionId | 'history' | 'account';
 
 interface SidebarNavProps {
   activeTab: NavTabId;
+  user: AuthUserProfile | null;
+  isSigningIn?: boolean;
   onSelectTab: (tab: NavTabId) => void;
+  onSignInWithGoogle: () => void;
 }
 
 export const SidebarNav: React.FC<SidebarNavProps> = ({
   activeTab,
+  user,
+  isSigningIn = false,
   onSelectTab,
+  onSignInWithGoogle,
 }) => {
   const navItems: {
     id: NavTabId;
@@ -34,6 +42,10 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
     { id: 'writing', label: 'Writing', icon: PenLine },
     { id: 'history', label: 'Results', icon: BarChart2 },
   ];
+
+  const displayName = user?.displayName || 'My Account';
+  const avatarInitial = (user?.displayName || 'M').charAt(0).toUpperCase();
+  const isAccountActive = activeTab === 'account';
 
   return (
     <>
@@ -83,8 +95,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
           </nav>
         </div>
 
-        {/* Bottom Premium Card & User Profile */}
-        <div className="space-y-4 pt-6">
+        {/* Bottom Premium Card & User Account / Progress Trigger */}
+        <div className="space-y-3 pt-6">
           <div className="bg-[#F5F8FF] border border-blue-100 rounded-2xl p-4 space-y-3">
             <div className="flex items-start gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-500 flex items-center justify-center shrink-0">
@@ -108,18 +120,60 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             </button>
           </div>
 
+          {!user && (
+            <button
+              type="button"
+              onClick={onSignInWithGoogle}
+              disabled={isSigningIn}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/40 text-slate-800 text-xs font-bold transition-all shadow-2xs cursor-pointer disabled:opacity-60"
+            >
+              <LogIn className="w-3.5 h-3.5 text-[#185ADB]" />
+              <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
+            </button>
+          )}
+
+          {/* Account Button -> Opens User's Personal Progress */}
           <button
             type="button"
-            onClick={() => onSelectTab('history')}
-            className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-100/80 transition-colors cursor-pointer"
+            onClick={() => onSelectTab('account')}
+            aria-current={isAccountActive ? 'page' : undefined}
+            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+              isAccountActive
+                ? 'bg-[#EBF2FF] text-[#185ADB] shadow-[inset_3px_0_0_0_#185ADB]'
+                : 'hover:bg-slate-100/80 text-slate-800'
+            }`}
           >
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-[#185ADB] text-white font-bold text-sm flex items-center justify-center shadow-sm">
-                A
+            <div className="flex items-center gap-3 min-w-0">
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={displayName}
+                  referrerPolicy="no-referrer"
+                  className="w-9 h-9 rounded-full object-cover border border-blue-200 shrink-0"
+                />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-[#185ADB] text-white font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+                  {avatarInitial}
+                </div>
+              )}
+              <div className="text-left min-w-0">
+                <div
+                  className={`text-sm font-bold truncate ${
+                    isAccountActive ? 'text-[#185ADB]' : 'text-slate-800'
+                  }`}
+                >
+                  {displayName}
+                </div>
+                <div className="text-[11px] font-medium text-slate-500 truncate">
+                  My Progress
+                </div>
               </div>
-              <span className="text-sm font-bold text-slate-800">Aziza</span>
             </div>
-            <ChevronDown className="w-4 h-4 text-slate-400" />
+            <ChevronRight
+              className={`w-4 h-4 shrink-0 ${
+                isAccountActive ? 'text-[#185ADB]' : 'text-slate-400'
+              }`}
+            />
           </button>
         </div>
       </aside>
@@ -138,9 +192,30 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             <span>Multilevel Prep</span>
           </button>
 
-          <div className="w-7 h-7 rounded-full bg-[#185ADB] text-white font-bold text-xs flex items-center justify-center">
-            A
-          </div>
+          <button
+            type="button"
+            onClick={() => onSelectTab('account')}
+            aria-label="Open My Account & Progress"
+            className={`flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs font-bold cursor-pointer ${
+              isAccountActive
+                ? 'bg-[#EBF2FF] border-blue-300 text-[#185ADB]'
+                : 'bg-slate-50 border-slate-200 text-slate-800'
+            }`}
+          >
+            {user?.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={displayName}
+                referrerPolicy="no-referrer"
+                className="w-5 h-5 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-5 h-5 rounded-full bg-[#185ADB] text-white font-bold text-[10px] flex items-center justify-center">
+                {avatarInitial}
+              </div>
+            )}
+            <span className="max-w-[100px] truncate">{displayName}</span>
+          </button>
         </div>
         <nav
           aria-label="Mobile Navigation"
