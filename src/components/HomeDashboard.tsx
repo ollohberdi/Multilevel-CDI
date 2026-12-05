@@ -211,7 +211,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           <div className="space-y-0.5">
             <h2 className="text-xl font-bold text-white">Full mock test</h2>
             <p className="text-sm text-blue-100">
-              Take a full Multilevel practice test with real exam format (Mock 1, Mock 2 & Mock 4).
+              Take a full Multilevel practice test with real exam format (Mock 1, Mock 2, Mock 4 & Mock 5).
             </p>
           </div>
         </div>
@@ -220,7 +220,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           type="button"
           onClick={() =>
             onStartFullTest(
-              fullMockExams.find((m) => m.id === 'full-reading-mock-4') ??
+              fullMockExams.find((m) => m.id === 'full-reading-mock-5') ??
                 fullMockExams[fullMockExams.length - 1]
             )
           }

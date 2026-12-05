@@ -65,8 +65,8 @@ test('buildFullReadingTest assembles all 5 parts totalling 35 questions in offic
   assert.deepEqual(canonicalNums, expectedNums);
 });
 
-test('FULL_READING_MOCK_EXAMS (Mock 1, Mock 2, and Mock 4) each contain 35 questions across Parts 1-5 and do not overlap with separated Part 1-5 tests', () => {
-  assert.equal(FULL_READING_MOCK_EXAMS.length, 3);
+test('FULL_READING_MOCK_EXAMS (Mock 1, Mock 2, Mock 4, and Mock 5) each contain 35 questions across Parts 1-5 and do not overlap with separated Part 1-5 tests', () => {
+  assert.equal(FULL_READING_MOCK_EXAMS.length, 4);
   assert.equal(FULL_READING_MOCK_PARTS.length, 5);
   assert.equal(FULL_READING_MOCK_2_PARTS.length, 5);
 
@@ -172,6 +172,68 @@ test('FULL_READING_MOCK_EXAMS (Mock 1, Mock 2, and Mock 4) each contain 35 quest
   assert.equal(mock4Eval.totalQuestions, 35);
   assert.equal(mock4Eval.scaledScore, 75);
   assert.equal(mock4Eval.cefrLevel, 'C1');
+
+  // Explicitly verify Full Reading Mock Test 5 against the user's 1-35 answer key screenshot
+  const mock5 = FULL_READING_MOCK_EXAMS.find((e) => e.id === 'full-reading-mock-5')!;
+  assert.ok(mock5);
+  const mock5OfficialKey: Record<number, string> = {
+    1: 'GO',
+    2: 'FOOTBALL',
+    3: 'TICKETS',
+    4: 'CLUB',
+    5: 'COST',
+    6: 'MATCH',
+    7: 'J',
+    8: 'F',
+    9: 'B',
+    10: 'E',
+    11: 'G',
+    12: 'H',
+    13: 'C',
+    14: 'A',
+    15: 'H',
+    16: 'G',
+    17: 'F',
+    18: 'A',
+    19: 'B',
+    20: 'C',
+    21: 'B',
+    22: 'C',
+    23: 'A',
+    24: 'B',
+    25: 'A',
+    26: 'C',
+    27: 'B',
+    28: 'B',
+    29: 'A',
+    30: 'HEALTHY',
+    31: 'ERROR',
+    32: 'ACID',
+    33: 'PELICANS',
+    34: 'A',
+    35: 'B',
+  };
+
+  const mock5Answers: Record<string, string> = {};
+  for (const part of mock5.parts) {
+    for (const q of part.questions) {
+      mock5Answers[getQuestionKey(part.id, q.id)] =
+        mock5OfficialKey[q.canonicalNumber];
+    }
+  }
+
+  const mock5Eval = evaluateTestSession(
+    mock5.parts,
+    mock5Answers,
+    2100,
+    'full_test',
+    mock5.title
+  );
+  assert.equal(mock5Eval.correctCount, 35);
+  assert.equal(mock5Eval.totalQuestions, 35);
+  assert.equal(mock5Eval.percentage, 100);
+  assert.equal(mock5Eval.scaledScore, 75);
+  assert.equal(mock5Eval.cefrLevel, 'C1');
 });
 
 test('Part 1 bank contains all 11 official Part 1 tests with 6 inline gaps each and pickRandomPartTest avoids immediate repeats', () => {

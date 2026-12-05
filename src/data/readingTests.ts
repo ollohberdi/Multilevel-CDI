@@ -5734,6 +5734,748 @@ export const FULL_READING_MOCK_3_PARTS: ReadingPartTest[] = [
   },
 ];
 
+export const FULL_READING_MOCK_5_PARTS: ReadingPartTest[] = [
+  // --------------------------------------------------------------------------
+  // FULL MOCK 5 · PART 1 (Questions 1–6): The Price Football
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-5-p1-price-football',
+    partNumber: 1,
+    title: 'The Price of Football',
+    subtitle: 'Full Mock · Part 1 (Questions 1–6)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 5 · Part 1',
+    cefrTarget: 'B1',
+    recommendedMinutes: 8,
+    questionRangeLabel: 'Questions 1–6',
+    instructions:
+      'Read the text 1–6. Fill in each gap with ONE word. You must use a word which is somewhere in the rest of the text.',
+    passageTitle: 'The Price of Football',
+    passageParagraphs: [
+      {
+        id: 'fm5-p1-1',
+        text: 'My name is Ashley Parkers. Nine months ago, I started playing football for my school. The team coach told us to go and see as many football matches as possible to help us play better. I decided to {{1}} and see one of the big, famous {{2}} clubs play a match. My mum and dad wanted to come with me, and they agreed to pay for the tickets.',
+      },
+      {
+        id: 'fm5-p1-2',
+        text: 'When Mum asked me how much football {{3}} were, I couldn’t answer, so I went online to find out. What a nasty surprise! The cheapest tickets for the next match were $65 – $95 for the three of us. There weren’t any discounts for children or students. And a ticket for the whole football year cost $999 per person. I told Mum the match ticket price, and she said it was too much.',
+      },
+      {
+        id: 'fm5-p1-3',
+        text: 'Then Dad said, "Why don’t we go and watch our town club on Saturday? It’s a small {{4}} but they’re playing well at the moment and I don’t think it’ll cost $65 each to see them!" On their website, I found some tickets for the match. They {{5}} $23 for adults with a seat, or $20 standing up, but under-16s only pay $9 with or without a seat. What a difference! We went to the {{6}} and enjoyed it so much that we joined the club and now we go to every game.',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 1,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'I decided to (1) ______ and see one of the big, famous...',
+        acceptedAnswers: ['go'],
+        quote:
+          '"The team coach told us to go and see as many football matches as possible... I decided to [go] and see one of the big..."',
+        explanation:
+          'Following "go and see" in the previous sentence, the infinitive verb "go" completes "decided to go and see".',
+      },
+      {
+        id: 2,
+        canonicalNumber: 2,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: '...and see one of the big, famous (2) ______ clubs play a match.',
+        acceptedAnswers: ['football'],
+        quote:
+          '"...started playing football for my school... famous [football] clubs play a match."',
+        explanation:
+          'The passage is about football matches and watching clubs play a match, matching "football".',
+      },
+      {
+        id: 3,
+        canonicalNumber: 3,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'When Mum asked me how much football (3) ______ were, I couldn’t answer...',
+        acceptedAnswers: ['tickets'],
+        quote:
+          '"...they agreed to pay for the tickets. When Mum asked me how much football [tickets] were..."',
+        explanation:
+          'Plural "were" requires the plural noun "tickets" from the previous sentence ("pay for the tickets").',
+      },
+      {
+        id: 4,
+        canonicalNumber: 4,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'It’s a small (4) ______ but they’re playing well at the moment...',
+        acceptedAnswers: ['club'],
+        quote:
+          '"Why don’t we go and watch our town club on Saturday? It’s a small [club]..."',
+        explanation:
+          'Refers back directly to "our town club" in the sentence immediately before.',
+      },
+      {
+        id: 5,
+        canonicalNumber: 5,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'They (5) ______ $23 for adults with a seat, or $20 standing up...',
+        acceptedAnswers: ['cost'],
+        quote:
+          '"I don’t think it’ll cost $65 each to see them! ... They [cost] $23 for adults with a seat..."',
+        explanation:
+          'Describes the price of the tickets using the verb "cost" (which appears earlier in the text).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 6,
+        partNumber: 1,
+        type: 'cloze_gap',
+        prompt: 'We went to the (6) ______ and enjoyed it so much that we joined the club...',
+        acceptedAnswers: ['match'],
+        quote:
+          '"I found some tickets for the match... We went to the [match] and enjoyed it..."',
+        explanation:
+          'Refers back to the Saturday football "match" for which they bought tickets.',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 5 · PART 2 (Questions 7–14): Home Furnishings & Electronics Stores
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-5-p2-furniture-shops',
+    partNumber: 2,
+    title: 'Home Furnishings & Electronics Stores',
+    subtitle: 'Full Mock · Part 2 (Questions 7–14)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 5 · Part 2',
+    cefrTarget: 'B1 – B2',
+    recommendedMinutes: 12,
+    questionRangeLabel: 'Questions 7–14',
+    instructions:
+      'Read the texts 7–14 and the statements A–J. Decide which statement matches with the situation described in each text. Each letter may be used once only.',
+    passageTitle: 'Statements A–J · Shopping Needs',
+    passageParagraphs: [],
+    matchingTexts: [
+      {
+        letter: 'A',
+        text: 'Extra space when you need it - easy to store.',
+      },
+      {
+        letter: 'B',
+        text: 'Designer lighting',
+      },
+      {
+        letter: 'C',
+        text: 'You need a wall unit.',
+      },
+      {
+        letter: 'D',
+        text: 'Previously used in-store, end of range oak furniture',
+      },
+      {
+        letter: 'E',
+        text: 'Big or small - just for your books.',
+      },
+      {
+        letter: 'F',
+        text: 'Solid walnut replica dining room furniture.',
+      },
+      {
+        letter: 'G',
+        text: 'This is a bright idea - a cherry wood dining room suite.',
+      },
+      {
+        letter: 'H',
+        text: 'You set the table with these.',
+      },
+      {
+        letter: 'I',
+        text: 'Cell phone to speak',
+      },
+      {
+        letter: 'J',
+        text: 'They will set-up your entertainment systems',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 7,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q7. Looking for the best Hi-Fi, home cinema or custom installation Dealers? www.top20k.info',
+        acceptedAnswers: ['J'],
+        quote: '"Looking for the best Hi-Fi, home cinema or custom installation Dealers?"',
+        explanation:
+          'Hi-Fi, home cinema, and custom installation directly match Statement J ("They will set-up your entertainment systems").',
+      },
+      {
+        id: 2,
+        canonicalNumber: 8,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q8. BRITISH ANTIQUE REPLICAS — Fine Classical English furniture in Solid Mahogany, Walnut and Yew, with a full range of Dining Room suites on display in our showroom at Burgess Hill. Fine English Replica Furniture, Queen Elizabeth Ave., Burgess Hill, West Sussex. 08444245572',
+        acceptedAnswers: ['F'],
+        quote: '"In Solid Mahogany, Walnut and Yew... full range of Dining Room suites... Fine English Replica Furniture"',
+        explanation:
+          'Fine English Replica Furniture offering Solid Walnut Dining Room suites matches Statement F ("Solid walnut replica dining room furniture").',
+      },
+      {
+        id: 3,
+        canonicalNumber: 9,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q9. Jim Lawrence — Specialists in traditional wall lighting in a variety of traditional ironwork finishes. Call for brochures: 01206 or visit our website: www.jim-lawrence.com.uk',
+        acceptedAnswers: ['B'],
+        quote: '"Specialists in traditional wall lighting in a variety of traditional ironwork finishes."',
+        explanation:
+          'Specialists in traditional wall lighting match Statement B ("Designer lighting").',
+      },
+      {
+        id: 4,
+        canonicalNumber: 10,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q10. Bookcases — Little and Large. Made to measure bookcases at a price you can afford. Available in mahogany, Yew, Cherry, Teak and oak. Call for brochure and price list. Tel. 01491410408',
+        acceptedAnswers: ['E'],
+        quote: '"Bookcases Little and Large. Made to measure bookcases at a price you can afford."',
+        explanation:
+          '"Little and Large" bookcases match Statement E ("Big or small - just for your books").',
+      },
+      {
+        id: 5,
+        canonicalNumber: 11,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q11. BRIGHTS — UNREPEATABLE STOCK OFFER. Chippendale style dining room furniture in solid cherry. A complete set for only £1950. Nettlebed of Oxon. Tel. 01491641115 · www.brightsofnettlebed',
+        acceptedAnswers: ['G'],
+        quote: '"BRIGHTS... Chippendale style dining room furniture in solid cherry. A complete set for only £1950."',
+        explanation:
+          'Brights ("a bright idea") offering a complete set of solid cherry dining room furniture matches Statement G ("This is a bright idea - a cherry wood dining room suite").',
+      },
+      {
+        id: 6,
+        canonicalNumber: 12,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q12. GLAZEBROOK AND CO — Finest British Stainless Steel Cutlery at Exceptional Value. Mail order catalogue and free sample service. Tel: 02077317135 · www.glazebrook.com',
+        acceptedAnswers: ['H'],
+        quote: '"Finest British Stainless Steel Cutlery at Exceptional Value."',
+        explanation:
+          'Stainless steel cutlery (knives, forks, spoons) matches Statement H ("You set the table with these").',
+      },
+      {
+        id: 7,
+        canonicalNumber: 13,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q13. THE HUNGERFORD BOOKCASE COMPANY — Made to measure or free standing bookcases, wall units, TV and video units and much more. Craftsman made in the finest solid woods. Telephone for our brochure and price list: 014861262 or www.hungerford.co.uk',
+        acceptedAnswers: ['C'],
+        quote: '"Made to measure or free standing bookcases, wall units, TV and video units and much more."',
+        explanation:
+          'Offers wall units alongside TV and video units, matching Statement C ("You need a wall unit").',
+      },
+      {
+        id: 8,
+        canonicalNumber: 14,
+        partNumber: 2,
+        type: 'matching_situations',
+        prompt:
+          'Q14. NEED AN EXTRA ROOM? THE LONDON WALL BED COMPANY — Beds fold away into the wardrobe. Call for full details: 02087428200 · www.wallbed.co.uk',
+        acceptedAnswers: ['A'],
+        quote: '"NEED AN EXTRA ROOM? ... Beds fold away into the wardrobe."',
+        explanation:
+          'Folding beds that tuck away into the wardrobe to give an extra room match Statement A ("Extra space when you need it - easy to store").',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 5 · PART 3 (Questions 15–20): Caught in a Manchester Downpour
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-5-p3-manchester-downpour',
+    partNumber: 3,
+    title: 'Caught in a Manchester Downpour',
+    subtitle: 'Full Mock · Part 3 (Questions 15–20)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 5 · Part 3',
+    cefrTarget: 'B2',
+    recommendedMinutes: 12,
+    questionRangeLabel: 'Questions 15–20',
+    instructions:
+      'You are going to read a newspaper article about an unpleasant experience. Choose the correct heading (A–H) for paragraphs 15–20. NB There are more headings than paragraphs, so you will not use them all.',
+    passageTitle: 'An Unpleasant Experience in Manchester',
+    headingsList: [
+      { letter: 'A', text: 'A trick - will it fail?' },
+      { letter: 'B', text: 'An unexpected narrow escape' },
+      { letter: 'C', text: 'Two approaches to public use of office' },
+      { letter: 'D', text: 'The best way to find shelter from the rain.' },
+      { letter: 'E', text: "An Englishman's home is his castle" },
+      { letter: 'F', text: 'A sudden obstacle' },
+      { letter: 'G', text: 'Possible short-cut?' },
+      { letter: 'H', text: 'One problem made worse by another.' },
+    ],
+    passageParagraphs: [
+      {
+        id: 'fm5-p3-15',
+        label: '15',
+        text: 'I was caught out the other day in a Manchester downpour (a much rarer event than is generally supposed, as the Met Office figures will readily confirm). Troubles never coming singly, the street down which I was hurrying to my appointment turned out to be blocked by some vast sewer reconstruction scheme. It looked as though I had no alternative but to retrace my steps and make a long detour. And I was getting wetter by the minute.',
+      },
+      {
+        id: 'fm5-p3-16',
+        label: '16',
+        text: 'But suddenly salvation seemed at hand in the shape of a large office building that loomed up on my right hand side. Glancing through what was clearly a rear entrance, I could see across a wide lobby and the front entrance to the street on the far side - the very street I was trying to get to. There was something to be said for these new "prestige" office developments after all.',
+      },
+      {
+        id: 'fm5-p3-17',
+        label: '17',
+        text: 'But not much. Completely blocking my path as I stepped through the swing doors into the lobby was a wide desk and behind it a middle-aged woman with a steely expression. "Can I help you, sir?" she said in a voice which suggested that that was the very last thing on her mind and that she knew very well what I was up to because I was the fiftieth person to use her lobby as a rat run that morning.',
+      },
+      {
+        id: 'fm5-p3-18',
+        label: '18',
+        text: 'Now I may have been completely wrong in crediting her with such prescience but what followed suggests otherwise. "I have an appointment with Mr Henderson", I lied. "I think he\'s on the first floor." I waved my hand in the direction of the staircase and started off towards it. "Just a minute. I don\'t think we have a Mr Henderson." Without removing her eyes from my face for a second she picked up a house phone. "I\'ll ask Personnel," she said.',
+      },
+      {
+        id: 'fm5-p3-19',
+        label: '19',
+        text: 'I was saved by the bell - the one on the phone on an adjoining desk. Putting down her own, she leaned over to answer it. Her eagle eye was off me and I was off towards the stairs and then to the door beyond and out into the street and the Manchester rain.',
+      },
+      {
+        id: 'fm5-p3-20',
+        label: '20',
+        text: 'Let me be the first to say that that was a pretty silly way for a grown-up man to behave and it reflects no credit on me at all. But neither does it reflect any credit on those who administer ordinary commercial office buildings as though they housed both MI5 and 6 with the crown jewels lodged temporarily in the basement. In America such places are generally regarded as being in the public domain, with newspaper stands and snack bars. It may be hard on the flooring but most owners consider this easily outweighed by the good that accrues to the corporate image.',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 15,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Question 15 (Paragraph 15)',
+        acceptedAnswers: ['H'],
+        quote:
+          '"Troubles never coming singly, the street down which I was hurrying to my appointment turned out to be blocked... And I was getting wetter by the minute."',
+        explanation:
+          'Being caught in heavy rain is made worse by the street being blocked, matching Heading H ("One problem made worse by another").',
+      },
+      {
+        id: 2,
+        canonicalNumber: 16,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Question 16 (Paragraph 16)',
+        acceptedAnswers: ['G'],
+        quote:
+          '"Glancing through what was clearly a rear entrance, I could see across a wide lobby and the front entrance to the street on the far side - the very street I was trying to get to."',
+        explanation:
+          'He spots a route through the lobby straight to the far street, matching Heading G ("Possible short-cut?").',
+      },
+      {
+        id: 3,
+        canonicalNumber: 17,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Question 17 (Paragraph 17)',
+        acceptedAnswers: ['F'],
+        quote:
+          '"Completely blocking my path as I stepped through the swing doors into the lobby was a wide desk and behind it a middle-aged woman with a steely expression."',
+        explanation:
+          'The wide desk and stern receptionist blocking his path represent Heading F ("A sudden obstacle").',
+      },
+      {
+        id: 4,
+        canonicalNumber: 18,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Question 18 (Paragraph 18)',
+        acceptedAnswers: ['A'],
+        quote:
+          '"\'I have an appointment with Mr Henderson\', I lied... Without removing her eyes from my face for a second she picked up a house phone. \'I\'ll ask Personnel,\' she said."',
+        explanation:
+          'He tries a lie about meeting Mr Henderson, which is about to be exposed when she calls Personnel — matching Heading A ("A trick - will it fail?").',
+      },
+      {
+        id: 5,
+        canonicalNumber: 19,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Question 19 (Paragraph 19)',
+        acceptedAnswers: ['B'],
+        quote:
+          '"I was saved by the bell - the one on the phone on an adjoining desk... Her eagle eye was off me and I was off towards the stairs and then to the door beyond..."',
+        explanation:
+          'A ringing phone on another desk gives him a lucky getaway, matching Heading B ("An unexpected narrow escape").',
+      },
+      {
+        id: 6,
+        canonicalNumber: 20,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Question 20 (Paragraph 20)',
+        acceptedAnswers: ['C'],
+        quote:
+          '"...those who administer ordinary commercial office buildings as though they housed both MI5 and 6... In America such places are generally regarded as being in the public domain..."',
+        explanation:
+          'Contrasts strict British office administration with open American public-domain lobbies, matching Heading C ("Two approaches to public use of office").',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 5 · PART 4 (Questions 21–29): BE WEB WISE
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-5-p4-be-web-wise',
+    partNumber: 4,
+    title: 'Be Web Wise',
+    subtitle: 'Full Mock · Part 4 (Questions 21–29)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 5 · Part 4',
+    cefrTarget: 'B2 – C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 21–29',
+    instructions:
+      'Read the following text for questions 21–29. For questions 21–24, choose the correct answer A, B, C, or D. For questions 25–29, decide if the statements agree with the information given (A: True, B: False, C: No Information).',
+    passageTitle: 'BE WEB WISE',
+    passageParagraphs: [
+      {
+        id: 'fm5-p4-1',
+        text: "Protect your computer, by all means, but don't forget to protect yourself, advises web safety expert, Amanda Knox. We're always being urged to stay safe online. But in an era where the internet is part of our everyday lives - for work, fun, study, shopping, even managing finances - it's not always easy to spot the dangers. Web safety expert, Amanda Knox, explores some of the issues lurking in cyberspace.",
+      },
+      {
+        id: 'fm5-p4-2',
+        text: 'Her first piece of advice is to install software and a firewall to protect your computer from viruses, hackers and criminals who want to steal your data or financial information. "Think of these as your first line of defense," says Amanda. So much for protecting yourself against intruders, but what about other problems? Say you\'ve accidentally deleted an important file or you\'ve been at the mercy of a natural disaster. Katy Marsh runs an online photography business from home and when a fire destroyed part of her house it could easily have spelled ruin for her business too. "Luckily I keep a regular back-up of my data so it wasn\'t a catastrophe." Amanda advises that while back-ups are good to have we must ensure we protect our computers to start with.',
+      },
+      {
+        id: 'fm5-p4-3',
+        text: 'Whilst most of us are aware of the need to protect our computers, it seems we\'re more lax when it comes to looking out for ourselves, at least according to a recent web awareness survey. Web safety specialists say better personal awareness is needed and this is due in part to the rise of \'Social Networking\' sites like \'Facebook\' or \'Twitter\', which allow us to connect with people around the world with similar interests and professional backgrounds. Chris Simpson, a computer programmer, learnt the hard way. "I joined a free online networking group in the hope of making some professional contacts to help me find a new job. After a month, one of my online contacts invited me to take out a subscription to a club that promised access to a network of job recruiters. It turned out to be a waste of money. I ended up a laughing stock with my mates - they couldn\'t believe that someone in my job could get taken in so easily." No wonder then that Amanda warns, "It\'s easy to get complacent and let our guard down when we meet someone with the same interests online."',
+      },
+      {
+        id: 'fm5-p4-4',
+        text: "This brings us to other potential pitfalls. Are the people you meet online who they really claim to be? Can you be sure the person you're chatting with is in fact a 22-year-old Maths undergraduate from London and not someone merely masquerading as a student to win your trust? Khaled, a postgrad from Manchester University, quickly realised that it was unwise of him to post his phone number and email address in the public forum of an online academic discussion group. He was soon bombarded with unwanted emails and nuisance phone calls. Yet, it's astonishing how many highly educated people do this without considering the consequences that anyone in the world could use the information to make (unwanted) contact.",
+      },
+      {
+        id: 'fm5-p4-5',
+        text: "When networking and joining online communities it's better to be cautious about the amount of personal information you share. For example, it isn't always necessary to use your real name as a username when registering for a service. You could instead use a pseudonym, or a name that doesn't give away your real identity to other users. And is it really important to tell the world details about your school, college or any local clubs you're a member of? Sometimes it pays to be a little vague and simply say something like 'I'm studying at college in Madrid at the moment and I'm a member of a local tennis club'.",
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 21,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'In the second paragraph the phrase "first line of defense" suggests something',
+        options: [
+          { label: 'A', text: 'is the only option' },
+          { label: 'B', text: 'offers protection' },
+          { label: 'C', text: 'is an instruction' },
+          { label: 'D', text: 'shows weakness' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"Her first piece of advice is to install software and a firewall to protect your computer from viruses, hackers and criminals... \'Think of these as your first line of defense,\' says Amanda."',
+        explanation:
+          'Installing antivirus software and a firewall is an initial measure that offers protection (B) against viruses and hackers.',
+      },
+      {
+        id: 2,
+        canonicalNumber: 22,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'The effect of the fire was',
+        options: [
+          { label: 'A', text: "worse for Katy's business than her home." },
+          { label: 'B', text: "to ruin Katy's businesses" },
+          { label: 'C', text: "not as serious for Katy's business as it could have been." },
+          { label: 'D', text: 'to make Katy start to back up her data.' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"...when a fire destroyed part of her house it could easily have spelled ruin for her business too. \'Luckily I keep a regular back-up of my data so it wasn\'t a catastrophe.\'"',
+        explanation:
+          'Because Katy already kept regular back-ups, the fire was "not a catastrophe" and therefore not as serious for her business as it could have been (C).',
+      },
+      {
+        id: 3,
+        canonicalNumber: 23,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'According to the web awareness survey, our attitude to our personal safety is rather',
+        options: [
+          { label: 'A', text: 'relaxed' },
+          { label: 'B', text: 'concerned' },
+          { label: 'C', text: 'positive' },
+          { label: 'D', text: 'uncertain' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"Whilst most of us are aware of the need to protect our computers, it seems we\'re more lax when it comes to looking out for ourselves, at least according to a recent web awareness survey."',
+        explanation:
+          '"More lax" means more relaxed or careless about protecting ourselves online (A).',
+      },
+      {
+        id: 4,
+        canonicalNumber: 24,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: "Regarding Khaled's experience the writer is surprised that",
+        options: [
+          { label: 'A', text: 'people telephone complete strangers.' },
+          { label: 'B', text: "people don't think of the results of their actions online." },
+          { label: 'C', text: 'university students take part in online discussions.' },
+          { label: 'D', text: 'people sent emails to Khaled without asking permission.' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"Yet, it\'s astonishing how many highly educated people do this without considering the consequences that anyone in the world could use the information to make (unwanted) contact."',
+        explanation:
+          'The writer is astonished ("surprised") that educated people post contact details without considering the consequences/results of their actions online (B).',
+      },
+      {
+        id: 5,
+        canonicalNumber: 25,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'The spread of the internet may affect adversely the safety of people in many different ways.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"But in an era where the internet is part of our everyday lives - for work, fun, study, shopping, even managing finances - it\'s not always easy to spot the dangers. Web safety expert, Amanda Knox, explores some of the issues lurking in cyberspace."',
+        explanation:
+          'The article outlines multiple ways online threats affect personal safety—financial theft, scams, fake identities, and unwanted contact—confirming True (A).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 26,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'The main aim of hackers is to sell your financial information to third parties.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"Her first piece of advice is to install software and a firewall to protect your computer from viruses, hackers and criminals who want to steal your data or financial information."',
+        explanation:
+          'The text states hackers and criminals want to steal data or financial information, but says nothing about selling it to third parties, so No Information (C).',
+      },
+      {
+        id: 7,
+        canonicalNumber: 27,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'For Katy, it was impossible to restore any materials related to her business after the fire.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"\'Luckily I keep a regular back-up of my data so it wasn\'t a catastrophe.\'"',
+        explanation:
+          'Because Katy kept regular back-ups of her data, her business was not ruined, contradicting "impossible to restore any materials", so False (B).',
+      },
+      {
+        id: 8,
+        canonicalNumber: 28,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Simpson was lucky to find a new job with the help of his online contact.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"After a month, one of my online contacts invited me to take out a subscription to a club that promised access to a network of job recruiters. It turned out to be a waste of money."',
+        explanation:
+          'The club turned out to be a waste of money and Simpson ended up a laughing stock, so he was not helped to find a job — False (B).',
+      },
+      {
+        id: 9,
+        canonicalNumber: 29,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'The author advises avoiding sharing accurate personal information on the internet to be safe.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"When networking and joining online communities it\'s better to be cautious about the amount of personal information you share... You could instead use a pseudonym... Sometimes it pays to be a little vague..."',
+        explanation:
+          'The final paragraph advises using a pseudonym and keeping school/club details vague rather than sharing exact personal details, making this True (A).',
+      },
+    ],
+  },
+
+  // --------------------------------------------------------------------------
+  // FULL MOCK 5 · PART 5 (Questions 30–35): Plutons & Biological Waste Disposal
+  // --------------------------------------------------------------------------
+  {
+    id: 'full-mock-5-p5-plutons-waste-disposal',
+    partNumber: 5,
+    title: 'Plutons & Cellular Waste Disposal',
+    subtitle: 'Full Mock · Part 5 (Questions 30–35)',
+    sourceTag: 'Official Multilevel Mock Reading · Full Mock 5 · Part 5',
+    cefrTarget: 'C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 30–35',
+    instructions:
+      'For questions 30–33, fill in the missing information in the numbered spaces. Write no more than ONE WORD and/or A NUMBER for each question. For questions 34–35, choose the correct answer A, B, C, or D.',
+    passageTitle: 'Plutons & The Cellular Waste-Disposal Theory',
+    passageParagraphs: [
+      {
+        id: 'fm5-p5-1',
+        text: 'Sometimes there is a common cause for apparently different illnesses. Take for instance various kinds of tumors, which are groupings of cells continuously separating. And lately, a spectacular medical theory has developed. It speculates how illnesses of the central nervous system—such as Lou Gehrig’s disease, AIDS and rubella—use a similar process of reproduction. The theory replaces the idea of continuous re-creation with the idea that the body does not remove its own waste properly.',
+      },
+      {
+        id: 'fm5-p5-2',
+        text: 'Normally, the cause of these diseases is mishandled plutons. What keeps the system busy, is the process of collecting the waste of healthy cells. Carrier cells pick up the waste as they travel through the blood stream and deposit it in waste depots. Healthy cells create plenty of junk that keep the system busy. The process includes compressing the waste by the means of folding. This can be a lengthy process and with so many steps, that an error is likely to occur. In such a case, the waste must be removed before it causes damage to any serious degree.',
+      },
+      {
+        id: 'fm5-p5-3',
+        text: 'In a recent issue of the Pacific Rim Journal of Medicine, Al Chervik of Tokyo Medical School, who helped discover the proteasome 20 years ago, explained the process of the biological waste-disposal system when the brain is infected by a particularly nasty, communicable protein called a pluton. Plutons cause Kluziod-Johan disease (or “wasting disease” in deer) by reorganizing the structure of normal proteins in their own image. Dr Chervik proposes that small groups of plutons penetrate the waste-processing proteasome and cease the cellular garbage disposal. Waste material would remain in the brain and the accumulating toxins would kill the nerve cells.',
+      },
+      {
+        id: 'fm5-p5-4',
+        text: 'Experimentations on how plutons disrupt nerve cells have revealed the transformation of the brain into a semi-hard substance. The astonishingly young Janice Laub of Ripon College, was successfully able to demonstrate this process by using a Petri dish of mouse nerve cells and an incandescent reading lamp. Her results clearly showed how the cells had been transformed to a waste acid.',
+      },
+      {
+        id: 'fm5-p5-5',
+        text: 'The whole process began with Laub administering a deadly substance to the nerve cells with disease-causing plutons. This caused the cells to degrade quickly and create a loose inner core. The plutons passed through the cells skin, then gathered in bunches and liquidated the center. She then administered an antidote that isolated the accumulated plutons, but left the cell’s essential components. The hypothesis was proven as the cell regained its faculties and was able to begin removing waste.',
+      },
+      {
+        id: 'fm5-p5-6',
+        text: 'Living pelicans were used in a separate experiment, and similar results were proven. When the pelicans were infected with plutons, toxins collected in their brains. The toxin was connected to amino acids slated for disposal. However, once the plutons had entered the brain, the garbage managed to remain.',
+      },
+      {
+        id: 'fm5-p5-7',
+        text: 'Laub’s results support the hypothesis that brain cells are motivated by plutons to make long latent viruses come back. She further speculated that these viruses might even carry plutons to other nerve cells, spreading the infection and causing even greater damage to other parts of the brain. If that idea proves correct, plutons would provide many answers to tumor creation.',
+      },
+    ],
+    summaryBlock: {
+      title: 'Cellular Waste Removal · Summary Completion',
+      instruction:
+        'For questions 30–33, fill in the missing information in the numbered spaces. Write no more than ONE WORD and/or A NUMBER for each question.',
+      paragraphs: [
+        'The waste which is generated in the {{30}} cells is later collected by another cell responsible for delivering it in depots. It is not surprising to observe an {{31}} due to the complex and long-lasting process of waste removal.',
+        "The findings of Ripon's research demonstrate that plutons played an essential role in converting the cells into an {{32}}. Apart from the mouse, {{33}} were also applied in an observation to provide evidence on the direct impact of plutons on the collection of toxins in the brain.",
+      ],
+    },
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 30,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'The waste which is generated in the (30) ______ cells is later collected by another cell responsible for delivering it in depots.',
+        acceptedAnswers: ['healthy'],
+        quote:
+          '"What keeps the system busy, is the process of collecting the waste of healthy cells."',
+        explanation:
+          'Paragraph 2 states that carrier cells collect the waste of "healthy" cells and deposit it in waste depots.',
+      },
+      {
+        id: 2,
+        canonicalNumber: 31,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'It is not surprising to observe an (31) ______ due to the complex and long-lasting process of waste removal.',
+        acceptedAnswers: ['error'],
+        quote:
+          '"This can be a lengthy process and with so many steps, that an error is likely to occur."',
+        explanation:
+          'Paragraph 2 explains that because the process is lengthy and involves many steps, an "error" is likely to occur.',
+      },
+      {
+        id: 3,
+        canonicalNumber: 32,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          "The findings of Ripon's research demonstrate that plutons played an essential role in converting the cells into an (32) ______.",
+        acceptedAnswers: ['acid'],
+        quote:
+          '"The astonishingly young Janice Laub of Ripon College... Her results clearly showed how the cells had been transformed to a waste acid."',
+        explanation:
+          'Paragraph 4 notes that Janice Laub of Ripon College showed how the cells had been transformed to a waste "acid".',
+      },
+      {
+        id: 4,
+        canonicalNumber: 33,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'Apart from the mouse, (33) ______ were also applied in an observation to provide evidence on the direct impact of plutons on the collection of toxins in the brain.',
+        acceptedAnswers: ['pelicans'],
+        quote:
+          '"Living pelicans were used in a separate experiment, and similar results were proven."',
+        explanation:
+          'Paragraph 6 states that living "pelicans" were used in a separate experiment after the mouse nerve cells.',
+      },
+      {
+        id: 5,
+        canonicalNumber: 34,
+        partNumber: 5,
+        type: 'multiple_choice',
+        prompt: 'The basis of the new theory is...',
+        options: [
+          { label: 'A', text: 'the waste handling mechanisms of the cells.' },
+          { label: 'B', text: 'the continuous reproduction of cells.' },
+          { label: 'C', text: 'called plutons.' },
+          { label: 'D', text: 'the importance of keeping the body busy.' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"The theory replaces the idea of continuous re-creation with the idea that the body does not remove its own waste properly."',
+        explanation:
+          'Paragraph 1 states that the new theory focuses on the idea that the body does not remove its own waste properly — i.e., the waste handling mechanisms of the cells (A).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 35,
+        partNumber: 5,
+        type: 'multiple_choice',
+        prompt: 'An error is likely to occur, because...',
+        options: [
+          { label: 'A', text: 'the process takes a long time.' },
+          { label: 'B', text: 'the process is difficult.' },
+          { label: 'C', text: 'it is bound to happen.' },
+          { label: 'D', text: 'plutons cause damage before they are handled' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"This can be a lengthy process and with so many steps, that an error is likely to occur."',
+        explanation:
+          'With so many steps involved in folding and compressing cellular waste, the process is complex/difficult, making an error likely to occur (B).',
+      },
+    ],
+  },
+];
+
 export interface FullReadingMockExam {
   id: string;
   testNumber: number;
@@ -5771,7 +6513,13 @@ export const FULL_READING_MOCK_EXAMS: FullReadingMockExam[] = [
       'P1: WHO Air Quality (1–6) · P2: Community Clubs (7–14) · P3: Statue of Liberty (15–20) · P4: The First Stamp (21–29) · P5: Pursuit of Happiness (30–35)',
     parts: FULL_READING_MOCK_3_PARTS,
   },
+  {
+    id: 'full-reading-mock-5',
+    testNumber: 5,
+    title: 'Full Reading Mock Test 5',
+    subtitle: 'The Price of Football · Home Furnishings · Manchester Downpour · Be Web Wise · Cellular Waste',
+    partsSummary:
+      'P1: Price of Football (1–6) · P2: Home Furnishings (7–14) · P3: Manchester Downpour (15–20) · P4: Be Web Wise (21–29) · P5: Cellular Waste (30–35)',
+    parts: FULL_READING_MOCK_5_PARTS,
+  },
 ];
-
-
-

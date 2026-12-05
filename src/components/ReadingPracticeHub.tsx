@@ -173,7 +173,7 @@ export const ReadingPracticeHub: React.FC<ReadingPracticeHubProps> = ({
       </div>
 
       {/* Full Reading Mock Exams (Engaging Blue Banner Cards) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {fullMockExams.map((exam) => {
           const firstPartId = exam.parts[0]?.id ?? '';
           const completedExamAttempt = attempts.find(
