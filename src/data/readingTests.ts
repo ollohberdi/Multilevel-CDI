@@ -3432,6 +3432,230 @@ export const READING_PART_TESTS: ReadingPartTest[] = [
       },
     ],
   },
+  {
+    id: 'p4-set5-university-entrance-examinations',
+    partNumber: 4,
+    title: 'University Entrance Examinations',
+    subtitle: 'Part 4 · Real Exam Question (Set 5)',
+    sourceTag: '@Ollohberdi_CEFR · Real Exam Question · Questions 21–29',
+    cefrTarget: 'B2 – C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 21–29',
+    instructions:
+      'For questions 21–24, choose the correct answer A, B, C, or D. For questions 25–29, decide if the following statements agree with the information given in the text: choose A) True, B) False, or C) No Information.',
+    passageTitle: 'UNIVERSITY ENTRANCE EXAMINATIONS',
+    passageSubtitle:
+      'How entrance tests operate, why families invest heavily in them, and the debate over fairer admissions',
+    passageParagraphs: [
+      {
+        id: 'p4-uni-1',
+        text: "Every year, millions of students take university entrance examinations. These exams are used by many public universities to decide which students are ready for higher education. The main purpose of an entrance examination is to measure a student's knowledge and ability to succeed in academic study. Universities believe that these tests help them choose students fairly from a large number of applicants.",
+      },
+      {
+        id: 'p4-uni-2',
+        text: 'Many families spend a lot of money preparing for these examinations. Parents often pay for private tutors, online courses, and extra study materials because they hope their children will achieve higher scores. In some countries, students attend evening classes or special weekend schools for months before the examination. Although this preparation can improve results, it may also increase pressure on young people.',
+      },
+      {
+        id: 'p4-uni-3',
+        text: "However, entrance examinations are not supported by everyone. Some educational experts argue that a single test cannot measure a student's real ability. They believe that creativity, communication skills, teamwork, and problem-solving are just as important as exam scores. Others say that students from wealthier families often have more opportunities to prepare for these examinations, making the system less fair.",
+      },
+      {
+        id: 'p4-uni-4',
+        text: 'In recent years, several universities have started using online entrance examinations. Digital testing offers many advantages, including faster results and lower printing costs. However, universities also face challenges such as internet connection problems, technical failures, and the risk of cheating. Because of these difficulties, many institutions continue to improve their online examination systems before using them on a larger scale.',
+      },
+      {
+        id: 'p4-uni-5',
+        text: "Although entrance examinations continue to play an important role in education, some countries are discussing different ways of selecting university students. A few universities have already begun using school grades, interviews, and personal statements together with examination results. Researchers also warn that excessive preparation for entrance examinations can negatively affect students' mental health by causing stress, anxiety, and lack of sleep. For this reason, many schools now encourage students to balance study with exercise, hobbies, and rest.",
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 21,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt:
+          'What is mentioned about entrance examinations in the first paragraph?',
+        options: [
+          { label: 'A', text: 'They reduce the number of universities.' },
+          {
+            label: 'B',
+            text: "They identify students' ability to succeed in academic study.",
+          },
+          { label: 'C', text: 'They replace school education.' },
+          {
+            label: 'D',
+            text: 'They are only used by private universities.',
+          },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"The main purpose of an entrance examination is to measure a student\'s knowledge and ability to succeed in academic study."',
+        explanation:
+          "Paragraph 1 states that the main purpose of an entrance exam is to measure a student's knowledge and ability to succeed in academic study, matching B.",
+      },
+      {
+        id: 2,
+        canonicalNumber: 22,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt:
+          'Why do many parents spend more money on tutoring and educational courses?',
+        options: [
+          {
+            label: 'A',
+            text: 'To help their children achieve higher examination results.',
+          },
+          { label: 'B', text: 'To help children choose a university.' },
+          { label: 'C', text: 'To make children enjoy studying.' },
+          { label: 'D', text: 'To prepare children for job interviews.' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"Parents often pay for private tutors, online courses, and extra study materials because they hope their children will achieve higher scores."',
+        explanation:
+          'Paragraph 2 explains that parents spend money on tutors, courses, and study materials in hopes their children will achieve higher scores, matching A.',
+      },
+      {
+        id: 3,
+        canonicalNumber: 23,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What is one criticism of entrance examinations?',
+        options: [
+          { label: 'A', text: 'They are too short.' },
+          { label: 'B', text: 'They are too easy.' },
+          {
+            label: 'C',
+            text: "A single examination cannot measure all of a student's abilities.",
+          },
+          { label: 'D', text: 'They are only available online.' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"Some educational experts argue that a single test cannot measure a student\'s real ability. They believe that creativity, communication skills, teamwork, and problem-solving are just as important as exam scores."',
+        explanation:
+          'Paragraph 3 highlights the criticism from educational experts that a single test cannot capture real ability, creativity, communication, teamwork, and problem-solving (C).',
+      },
+      {
+        id: 4,
+        canonicalNumber: 24,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What is one problem with digital examinations?',
+        options: [
+          {
+            label: 'A',
+            text: 'They are more expensive than paper exams.',
+          },
+          {
+            label: 'B',
+            text: 'Students cannot receive their results quickly.',
+          },
+          { label: 'C', text: 'Universities cannot use computers.' },
+          {
+            label: 'D',
+            text: 'Universities may experience technical problems and cheating.',
+          },
+        ],
+        acceptedAnswers: ['D'],
+        quote:
+          '"However, universities also face challenges such as internet connection problems, technical failures, and the risk of cheating."',
+        explanation:
+          'Paragraph 4 lists internet issues, technical failures, and the risk of cheating as key challenges of online testing (D).',
+      },
+      {
+        id: 5,
+        canonicalNumber: 25,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'In many countries, public universities use entrance examinations to select students.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Every year, millions of students take university entrance examinations. These exams are used by many public universities to decide which students are ready for higher education."',
+        explanation:
+          'Paragraph 1 states that many public universities use entrance exams to decide which students are ready for higher education and to choose students fairly, confirming TRUE (A).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 26,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'All educational experts completely support university entrance examinations.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B', 'FALSE'],
+        quote:
+          '"However, entrance examinations are not supported by everyone. Some educational experts argue that a single test cannot measure a student\'s real ability."',
+        explanation:
+          'Paragraph 3 explicitly states that entrance examinations are not supported by everyone and that some educational experts criticise them, contradicting "All educational experts completely support", so this is FALSE (B).',
+      },
+      {
+        id: 7,
+        canonicalNumber: 27,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'Some universities have already introduced online entrance examinations.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"In recent years, several universities have started using online entrance examinations."',
+        explanation:
+          'Paragraph 4 directly confirms that several universities have started using online entrance examinations, making this TRUE (A).',
+      },
+      {
+        id: 8,
+        canonicalNumber: 28,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'Every country plans to remove entrance examinations in the future.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['C', 'NO INFORMATION'],
+        quote:
+          '"Although entrance examinations continue to play an important role in education, some countries are discussing different ways of selecting university students."',
+        explanation:
+          'Paragraph 5 mentions only that some countries are discussing different selection methods; it does not state whether every country plans to abolish entrance exams, so this is NO INFORMATION (C).',
+      },
+      {
+        id: 9,
+        canonicalNumber: 29,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          "Preparing too much for entrance examinations may have a negative effect on students' mental health.",
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Researchers also warn that excessive preparation for entrance examinations can negatively affect students\' mental health by causing stress, anxiety, and lack of sleep."',
+        explanation:
+          "Paragraph 5 directly confirms researchers' warnings that excessive preparation can harm students' mental health, so this is TRUE (A).",
+      },
+    ],
+  },
 
   // ============================================================================
   // PART 5 TESTS (Questions 30–35)

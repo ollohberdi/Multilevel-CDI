@@ -471,3 +471,132 @@ test('speakingProsodyEvaluator shrinks WAV and produces valid 0-75 Uzbekistan Mu
   assert.equal(evaluation.partBreakdown?.length, 4);
 });
 
+test('FULL_LISTENING_MOCK_EXAMS[0] (Full Listening Mock Test 1) has 6 parts (35 questions) and grades official key + accepted variants to 35/35 C1', async () => {
+  const { FULL_LISTENING_MOCK_EXAMS } = await import('../data/listeningTests');
+  const { evaluateListeningSession, getListeningQuestionKey } = await import(
+    './scoring'
+  );
+
+  assert.equal(FULL_LISTENING_MOCK_EXAMS.length, 1);
+  const exam = FULL_LISTENING_MOCK_EXAMS[0];
+  assert.equal(exam.id, 'listening-mock-1');
+  assert.equal(exam.parts.length, 6);
+  assert.equal(exam.totalQuestions, 35);
+
+  const canonicalNums = exam.parts.flatMap((p) =>
+    p.questions.map((q) => q.canonicalNumber)
+  );
+  assert.deepEqual(
+    canonicalNums,
+    Array.from({ length: 35 }, (_, i) => i + 1)
+  );
+
+  // Official answer key from uploaded LISTENING key image
+  const officialKey: Record<number, string> = {
+    1: 'A',
+    2: 'C',
+    3: 'B',
+    4: 'B',
+    5: 'C',
+    6: 'C',
+    7: 'C',
+    8: 'C',
+    9: 'PET',
+    10: 'CLEANERS',
+    11: 'MAGAZINE',
+    12: '10.30 PM',
+    13: "CHILDREN'S THEATRE",
+    14: 'TICKET',
+    15: 'E',
+    16: 'H',
+    17: 'A',
+    18: 'G',
+    19: 'C',
+    20: 'C',
+    21: 'J',
+    22: 'H',
+    23: 'F',
+    24: 'B',
+    25: 'C',
+    26: 'B',
+    27: 'A',
+    28: 'C',
+    29: 'A',
+    30: 'SCRUTINY',
+    31: 'RECOGNITION',
+    32: 'LIFE EXPECTANCY',
+    33: 'HEALTH',
+    34: 'OPTIMISTIC',
+    35: 'DEMANDS',
+  };
+
+  const userAnswers: Record<string, string> = {};
+  for (let n = 1; n <= 35; n++) {
+    userAnswers[getListeningQuestionKey(exam.id, n)] = officialKey[n];
+  }
+
+  const evalExact = evaluateListeningSession(exam, userAnswers, 1850);
+  assert.equal(evalExact.section, 'listening');
+  assert.equal(evalExact.correctCount, 35);
+  assert.equal(evalExact.totalQuestions, 35);
+  assert.equal(evalExact.percentage, 100);
+  assert.equal(evalExact.scaledScore, 75);
+  assert.equal(evalExact.cefrLevel, 'C1');
+  assert.equal(evalExact.partBreakdowns.length, 6);
+
+  // Verify sheet-typo variants & alternative time formats also score 100%
+  userAnswers[getListeningQuestionKey(exam.id, 12)] = '22.30';
+  userAnswers[getListeningQuestionKey(exam.id, 13)] = "children's theater";
+  userAnswers[getListeningQuestionKey(exam.id, 30)] = 'scrutinity';
+  userAnswers[getListeningQuestionKey(exam.id, 32)] = 'life expectacy';
+
+  const evalVariants = evaluateListeningSession(exam, userAnswers, 1900);
+  assert.equal(evalVariants.correctCount, 35);
+  assert.equal(evalVariants.scaledScore, 75);
+
+  // Verify single-part evaluation (Part 4 Stadium Museum Map, Q20-23)
+  const part4Eval = evaluateListeningSession(exam, userAnswers, 240, 4);
+  assert.equal(part4Eval.totalQuestions, 4);
+  assert.equal(part4Eval.correctCount, 4);
+  assert.equal(part4Eval.mode, 'part_random');
+});
+
+test('Part 4 University Entrance Examinations (Q21-29) grades official key B, A, C, D, TRUE, FALSE, TRUE, NO INFORMATION, TRUE to 9/9 C1', () => {
+  const uniTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p4-set5-university-entrance-examinations'
+  );
+  assert.ok(
+    uniTest,
+    'Expected p4-set5-university-entrance-examinations to exist'
+  );
+  assert.equal(uniTest.partNumber, 4);
+  assert.equal(uniTest.passageParagraphs.length, 5);
+  assert.equal(uniTest.questions.length, 9);
+  assert.deepEqual(
+    uniTest.questions.map((q) => q.canonicalNumber),
+    [21, 22, 23, 24, 25, 26, 27, 28, 29]
+  );
+
+  // Test option labels (A/B/C/D) as selected in CDITestEnvironment
+  const uiAnswers: Record<string, string> = {
+    [getQuestionKey(uniTest.id, 1)]: 'B',
+    [getQuestionKey(uniTest.id, 2)]: 'A',
+    [getQuestionKey(uniTest.id, 3)]: 'C',
+    [getQuestionKey(uniTest.id, 4)]: 'D',
+    [getQuestionKey(uniTest.id, 5)]: 'A', // TRUE
+    [getQuestionKey(uniTest.id, 6)]: 'B', // FALSE
+    [getQuestionKey(uniTest.id, 7)]: 'A', // TRUE
+    [getQuestionKey(uniTest.id, 8)]: 'C', // NO INFORMATION
+    [getQuestionKey(uniTest.id, 9)]: 'A', // TRUE
+  };
+
+  const result = evaluateTestSession([uniTest], uiAnswers, 420, 'part_random');
+  assert.equal(result.correctCount, 9);
+  assert.equal(result.totalQuestions, 9);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.scaledScore, 75);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
+
+

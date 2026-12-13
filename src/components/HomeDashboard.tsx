@@ -73,10 +73,17 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       })
     : '28 November 2024';
 
+  const readingAttempts = attempts.filter((a) => a.section !== 'listening');
+  const listeningAttempts = attempts.filter((a) => a.section === 'listening');
+
   const readingProgress =
-    attempts.length > 0
-      ? Math.min(100, Math.max(70, attempts[0].percentage))
+    readingAttempts.length > 0
+      ? Math.min(100, Math.max(70, readingAttempts[0].percentage))
       : 70;
+  const listeningProgress =
+    listeningAttempts.length > 0
+      ? Math.min(100, Math.max(60, listeningAttempts[0].percentage))
+      : 60;
 
   const sections: {
     id: ExamSectionId;
@@ -97,8 +104,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     {
       id: 'listening',
       title: 'Listening',
-      description: '35 questions. Audio plays once, like the real test.',
-      progress: 60,
+      description: '35 questions across 6 parts. Audio plays with interactive map & notes.',
+      progress: listeningProgress,
       buttonLabel: 'Continue',
       icon: Headphones,
     },

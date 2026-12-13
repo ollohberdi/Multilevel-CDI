@@ -58,11 +58,17 @@ export const UserProgressHub: React.FC<UserProgressHubProps> = ({
   const userName = user?.displayName?.trim() || 'Guest Student';
   const userInitial = userName.charAt(0).toUpperCase();
 
+  const readingAttempts = attempts.filter((a) => a.section !== 'listening');
+  const listeningAttempts = attempts.filter((a) => a.section === 'listening');
+
   const readingProgress =
-    attempts.length > 0
-      ? Math.min(100, Math.max(70, attempts[0].percentage))
+    readingAttempts.length > 0
+      ? Math.min(100, Math.max(70, readingAttempts[0].percentage))
       : 70;
-  const listeningProgress = 60;
+  const listeningProgress =
+    listeningAttempts.length > 0
+      ? Math.min(100, Math.max(60, listeningAttempts[0].percentage))
+      : 60;
   const speakingProgress = 40;
   const writingProgress = 50;
   const overallProgress = Math.round(
@@ -85,13 +91,16 @@ export const UserProgressHub: React.FC<UserProgressHubProps> = ({
     {
       label: 'Reading',
       progress: readingProgress,
-      detail: `${attempts.length} practice session${attempts.length === 1 ? '' : 's'} completed`,
+      detail: `${readingAttempts.length} practice session${readingAttempts.length === 1 ? '' : 's'} completed`,
       icon: BookOpen,
     },
     {
       label: 'Listening',
       progress: listeningProgress,
-      detail: '35-question full audio practice',
+      detail:
+        listeningAttempts.length > 0
+          ? `${listeningAttempts.length} listening session${listeningAttempts.length === 1 ? '' : 's'} completed`
+          : '35-question full audio practice',
       icon: Headphones,
     },
     {

@@ -6,6 +6,11 @@ import {
   ReadingQuestion,
   TestEvaluationSummary,
 } from '../types/exam';
+import {
+  ListeningMockExam,
+  ListeningPart,
+  ListeningQuestion,
+} from '../types/listening';
 
 /**
  * Normalizes a student's answer for fair comparison:
@@ -289,3 +294,126 @@ export function formatTimer(seconds: number): string {
   const secs = clamped % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
+
+export function getListeningQuestionKey(
+  examId: string,
+  canonicalNumber: number
+): string {
+  return `${examId}::lq${canonicalNumber}`;
+}
+
+export function formatListeningCorrectAnswerDisplay(
+  question: ListeningQuestion,
+  part: ListeningPart
+): string {
+  const primary = question.acceptedAnswers[0] ?? '';
+
+  if (
+    (question.type === 'multiple_choice_reply' ||
+      question.type === 'extract_mcq') &&
+    question.options
+  ) {
+    const opt = question.options.find(
+      (o) => o.label.toUpperCase() === primary.toUpperCase()
+    );
+    if (opt) {
+      return `${opt.label}) ${opt.text}`;
+    }
+  }
+
+  if (question.type === 'speaker_matching' && part.speakerOptions) {
+    const opt = part.speakerOptions.find(
+      (o) => o.letter.toUpperCase() === primary.toUpperCase()
+    );
+    if (opt) {
+      return `${opt.letter}) ${opt.text}`;
+    }
+  }
+
+  if (question.acceptedAnswers.length > 1) {
+    return `${primary} (also accepted: ${question.acceptedAnswers.slice(1, 3).join(', ')})`;
+  }
+
+  return primary;
+}
+
+/**
+ * Evaluates a full or single-part Listening exam session against the official answer key.
+ */
+export function evaluateListeningSession(
+  exam: ListeningMockExam,
+  userAnswers: Record<string, string>,
+  elapsedSeconds: number,
+  focusPartNumber?: number
+): TestEvaluationSummary {
+  const activeParts = focusPartNumber
+    ? exam.parts.filter((p) => p.partNumber === focusPartNumber)
+    : exam.parts;
+
+  const questionResults: EvaluatedQuestionResult[] = [];
+  const partBreakdowns: PartScoreBreakdown[] = [];
+
+  let totalCorrect = 0;
+  let totalQuestions = 0;
+
+  for (const part of activeParts) {
+    let partCorrect = 0;
+    const partTotal = part.questions.length;
+
+    for (const q of part.questions) {
+      const qKey = getListeningQuestionKey(exam.id, q.canonicalNumber);
+      const rawUserAnswer = userAnswers[qKey] ?? '';
+      const correct = isAnswerCorrect(rawUserAnswer, q.acceptedAnswers);
+
+      if (correct) {
+        partCorrect++;
+        totalCorrect++;
+      }
+      totalQuestions++;
+
+      questionResults.push({
+        questionKey: qKey,
+        displayNumber: q.canonicalNumber,
+        canonicalNumber: q.canonicalNumber,
+        partNumber: part.partNumber,
+        prompt: q.prompt,
+        userAnswer: rawUserAnswer.trim(),
+        correctAnswerDisplay: formatListeningCorrectAnswerDisplay(q, part),
+        isCorrect: correct,
+        quote: q.audioProof,
+        explanation: q.explanation,
+      });
+    }
+
+    partBreakdowns.push({
+      partNumber: part.partNumber,
+      partTitle: part.title,
+      correct: partCorrect,
+      total: partTotal,
+      percentage: partTotal > 0 ? Math.round((partCorrect / partTotal) * 100) : 0,
+    });
+  }
+
+  const band = calculateMultilevelBand(totalCorrect, totalQuestions);
+  const title = focusPartNumber
+    ? `${exam.title} — Part ${focusPartNumber}`
+    : `${exam.title} (Parts 1–6)`;
+
+  return {
+    id: `attempt-${Date.now()}`,
+    section: 'listening',
+    mode: focusPartNumber ? 'part_random' : 'full_test',
+    title,
+    completedAt: new Date().toISOString(),
+    elapsedSeconds,
+    correctCount: totalCorrect,
+    totalQuestions,
+    percentage: band.percentage,
+    scaledScore: band.scaledScore,
+    cefrLevel: band.cefrLevel,
+    ieltsEquivalent: band.ieltsEquivalent,
+    partBreakdowns,
+    questionResults,
+  };
+}
+

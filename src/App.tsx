@@ -16,6 +16,11 @@ import {
   FullReadingMockExam,
   READING_PART_TESTS,
 } from './data/readingTests';
+import { FULL_LISTENING_MOCK_EXAMS } from './data/listeningTests';
+import {
+  ListeningMockExam,
+  ListeningPartNumber,
+} from './types/listening';
 import { SPEAKING_MOCK_TESTS } from './data/speakingTests';
 import { pickRandomPartTest } from './utils/scoring';
 import { syncBrowserUrl } from './utils/shareLink';
@@ -32,6 +37,8 @@ import {
 import { SidebarNav, NavTabId } from './components/SidebarNav';
 import { HomeDashboard } from './components/HomeDashboard';
 import { ReadingPracticeHub } from './components/ReadingPracticeHub';
+import { ListeningPracticeHub } from './components/ListeningPracticeHub';
+import { ListeningTestEnvironment } from './components/ListeningTestEnvironment';
 import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
 import { StudentResultsHub } from './components/StudentResultsHub';
 import { UserProgressHub, AuthUserProfile } from './components/UserProgressHub';
@@ -50,14 +57,21 @@ interface ActiveReadingSession {
   mockExamId?: string;
 }
 
+interface ActiveListeningSession {
+  exam: ListeningMockExam;
+  focusPartNumber?: ListeningPartNumber;
+}
+
 function parseRouteFromLocation(): {
   tab: NavTabId;
   session: ActiveReadingSession | null;
+  listeningSession: ActiveListeningSession | null;
   speakingMockId: string | null;
 } {
   const params = new URLSearchParams(window.location.search);
   const testId = params.get('test');
   const mockId = params.get('mock');
+  const listeningId = params.get('listening');
   const speakingId = params.get('speaking');
   const tabParam = params.get('tab');
 
@@ -70,6 +84,7 @@ function parseRouteFromLocation(): {
           mode: 'part_random',
           parts: [matchedTest],
         },
+        listeningSession: null,
         speakingMockId: null,
       };
     }
@@ -88,6 +103,23 @@ function parseRouteFromLocation(): {
           sessionTitle: `${matchedMock.title} (Parts 1–5)`,
           mockExamId: matchedMock.id,
         },
+        listeningSession: null,
+        speakingMockId: null,
+      };
+    }
+  }
+
+  if (listeningId) {
+    const matchedListening =
+      FULL_LISTENING_MOCK_EXAMS.find((l) => l.id === listeningId) ??
+      FULL_LISTENING_MOCK_EXAMS[0];
+    if (matchedListening) {
+      return {
+        tab: 'listening',
+        session: null,
+        listeningSession: {
+          exam: matchedListening,
+        },
         speakingMockId: null,
       };
     }
@@ -101,6 +133,7 @@ function parseRouteFromLocation(): {
       return {
         tab: 'speaking',
         session: null,
+        listeningSession: null,
         speakingMockId: matchedSpeaking.id,
       };
     }
@@ -115,6 +148,7 @@ function parseRouteFromLocation(): {
     return {
       tab: tabParam,
       session: null,
+      listeningSession: null,
       speakingMockId: null,
     };
   }
@@ -123,6 +157,7 @@ function parseRouteFromLocation(): {
     return {
       tab: 'history',
       session: null,
+      listeningSession: null,
       speakingMockId: null,
     };
   }
@@ -131,6 +166,7 @@ function parseRouteFromLocation(): {
     return {
       tab: 'account',
       session: null,
+      listeningSession: null,
       speakingMockId: null,
     };
   }
@@ -138,6 +174,7 @@ function parseRouteFromLocation(): {
   return {
     tab: 'home',
     session: null,
+    listeningSession: null,
     speakingMockId: null,
   };
 }
@@ -148,6 +185,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<NavTabId>(initialRoute.tab);
   const [activeSession, setActiveSession] =
     useState<ActiveReadingSession | null>(initialRoute.session);
+  const [activeListeningSession, setActiveListeningSession] =
+    useState<ActiveListeningSession | null>(initialRoute.listeningSession);
   const [activeSpeakingMockId, setActiveSpeakingMockId] = useState<
     string | null
   >(initialRoute.speakingMockId);
@@ -296,6 +335,7 @@ export default function App() {
       const parsed = parseRouteFromLocation();
       setActiveTab(parsed.tab);
       setActiveSession(parsed.session);
+      setActiveListeningSession(parsed.listeningSession);
       setActiveSpeakingMockId(parsed.speakingMockId);
     };
     window.addEventListener('popstate', handlePopState);
@@ -305,6 +345,7 @@ export default function App() {
   const handleSelectTab = useCallback((nextTab: NavTabId) => {
     setActiveTab(nextTab);
     setActiveSession(null);
+    setActiveListeningSession(null);
     setActiveSpeakingMockId(null);
     syncBrowserUrl({
       tab: nextTab === 'history' ? 'results' : nextTab,
@@ -445,7 +486,22 @@ export default function App() {
     }
   };
 
-  // If a CDI test session is active, render the full-viewport CDI Exam Environment
+  const handleStartListeningExam = (
+    exam: ListeningMockExam,
+    focusPartNumber?: ListeningPartNumber
+  ) => {
+    setActiveListeningSession({ exam, focusPartNumber });
+    if (!focusPartNumber) {
+      syncBrowserUrl({ listening: exam.id });
+    }
+  };
+
+  const handleExitListeningSession = () => {
+    setActiveListeningSession(null);
+    syncBrowserUrl({ tab: 'listening' });
+  };
+
+  // If a CDI Reading test session is active, render the full-viewport CDI Exam Environment
   if (activeSession) {
     return (
       <CDITestEnvironment
@@ -454,6 +510,18 @@ export default function App() {
         sessionTitle={activeSession.sessionTitle}
         mockExamId={activeSession.mockExamId}
         onExit={handleExitReadingSession}
+        onCompleteEvaluation={handleCompleteEvaluation}
+      />
+    );
+  }
+
+  // If a Listening test session is active, render the interactive Listening Exam Environment
+  if (activeListeningSession) {
+    return (
+      <ListeningTestEnvironment
+        exam={activeListeningSession.exam}
+        focusPartNumber={activeListeningSession.focusPartNumber}
+        onExit={handleExitListeningSession}
         onCompleteEvaluation={handleCompleteEvaluation}
       />
     );
@@ -528,7 +596,16 @@ export default function App() {
             />
           )}
 
-          {(activeTab === 'listening' || activeTab === 'writing') && (
+          {activeTab === 'listening' && (
+            <ListeningPracticeHub
+              exams={FULL_LISTENING_MOCK_EXAMS}
+              attempts={attempts}
+              onStartListeningExam={handleStartListeningExam}
+              onReviewAttempt={(att) => setReviewingAttempt(att)}
+            />
+          )}
+
+          {activeTab === 'writing' && (
             <SectionPreviewPanel
               section={activeTab}
               onReturnToReading={() => handleSelectTab('reading')}

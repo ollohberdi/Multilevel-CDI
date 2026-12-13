@@ -77,7 +77,7 @@ export interface EvaluatedQuestionResult {
   questionKey: string;
   displayNumber: number;
   canonicalNumber: number;
-  partNumber: ReadingPartNumber;
+  partNumber: number;
   prompt: string;
   userAnswer: string;
   correctAnswerDisplay: string;
@@ -87,7 +87,7 @@ export interface EvaluatedQuestionResult {
 }
 
 export interface PartScoreBreakdown {
-  partNumber: ReadingPartNumber;
+  partNumber: number;
   partTitle: string;
   correct: number;
   total: number;
@@ -96,6 +96,7 @@ export interface PartScoreBreakdown {
 
 export interface TestEvaluationSummary {
   id: string;
+  section?: ExamSectionId;
   mode: 'part_random' | 'full_test';
   title: string;
   completedAt: string;
