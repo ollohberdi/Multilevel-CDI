@@ -598,5 +598,36 @@ test('Part 4 University Entrance Examinations (Q21-29) grades official key B, A,
   assert.equal(result.cefrLevel, 'C1');
 });
 
+test('Part 5 Vertical Farming (Q30-35) grades layers, land, fresher, limitations, A, D to 6/6 C1', () => {
+  const vfTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p5-set2-vertical-farming'
+  );
+  assert.ok(vfTest, 'Expected p5-set2-vertical-farming to exist');
+  assert.equal(vfTest.partNumber, 5);
+  assert.equal(vfTest.passageParagraphs.length, 5);
+  assert.equal(vfTest.questions.length, 6);
+  assert.deepEqual(
+    vfTest.questions.map((q) => q.canonicalNumber),
+    [30, 31, 32, 33, 34, 35]
+  );
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(vfTest.id, 1)]: 'layers',
+    [getQuestionKey(vfTest.id, 2)]: 'land',
+    [getQuestionKey(vfTest.id, 3)]: 'fresher',
+    [getQuestionKey(vfTest.id, 4)]: 'limitations',
+    [getQuestionKey(vfTest.id, 5)]: 'A',
+    [getQuestionKey(vfTest.id, 6)]: 'D',
+  };
+
+  const result = evaluateTestSession([vfTest], answers, 360, 'part_random');
+  assert.equal(result.correctCount, 6);
+  assert.equal(result.totalQuestions, 6);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.scaledScore, 75);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
+
 
 

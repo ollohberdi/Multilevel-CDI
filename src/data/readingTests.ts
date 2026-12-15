@@ -3808,6 +3808,151 @@ export const READING_PART_TESTS: ReadingPartTest[] = [
       },
     ],
   },
+  {
+    id: 'p5-set2-vertical-farming',
+    partNumber: 5,
+    title: 'Vertical Farming',
+    subtitle: 'Part 5 · Complex Academic Text (Set 2)',
+    sourceTag: 'Official CEFR Exam Archive · Set 2 · Questions 30–35',
+    cefrTarget: 'C1',
+    recommendedMinutes: 13,
+    questionRangeLabel: 'Questions 30–35',
+    instructions:
+      'Read the following text for questions 30–35. For questions 30–33, fill in the missing information in the numbered spaces. Write no more than ONE WORD and/or A NUMBER for each question. For questions 34–35, choose the correct answer A, B, C, or D.',
+    passageTitle: 'VERTICAL FARMING',
+    passageSubtitle:
+      'Modern multi-layer urban agriculture, fresher produce, and limitations in crop diversity',
+    passageParagraphs: [
+      {
+        id: 'p5-vf-1',
+        text: 'Vertical farming is a modern agricultural practice that is gaining popularity worldwide. Instead of spreading out horizontally across vast expanses of land, vertical farming utilizes vertical space by stacking layers of crops on top of each other. This innovative approach to farming has the potential to revolutionize the way crops are grown and harvested. One of the main advantages of vertical farming is its ability to maximize land use efficiency. With traditional farming methods, large plots of land are required to cultivate crops. However, vertical farming allows for the production of a significant amount of food within a smaller footprint. By stacking crops vertically, farmers can grow more food in less space, making it ideal for urban areas where land is limited and expensive.',
+      },
+      {
+        id: 'p5-vf-2',
+        text: 'Additionally, vertical farming offers the promise of fresher produce. Since crops are grown indoors in controlled environments, they are less susceptible to pests, diseases, and adverse weather conditions. This means that fruits and vegetables grown in vertical farms can be harvested at their peak ripeness, resulting in fresher and more flavourful produce for consumers.',
+      },
+      {
+        id: 'p5-vf-3',
+        text: 'However, vertical farming is not without its limitations. One of the main challenges is that consumers may not like the idea of limited food sources. Unlike traditional farms that grow a wide variety of crops, vertical farms often specialize in a few select crops that are best suited for vertical growing conditions. This could potentially limit consumer choice and preference, leading to concerns about food diversity and availability.',
+      },
+      {
+        id: 'p5-vf-4',
+        text: 'Despite these limitations, the future of vertical farming looks promising. As technology continues to advance, vertical farming methods are becoming more efficient and cost-effective. With further research and development, vertical farming has the potential to become a sustainable solution to food production challenges, especially in densely populated urban areas.',
+      },
+      {
+        id: 'p5-vf-5',
+        text: 'In conclusion, vertical farming holds great promise for the future of agriculture. By utilizing vertical space and employing innovative growing techniques, vertical farms have the potential to produce fresher, more abundant crops while minimizing the use of land and resources. While there are challenges to overcome, vertical farming has the potential to revolutionize the way we grow and consume food in the years to come.',
+      },
+    ],
+    summaryBlock: {
+      title: 'Questions 30–33 · Sentence Completion',
+      instruction:
+        'For questions 30–33, fill in the missing information in the numbered spaces. Write no more than ONE WORD and/or A NUMBER for each question.',
+      paragraphs: [
+        'Vertical farming involves stacking crops in multiple {{30}}.',
+        'With traditional farming, vast expanses of {{31}} are necessary for cultivation.',
+        'Vertical farming ensures that produce is harvested at its peak, making it {{32}}.',
+        'One of the main concerns with vertical farming is its {{33}}, particularly regarding consumer preferences for diverse food sources.',
+      ],
+    },
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 30,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'Vertical farming involves stacking crops in multiple (30) ______.',
+        acceptedAnswers: ['layers'],
+        quote:
+          '"Instead of spreading out horizontally across vast expanses of land, vertical farming utilizes vertical space by stacking layers of crops on top of each other."',
+        explanation:
+          'Paragraph 1 states that vertical farming utilizes vertical space by stacking "layers" of crops on top of each other.',
+      },
+      {
+        id: 2,
+        canonicalNumber: 31,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'With traditional farming, vast expanses of (31) ______ are necessary for cultivation.',
+        acceptedAnswers: ['land'],
+        quote:
+          '"Instead of spreading out horizontally across vast expanses of land... With traditional farming methods, large plots of land are required to cultivate crops."',
+        explanation:
+          'Paragraph 1 notes that traditional farming spreads across "vast expanses of land" and requires large plots of land to cultivate crops.',
+      },
+      {
+        id: 3,
+        canonicalNumber: 32,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'Vertical farming ensures that produce is harvested at its peak, making it (32) ______.',
+        acceptedAnswers: ['fresher', 'fresh', 'flavourful', 'flavorful'],
+        quote:
+          '"This means that fruits and vegetables grown in vertical farms can be harvested at their peak ripeness, resulting in fresher and more flavourful produce for consumers."',
+        explanation:
+          'Paragraph 2 explains that harvesting fruits and vegetables at peak ripeness results in "fresher" (and more flavourful) produce.',
+      },
+      {
+        id: 4,
+        canonicalNumber: 33,
+        partNumber: 5,
+        type: 'summary_gap',
+        prompt:
+          'One of the main concerns with vertical farming is its (33) ______, particularly regarding consumer preferences for diverse food sources.',
+        acceptedAnswers: ['limitations', 'limitation', 'specialization', 'availability', 'diversity'],
+        quote:
+          '"However, vertical farming is not without its limitations... This could potentially limit consumer choice and preference, leading to concerns about food diversity and availability."',
+        explanation:
+          'Paragraph 3 highlights vertical farming\'s "limitations", specifically specializing in fewer crops and limiting consumer choice and food diversity.',
+      },
+      {
+        id: 5,
+        canonicalNumber: 34,
+        partNumber: 5,
+        type: 'multiple_choice',
+        prompt: 'What is the main challenge of vertical farming?',
+        options: [
+          {
+            label: 'A',
+            text: 'People may not like the limited food sources',
+          },
+          { label: 'B', text: 'The use of vertical space' },
+          { label: 'C', text: 'The controlled indoor environments' },
+          { label: 'D', text: 'The abundance of fresher produce' },
+        ],
+        acceptedAnswers: ['A'],
+        quote:
+          '"One of the main challenges is that consumers may not like the idea of limited food sources."',
+        explanation:
+          'Paragraph 3 directly states that one of the main challenges is that consumers may not like the idea of limited food sources, matching A.',
+      },
+      {
+        id: 6,
+        canonicalNumber: 35,
+        partNumber: 5,
+        type: 'multiple_choice',
+        prompt:
+          'What does the writer suggest about the future of vertical farming?',
+        options: [
+          { label: 'A', text: 'It may face severe limitations' },
+          { label: 'B', text: 'It could result in decreased crop yields' },
+          { label: 'C', text: 'It may not be sustainable in the long run' },
+          {
+            label: 'D',
+            text: 'It has the potential to revolutionize the way crops are grown',
+          },
+        ],
+        acceptedAnswers: ['D'],
+        quote:
+          '"Despite these limitations, the future of vertical farming looks promising... vertical farming has the potential to revolutionize the way we grow and consume food in the years to come."',
+        explanation:
+          'Paragraphs 4 and 5 emphasize a promising, sustainable future with the potential to revolutionize how crops are grown and consumed, matching D.',
+      },
+    ],
+  },
 ];
 
 // ============================================================================
