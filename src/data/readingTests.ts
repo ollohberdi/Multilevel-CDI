@@ -3656,6 +3656,232 @@ export const READING_PART_TESTS: ReadingPartTest[] = [
       },
     ],
   },
+  {
+    id: 'p4-set6-the-power-of-positive-feedback',
+    partNumber: 4,
+    title: 'The Power of Positive Feedback',
+    subtitle: 'Part 4 · Extended Feature Comprehension (Set 6)',
+    sourceTag: 'British Council LearnEnglish C1 · Questions 21–29',
+    cefrTarget: 'B2 – C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 21–29',
+    instructions:
+      'For questions 21–24, choose the correct answer A, B, C, or D. For questions 25–29, decide if the following statements agree with the information given in the text: choose A) True, B) False, or C) No Information.',
+    passageTitle: 'The Power of Positive Feedback',
+    passageSubtitle:
+      'Why the "feedback sandwich" backfires and three ways to make workplace praise truly count',
+    passageParagraphs: [
+      {
+        id: 'p4-feedback-1',
+        text: "Your manager stops you and says she needs to have a word about your performance in the recent project. You worry about it all weekend, wondering what you might have done wrong. When you step into her office on Monday morning she begins by praising you for the good work you've done on the project, and you wonder if this is the obligatory praise that starts off the typical 'feedback sandwich'. You know how the feedback sandwich goes: say something nice, say what you really want to say, say something nice again.",
+      },
+      {
+        id: 'p4-feedback-2',
+        text: 'In an attempt to inject some positivity into their feedback, many managers rely on sandwiching negative feedback between two positive comments. However, when feedback becomes such a routine, employees can start to perceive positive feedback as simply a form of sugarcoating the negatives, thus diminishing its value. Instead, positive feedback should not simply be seen as something to cushion the negative, but should be delivered so as to reinforce and encourage good performance. Below are three tips to help you make positive feedback count.',
+      },
+      {
+        id: 'p4-feedback-3',
+        label: "1. Don't always follow positive feedback with negative feedback",
+        text: 'When positive and negative feedback always appear to go hand in hand, the positives can become devalued and ignored. Ensure there are times when positive feedback is given for its own sake and resist the temptation to offer constructive criticism.',
+      },
+      {
+        id: 'p4-feedback-4',
+        label: "2. Cultivate a 'growth mindset'",
+        text: "Psychologist and 'growth mindset' proponent Carol Dweck spoke of the plasticity of the brain and our ability to develop skills and talents that we might not have been good at to start with. Many of us tend to focus our praise on the end result and seemingly innate talents, e.g. 'You really have an eye for details' or 'You have a real talent for organising events'. However, research suggests that by focusing on the process of how things are done – praising effort, experimentation and problem-solving strategies – we can encourage the development of new skills and the continued honing of talents.",
+      },
+      {
+        id: 'p4-feedback-5',
+        label: '3. Create a culture of offering positive feedback',
+        text: "Make giving positive feedback part of your team/department/company culture. Don't just wait for special moments like appraisals to give feedback. Offer informal positive feedback when making small talk or when walking down a corridor. Feedback doesn't have to only come from the higher ranks either. Encourage peer feedback among team members and colleagues and actively ask them for positive comments on each other's performances on tasks.",
+      },
+      {
+        id: 'p4-feedback-6',
+        text: 'It might take time to counter the effects of an environment where there is a cynical view of positive feedback, but in the long run, by embracing positive feedback, you can not only enhance working performance but also enrich the quality of life in the workplace.',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 21,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: "What does the 'feedback sandwich' involve?",
+        options: [
+          {
+            label: 'A',
+            text: 'Giving positive feedback by accompanying it with negative feedback',
+          },
+          {
+            label: 'B',
+            text: 'Giving negative feedback by accompanying it with positive feedback',
+          },
+          {
+            label: 'C',
+            text: 'Creating a feedback culture in an organisation',
+          },
+          { label: 'D', text: 'Devaluing positive feedback' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"In an attempt to inject some positivity into their feedback, many managers rely on sandwiching negative feedback between two positive comments."',
+        explanation:
+          'Paragraphs 1–2 explain that managers deliver negative criticism wrapped between two positive comments, matching B.',
+      },
+      {
+        id: 2,
+        canonicalNumber: 22,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'How can we create a culture of positive feedback?',
+        options: [
+          {
+            label: 'A',
+            text: 'By offering feedback only during informal occasions such as when walking down a corridor',
+          },
+          {
+            label: 'B',
+            text: 'By making sure that only positive and not negative feedback is given',
+          },
+          {
+            label: 'C',
+            text: 'By asking your employees to offer positive feedback to their colleagues',
+          },
+          { label: 'D', text: 'By not conducting appraisals for employees' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"Encourage peer feedback among team members and colleagues and actively ask them for positive comments on each other\'s performances on tasks."',
+        explanation:
+          'Tip 3 specifically advises encouraging peer feedback and asking team members to give positive comments to their colleagues (C).',
+      },
+      {
+        id: 3,
+        canonicalNumber: 23,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'A cynical view of positive feedback ...',
+        options: [
+          { label: 'A', text: 'is irreversible.' },
+          { label: 'B', text: 'can make the quality of working life richer.' },
+          { label: 'C', text: 'can be healthy.' },
+          { label: 'D', text: 'can be changed gradually.' },
+        ],
+        acceptedAnswers: ['D'],
+        quote:
+          '"It might take time to counter the effects of an environment where there is a cynical view of positive feedback, but in the long run, by embracing positive feedback, you can not only enhance working performance..."',
+        explanation:
+          'The closing paragraph states that it takes time to counter a cynical environment, meaning such a view can be changed gradually (D).',
+      },
+      {
+        id: 4,
+        canonicalNumber: 24,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What might be a good title for this article?',
+        options: [
+          { label: 'A', text: 'The power of a growth mindset' },
+          { label: 'B', text: 'The power of positive feedback' },
+          { label: 'C', text: 'The power of positive thinking' },
+          { label: 'D', text: 'The power of the feedback sandwich' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"Below are three tips to help you make positive feedback count... in the long run, by embracing positive feedback, you can not only enhance working performance but also enrich the quality of life in the workplace."',
+        explanation:
+          'The central theme across all three tips and the conclusion is harnessing positive feedback effectively in the workplace (B).',
+      },
+      {
+        id: 5,
+        canonicalNumber: 25,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'We should never give positive feedback and negative feedback at the same time.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B', 'FALSE'],
+        quote:
+          '"1. Don\'t always follow positive feedback with negative feedback ... Ensure there are times when positive feedback is given for its own sake..."',
+        explanation:
+          'The text advises managers not to ALWAYS pair them together and to ensure there are times praise stands alone—not that they can NEVER occur together—making this False (B).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 26,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'Carol Dweck believes that the brain is flexible and can be trained to learn new skills.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Psychologist and \'growth mindset\' proponent Carol Dweck spoke of the plasticity of the brain and our ability to develop skills and talents that we might not have been good at to start with."',
+        explanation:
+          '"Plasticity of the brain" and "our ability to develop skills" confirm that the brain is flexible and trainable, making this True (A).',
+      },
+      {
+        id: 7,
+        canonicalNumber: 27,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'We should give positive feedback when employees make an effort and try new things.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"However, research suggests that by focusing on the process of how things are done – praising effort, experimentation and problem-solving strategies – we can encourage the development of new skills..."',
+        explanation:
+          'Tip 2 explicitly recommends praising "effort" and "experimentation" (trying new things), making this True (A).',
+      },
+      {
+        id: 8,
+        canonicalNumber: 28,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'By offering positive feedback in a variety of situations, we can get our employees used to getting positive feedback.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Make giving positive feedback part of your team/department/company culture. Don\'t just wait for special moments like appraisals to give feedback. Offer informal positive feedback when making small talk or when walking down a corridor."',
+        explanation:
+          'Tip 3 explains that offering positive feedback in varied formal and informal moments makes it part of normal workplace culture, getting staff accustomed to it (True, A).',
+      },
+      {
+        id: 9,
+        canonicalNumber: 29,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'You can improve the performance of your employees by embracing their mistrust of positive feedback.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B', 'FALSE'],
+        quote:
+          '"It might take time to counter the effects of an environment where there is a cynical view of positive feedback, but in the long run, by embracing positive feedback, you can not only enhance working performance..."',
+        explanation:
+          'The passage says performance improves by countering cynicism and embracing POSITIVE FEEDBACK itself—not by embracing employees\' mistrust—making this False (B).',
+      },
+    ],
+  },
 
   // ============================================================================
   // PART 5 TESTS (Questions 30–35)

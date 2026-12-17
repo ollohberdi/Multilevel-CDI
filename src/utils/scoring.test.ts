@@ -628,6 +628,43 @@ test('Part 5 Vertical Farming (Q30-35) grades layers, land, fresher, limitations
   assert.equal(result.cefrLevel, 'C1');
 });
 
+test('Part 4 The Power of Positive Feedback (Q21-29) grades B, C, D, B, FALSE, TRUE, TRUE, TRUE, FALSE to 9/9 C1', () => {
+  const feedbackTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p4-set6-the-power-of-positive-feedback'
+  );
+  assert.ok(
+    feedbackTest,
+    'Expected p4-set6-the-power-of-positive-feedback to exist'
+  );
+  assert.equal(feedbackTest.partNumber, 4);
+  assert.equal(feedbackTest.passageParagraphs.length, 6);
+  assert.equal(feedbackTest.questions.length, 9);
+  assert.deepEqual(
+    feedbackTest.questions.map((q) => q.canonicalNumber),
+    [21, 22, 23, 24, 25, 26, 27, 28, 29]
+  );
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(feedbackTest.id, 1)]: 'B',
+    [getQuestionKey(feedbackTest.id, 2)]: 'C',
+    [getQuestionKey(feedbackTest.id, 3)]: 'D',
+    [getQuestionKey(feedbackTest.id, 4)]: 'B',
+    [getQuestionKey(feedbackTest.id, 5)]: 'B', // False
+    [getQuestionKey(feedbackTest.id, 6)]: 'A', // True
+    [getQuestionKey(feedbackTest.id, 7)]: 'A', // True
+    [getQuestionKey(feedbackTest.id, 8)]: 'A', // True
+    [getQuestionKey(feedbackTest.id, 9)]: 'B', // False
+  };
+
+  const result = evaluateTestSession([feedbackTest], answers, 420, 'part_random');
+  assert.equal(result.correctCount, 9);
+  assert.equal(result.totalQuestions, 9);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.scaledScore, 75);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
+
 
 
 
