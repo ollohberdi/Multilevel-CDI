@@ -7,8 +7,12 @@ import {
   BookOpen,
   ArrowRight,
   Compass,
+  MapPin,
 } from 'lucide-react';
-import { TestEvaluationSummary } from '../types/exam';
+import {
+  EvaluatedQuestionResult,
+  TestEvaluationSummary,
+} from '../types/exam';
 import { formatTimer } from '../utils/scoring';
 
 interface EvaluationModalProps {
@@ -16,6 +20,7 @@ interface EvaluationModalProps {
   onClose: () => void;
   onBackToHub: () => void;
   onNextPassage?: () => void;
+  onLocateQuestion?: (item: EvaluatedQuestionResult) => void;
 }
 
 export const EvaluationModal: React.FC<EvaluationModalProps> = ({
@@ -23,6 +28,7 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
   onClose,
   onBackToHub,
   onNextPassage,
+  onLocateQuestion,
 }) => {
   const [partFilter, setPartFilter] = useState<'all' | number>('all');
   const isListening = evaluation.section === 'listening';
@@ -317,12 +323,24 @@ export const EvaluationModal: React.FC<EvaluationModalProps> = ({
                     </div>
 
                     <div className="bg-white p-3 rounded-lg border border-slate-200 text-xs space-y-1.5">
-                      <p className="italic text-slate-600">
-                        <strong className="not-italic text-slate-800">
-                          {isListening ? 'Audio Proof: ' : 'Text Proof: '}
-                        </strong>
-                        {item.quote}
-                      </p>
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="italic text-slate-600 flex-1">
+                          <strong className="not-italic text-slate-800">
+                            {isListening ? 'Audio Proof: ' : 'Text Proof: '}
+                          </strong>
+                          {item.quote}
+                        </p>
+                        {!isListening && onLocateQuestion && (
+                          <button
+                            type="button"
+                            onClick={() => onLocateQuestion(item)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 shrink-0 cursor-pointer transition-colors"
+                          >
+                            <MapPin className="w-3 h-3" />
+                            <span>Locate [{item.canonicalNumber}]</span>
+                          </button>
+                        )}
+                      </div>
                       <p className="text-slate-800 font-medium">
                         <strong className="text-slate-900">
                           Explanation:{' '}

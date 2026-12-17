@@ -16,10 +16,14 @@ import {
   AlertTriangle,
   Link2,
   Check,
+  MapPin,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import {
   CDIFontSize,
   CDITheme,
+  EvaluatedQuestionResult,
   ReadingPartTest,
   TestEvaluationSummary,
 } from '../types/exam';
@@ -30,6 +34,12 @@ import {
   getQuestionKey,
   isAnswerCorrect,
 } from '../utils/scoring';
+import {
+  buildHighlightedSegments,
+  buildPart1TokenSegments,
+  computePartEvidenceMap,
+  RenderedTextSegment,
+} from '../utils/answerEvidence';
 import { EvaluationModal } from './EvaluationModal';
 import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
 
@@ -85,6 +95,10 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
   const [showEvaluationModal, setShowEvaluationModal] =
     useState<boolean>(false);
   const [showSubmitConfirm, setShowSubmitConfirm] = useState<boolean>(false);
+  const [showAnswerEvidence, setShowAnswerEvidence] = useState<boolean>(true);
+  const [focusedEvidenceKey, setFocusedEvidenceKey] = useState<string | null>(
+    null
+  );
   const [linkCopied, setLinkCopied] = useState<boolean>(false);
 
   const handleCopyCurrentTestLink = async () => {
@@ -114,6 +128,8 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
     setEvaluationResult(null);
     setShowEvaluationModal(false);
     setShowSubmitConfirm(false);
+    setShowAnswerEvidence(true);
+    setFocusedEvidenceKey(null);
     const secs =
       mode === 'full_test'
         ? 3600
@@ -214,6 +230,11 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
   };
 
   const focusOrScrollToQuestion = (key: string) => {
+    const reviewCard = document.getElementById(`part1-review-${key}`);
+    if (reviewCard) {
+      reviewCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     const inlineInput = document.getElementById(
       `inline-gap-input-${key}`
     ) as HTMLInputElement | null;
@@ -236,6 +257,74 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
     } else {
       focusOrScrollToQuestion(item.key);
     }
+  };
+
+  const evidenceMap = useMemo(
+    () => computePartEvidenceMap(activePart),
+    [activePart]
+  );
+
+  const isPostTestHighlightActive = Boolean(
+    evaluationResult && showAnswerEvidence
+  );
+
+  const questionCorrectMap = useMemo(() => {
+    const map: Record<string, boolean> = {};
+    if (!evaluationResult) return map;
+    parts.forEach((p) => {
+      p.questions.forEach((q) => {
+        const key = getQuestionKey(p.id, q.id);
+        map[key] = isAnswerCorrect(userAnswers[key] ?? '', q.acceptedAnswers);
+      });
+    });
+    return map;
+  }, [evaluationResult, parts, userAnswers]);
+
+  const locateQuestionEvidence = (
+    questionKey: string,
+    targetPartIndex?: number
+  ) => {
+    setShowEvaluationModal(false);
+    setShowAnswerEvidence(true);
+    setCurrentQuestionKey(questionKey);
+    setFocusedEvidenceKey(questionKey);
+
+    const scrollToTarget = () => {
+      const targetEl =
+        document.querySelector(`[data-evidence-anchor="${questionKey}"]`) ||
+        document.querySelector(`[data-evidence-badge-key="${questionKey}"]`);
+      targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    if (
+      targetPartIndex !== undefined &&
+      targetPartIndex !== activePartIndex
+    ) {
+      setActivePartIndex(targetPartIndex);
+      window.setTimeout(scrollToTarget, 90);
+    } else {
+      window.setTimeout(scrollToTarget, 60);
+    }
+
+    window.setTimeout(() => {
+      setFocusedEvidenceKey((prev) => (prev === questionKey ? null : prev));
+    }, 2200);
+  };
+
+  const handleLocateFromModal = (item: EvaluatedQuestionResult) => {
+    const flatIdx = flatQuestions.findIndex((f) => f.key === item.questionKey);
+    const targetPartIdx =
+      flatIdx >= 0 ? flatQuestions[flatIdx].partIndex : undefined;
+    locateQuestionEvidence(item.questionKey, targetPartIdx);
+  };
+
+  const jumpToQuestionFromEvidence = (questionKey: string) => {
+    setCurrentQuestionKey(questionKey);
+    setFocusedEvidenceKey(questionKey);
+    focusOrScrollToQuestion(questionKey);
+    window.setTimeout(() => {
+      setFocusedEvidenceKey((prev) => (prev === questionKey ? null : prev));
+    }, 1800);
   };
 
   const currentFlatIndex = flatQuestions.findIndex(
@@ -443,8 +532,212 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
       ? 'bg-yellow-50 text-black border-black focus:ring-black'
       : 'bg-white text-slate-900 border-slate-300 focus:ring-blue-600 focus:border-blue-600';
 
+  // Renders passage segments with post-test answer evidence highlights & [N] badges
+  const renderEvidenceSegments = (
+    segments: RenderedTextSegment[],
+    seenAnchors: Set<string>
+  ) => {
+    return segments.map((seg, idx) => {
+      if (seg.kind === 'plain') {
+        return <React.Fragment key={idx}>{seg.text}</React.Fragment>;
+      }
+
+      const isFocused = seg.spans.some(
+        (sp) => sp.questionKey === focusedEvidenceKey
+      );
+      const allCorrect = seg.spans.every(
+        (sp) => questionCorrectMap[sp.questionKey]
+      );
+
+      let markStyle = '';
+      if (theme === 'c1') {
+        markStyle = isFocused
+          ? 'bg-blue-400 text-black font-bold rounded-xs px-0.5 ring-2 ring-white'
+          : 'bg-yellow-300 text-black font-semibold rounded-xs px-0.5';
+      } else if (theme === 'c2') {
+        markStyle = isFocused
+          ? 'bg-blue-900 text-white font-bold rounded-xs px-0.5 ring-2 ring-black'
+          : 'bg-black text-yellow-300 font-semibold rounded-xs px-0.5';
+      } else {
+        markStyle = isFocused
+          ? 'bg-blue-100 text-slate-950 border-b-2 border-blue-600 ring-2 ring-blue-500/40 rounded-xs px-0.5'
+          : allCorrect
+          ? 'bg-emerald-100/90 text-slate-950 border-b-2 border-emerald-500 rounded-xs px-0.5'
+          : 'bg-amber-100/95 text-slate-950 border-b-2 border-amber-500 rounded-xs px-0.5';
+      }
+
+      let anchorKey: string | undefined;
+      for (const sp of seg.spans) {
+        if (!seenAnchors.has(sp.questionKey)) {
+          seenAnchors.add(sp.questionKey);
+          if (!anchorKey) anchorKey = sp.questionKey;
+        }
+      }
+
+      return (
+        <mark
+          key={idx}
+          data-evidence-anchor={anchorKey}
+          className={`${markStyle} transition-colors`}
+        >
+          {seg.text}
+          {seg.endingSpans.map((endSp) => {
+            const qCorrect = questionCorrectMap[endSp.questionKey];
+            const isBadgeFocused = endSp.questionKey === focusedEvidenceKey;
+            const badgeColor =
+              theme === 'c1' || theme === 'c2'
+                ? 'bg-blue-700 text-white'
+                : isBadgeFocused
+                ? 'bg-blue-700 text-white'
+                : qCorrect
+                ? 'bg-emerald-700 text-white'
+                : 'bg-amber-700 text-white';
+
+            return (
+              <button
+                key={`ev-badge-${endSp.questionKey}-${idx}`}
+                type="button"
+                data-evidence-badge={endSp.canonicalNumber}
+                data-evidence-badge-key={endSp.questionKey}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  jumpToQuestionFromEvidence(endSp.questionKey);
+                }}
+                title={`Question ${endSp.canonicalNumber} answer evidence — click to view question`}
+                aria-label={`Answer evidence for Question ${endSp.canonicalNumber}`}
+                className={`inline-flex items-center justify-center ml-1 px-1.5 py-0 rounded text-[11px] font-mono-tabular font-extrabold leading-snug align-baseline cursor-pointer transition-transform hover:scale-105 ${badgeColor}`}
+              >
+                [{endSp.canonicalNumber}]
+              </button>
+            );
+          })}
+        </mark>
+      );
+    });
+  };
+
   // Helper to render text with inline gap inputs (used for Part 1 single-screen passage and Part 5 summary block)
-  const renderTextWithInlineGaps = (text: string, part: ReadingPartTest) => {
+  const renderTextWithInlineGaps = (
+    text: string,
+    part: ReadingPartTest,
+    paragraphId?: string,
+    seenAnchors?: Set<string>
+  ) => {
+    const usePart1Highlights =
+      part.partNumber === 1 && isPostTestHighlightActive && paragraphId;
+
+    if (usePart1Highlights) {
+      const p1Tokens = buildPart1TokenSegments(
+        text,
+        evidenceMap.paragraphSpans[paragraphId] ?? []
+      );
+      const localSeen = seenAnchors ?? new Set<string>();
+
+      return p1Tokens.map((tok, idx) => {
+        if (tok.kind === 'text') {
+          // If the next token is a gap and immediately after that gap the same question continues,
+          // avoid showing duplicate [N] right before the gap input.
+          const nextTok = p1Tokens[idx + 1];
+          const afterNextTok = p1Tokens[idx + 2];
+          const cleanedSegments =
+            nextTok?.kind === 'gap' && afterNextTok?.kind === 'text'
+              ? tok.segments.map((seg, sIdx) => {
+                  if (
+                    sIdx !== tok.segments.length - 1 ||
+                    seg.endingSpans.length === 0
+                  ) {
+                    return seg;
+                  }
+                  const firstSegAfterGap =
+                    afterNextTok.segments[0]?.kind === 'plain' &&
+                    !afterNextTok.segments[0].text.trim()
+                      ? afterNextTok.segments[1]
+                      : afterNextTok.segments[0];
+                  const nextSpanKeys = new Set(
+                    firstSegAfterGap?.spans.map((s) => s.questionKey) ?? []
+                  );
+                  return {
+                    ...seg,
+                    endingSpans: seg.endingSpans.filter(
+                      (es) => !nextSpanKeys.has(es.questionKey)
+                    ),
+                  };
+                })
+              : tok.segments;
+
+          return (
+            <React.Fragment key={idx}>
+              {renderEvidenceSegments(cleanedSegments, localSeen)}
+            </React.Fragment>
+          );
+        }
+
+        const canonicalNum = tok.questionNum;
+        const question = part.questions.find(
+          (q) => q.canonicalNumber === canonicalNum || q.id === canonicalNum
+        );
+        if (!question) {
+          return <React.Fragment key={idx}>{tok.token}</React.Fragment>;
+        }
+        const qKey = getQuestionKey(part.id, question.id);
+        const val = userAnswers[qKey] ?? '';
+        const displayNum = question.canonicalNumber;
+        const isFlagged = Boolean(flaggedKeys[qKey]);
+        const isCurrent = currentQuestionKey === qKey;
+        const isReviewed = Boolean(evaluationResult);
+        const isCorrect =
+          isReviewed && isAnswerCorrect(val, question.acceptedAnswers);
+
+        return (
+          <span
+            key={idx}
+            className={`inline-flex items-center mx-1.5 my-1 align-baseline rounded-lg p-0.5 transition-all ${
+              isCurrent ? 'ring-2 ring-blue-500/40' : ''
+            }`}
+          >
+            <span className="font-mono-tabular text-xs font-bold mr-1.5 px-2 py-0.5 rounded-md bg-blue-700 text-white">
+              {displayNum}
+            </span>
+            <input
+              id={`inline-gap-input-${qKey}`}
+              type="text"
+              aria-label={`Question ${displayNum} answer`}
+              value={val}
+              disabled={isReviewed}
+              placeholder="one word..."
+              onChange={(e) =>
+                handleAnswerChange(part.id, question.id, e.target.value)
+              }
+              onFocus={() => setCurrentQuestionKey(qKey)}
+              className={`w-36 sm:w-44 px-3 py-1 text-sm font-semibold rounded-md border outline-none transition ${
+                isReviewed
+                  ? isCorrect
+                    ? 'bg-emerald-100 border-emerald-600 text-emerald-950'
+                    : 'bg-red-100 border-red-600 text-red-950'
+                  : inputClasses
+              }`}
+            />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleFlag(qKey);
+              }}
+              title={isFlagged ? 'Unflag question' : 'Flag question for review'}
+              aria-label={`Flag question ${displayNum} for review`}
+              className={`ml-1 p-1 rounded border text-xs transition-colors cursor-pointer ${
+                isFlagged
+                  ? 'bg-amber-100 text-amber-800 border-amber-400'
+                  : 'border-transparent text-slate-400 hover:text-slate-700 hover:border-slate-300'
+              }`}
+            >
+              <Flag className="w-3 h-3" />
+            </button>
+          </span>
+        );
+      });
+    }
+
     const tokens = text.split(/(\{\{\d+\}\})/g);
     return tokens.map((token, idx) => {
       const match = token.match(/^\{\{(\d+)\}\}$/);
@@ -722,6 +1015,32 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
             <Eraser className="w-3.5 h-3.5" />
             <span>Clear Highlights</span>
           </button>
+
+          {/* Post-test Answer Evidence Highlights Toggle */}
+          {evaluationResult && (
+            <button
+              type="button"
+              onClick={() => setShowAnswerEvidence((v) => !v)}
+              aria-pressed={showAnswerEvidence}
+              title="Toggle highlighted answer lines in the passage"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg border transition-colors cursor-pointer ${
+                showAnswerEvidence
+                  ? 'bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-800'
+                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
+              }`}
+            >
+              {showAnswerEvidence ? (
+                <Eye className="w-3.5 h-3.5" />
+              ) : (
+                <EyeOff className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {showAnswerEvidence
+                  ? 'Answer Highlights: On'
+                  : 'Answer Highlights: Off'}
+              </span>
+            </button>
+          )}
         </div>
       </header>
 
@@ -839,13 +1158,44 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
                 </h1>
               </div>
 
-              <div className="space-y-5 leading-loose">
-                {activePart.passageParagraphs.map((para) => (
-                  <p key={para.id} className="leading-[2.25]">
-                    {renderTextWithInlineGaps(para.text, activePart)}
-                  </p>
-                ))}
-              </div>
+              {isPostTestHighlightActive && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                  <div className="flex items-center gap-2 font-medium">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span>
+                      Answer evidence is highlighted with question badges like{' '}
+                      <span className="inline-block bg-emerald-100 border-b-2 border-emerald-500 px-1 rounded-xs text-slate-900">
+                        clue text
+                        <span className="ml-1 px-1 rounded bg-emerald-700 text-white font-mono-tabular font-bold text-[10px]">
+                          [1]
+                        </span>
+                      </span>
+                      .
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">
+                    Click any [number] to jump to its explanation
+                  </span>
+                </div>
+              )}
+
+              {(() => {
+                const seenAnchors = new Set<string>();
+                return (
+                  <div className="space-y-5 leading-loose">
+                    {activePart.passageParagraphs.map((para) => (
+                      <p key={para.id} className="leading-[2.25]">
+                        {renderTextWithInlineGaps(
+                          para.text,
+                          activePart,
+                          para.id,
+                          seenAnchors
+                        )}
+                      </p>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Post-Submission Inline Review Explanations for Part 1 */}
@@ -861,36 +1211,51 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
                     userVal,
                     q.acceptedAnswers
                   );
+                  const hasLocatedEvidence =
+                    evidenceMap.locatedQuestionKeys.has(qKey);
                   return (
                     <div
                       key={qKey}
+                      id={`part1-review-${qKey}`}
                       className={`p-4 rounded-xl border text-xs space-y-1.5 ${
                         isCorrect
                           ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
                           : 'bg-red-50 border-red-200 text-red-950'
                       }`}
                     >
-                      <div className="flex items-center justify-between font-bold text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-sm">
                         <span>
                           Gap ({q.canonicalNumber}): Your answer &ldquo;
                           {userVal || '—'}&rdquo;
                         </span>
-                        <span className="flex items-center gap-1">
-                          {isCorrect ? (
-                            <>
-                              <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                              <span>Correct</span>
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="w-4 h-4 text-red-700" />
-                              <span>
-                                Correct Word:{' '}
-                                {formatCorrectAnswerDisplay(q, activePart)}
-                              </span>
-                            </>
+                        <div className="flex items-center gap-2">
+                          {hasLocatedEvidence && (
+                            <button
+                              type="button"
+                              onClick={() => locateQuestionEvidence(qKey)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold bg-white/90 text-blue-700 border border-blue-200 hover:bg-blue-50 cursor-pointer"
+                            >
+                              <MapPin className="w-3 h-3" />
+                              <span>Locate [{q.canonicalNumber}]</span>
+                            </button>
                           )}
-                        </span>
+                          <span className="flex items-center gap-1">
+                            {isCorrect ? (
+                              <>
+                                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                                <span>Correct</span>
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="w-4 h-4 text-red-700" />
+                                <span>
+                                  Correct Word:{' '}
+                                  {formatCorrectAnswerDisplay(q, activePart)}
+                                </span>
+                              </>
+                            )}
+                          </span>
+                        </div>
                       </div>
                       <p className="italic opacity-85">{q.quote}</p>
                       <p>{q.explanation}</p>
@@ -931,68 +1296,151 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
                 )}
               </div>
 
+              {isPostTestHighlightActive && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                  <div className="flex items-center gap-2 font-medium">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span>
+                      Answer evidence shown inline:{' '}
+                      <span className="inline-block bg-emerald-100 border-b-2 border-emerald-500 px-1 rounded-xs text-slate-900">
+                        correct line
+                        <span className="ml-1 px-1 rounded bg-emerald-700 text-white font-mono-tabular font-bold text-[10px]">
+                          [23]
+                        </span>
+                      </span>{' '}
+                      <span className="inline-block bg-amber-100 border-b-2 border-amber-500 px-1 rounded-xs text-slate-900">
+                        missed line
+                        <span className="ml-1 px-1 rounded bg-amber-700 text-white font-mono-tabular font-bold text-[10px]">
+                          [24]
+                        </span>
+                      </span>
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-slate-500">
+                    Click any [number] to jump to its question
+                  </span>
+                </div>
+              )}
+
               {/* Part 2 Special Rendering: Statements / Texts A–J */}
               {activePart.partNumber === 2 && activePart.matchingTexts ? (
-                <div className="space-y-3.5">
-                  {activePart.matchingTexts.map((item) => {
-                    const isUsed = usedPart2Letters.has(item.letter);
-                    return (
-                      <div
-                        key={item.letter}
-                        className={`p-4 rounded-xl border transition-colors ${cardBgClasses} ${
-                          isUsed ? 'opacity-80 border-blue-400' : ''
-                        }`}
-                      >
-                        {item.title ? (
-                          <>
-                            <div className="flex items-baseline justify-between gap-2 mb-1">
-                              <div className="font-bold">
-                                <span className="inline-block w-7 font-mono-tabular text-blue-700 font-extrabold">
-                                  {item.letter})
-                                </span>
-                                <span>{item.title}</span>
+                (() => {
+                  const seenAnchors = new Set<string>();
+                  return (
+                    <div className="space-y-3.5">
+                      {activePart.matchingTexts.map((item) => {
+                        const isUsed = usedPart2Letters.has(item.letter);
+                        const itemSpans =
+                          evidenceMap.matchingTextSpans[item.letter] ?? [];
+                        const linkedQuestions =
+                          evidenceMap.matchingLetterQuestions[item.letter] ?? [];
+
+                        const renderMatchingBody = () => {
+                          if (!isPostTestHighlightActive) return item.text;
+                          if (itemSpans.length > 0) {
+                            return renderEvidenceSegments(
+                              buildHighlightedSegments(item.text, itemSpans),
+                              seenAnchors
+                            );
+                          }
+                          if (linkedQuestions.length > 0) {
+                            const synthSpans = linkedQuestions.map((lq) => ({
+                              start: 0,
+                              end: item.text.length,
+                              questionId: lq.questionId,
+                              canonicalNumber: lq.canonicalNumber,
+                              questionKey: lq.questionKey,
+                            }));
+                            return renderEvidenceSegments(
+                              buildHighlightedSegments(item.text, synthSpans),
+                              seenAnchors
+                            );
+                          }
+                          return item.text;
+                        };
+
+                        return (
+                          <div
+                            key={item.letter}
+                            className={`p-4 rounded-xl border transition-colors ${cardBgClasses} ${
+                              isUsed && !isPostTestHighlightActive
+                                ? 'opacity-80 border-blue-400'
+                                : ''
+                            }`}
+                          >
+                            {item.title ? (
+                              <>
+                                <div className="flex items-baseline justify-between gap-2 mb-1">
+                                  <div className="font-bold">
+                                    <span className="inline-block w-7 font-mono-tabular text-blue-700 font-extrabold">
+                                      {item.letter})
+                                    </span>
+                                    <span>{item.title}</span>
+                                  </div>
+                                  {isUsed && !isPostTestHighlightActive && (
+                                    <span className="text-[11px] font-semibold text-blue-700 font-mono-tabular">
+                                      Selected
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="pl-7 leading-relaxed">
+                                  {renderMatchingBody()}
+                                </p>
+                              </>
+                            ) : (
+                              <div className="flex items-start justify-between gap-3">
+                                <p className="leading-relaxed">
+                                  <span className="inline-block w-7 font-mono-tabular text-blue-700 font-extrabold">
+                                    {item.letter})
+                                  </span>
+                                  <span className="font-medium">
+                                    {renderMatchingBody()}
+                                  </span>
+                                </p>
+                                {isUsed && !isPostTestHighlightActive && (
+                                  <span className="text-[11px] font-semibold text-blue-700 font-mono-tabular shrink-0 pt-0.5">
+                                    Selected
+                                  </span>
+                                )}
                               </div>
-                              {isUsed && (
-                                <span className="text-[11px] font-semibold text-blue-700 font-mono-tabular">
-                                  Selected
-                                </span>
-                              )}
-                            </div>
-                            <p className="pl-7 leading-relaxed">{item.text}</p>
-                          </>
-                        ) : (
-                          <div className="flex items-start justify-between gap-3">
-                            <p className="leading-relaxed">
-                              <span className="inline-block w-7 font-mono-tabular text-blue-700 font-extrabold">
-                                {item.letter})
-                              </span>
-                              <span className="font-medium">{item.text}</span>
-                            </p>
-                            {isUsed && (
-                              <span className="text-[11px] font-semibold text-blue-700 font-mono-tabular shrink-0 pt-0.5">
-                                Selected
-                              </span>
                             )}
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })()
               ) : (
                 /* Standard / Headings Passage Paragraphs */
-                <div className="space-y-4">
-                  {activePart.passageParagraphs.map((para) => (
-                    <p key={para.id} className="leading-relaxed">
-                      {para.label && (
-                        <strong className="text-blue-700 font-extrabold mr-2 font-mono-tabular">
-                          {para.label}.
-                        </strong>
-                      )}
-                      {para.text}
-                    </p>
-                  ))}
-                </div>
+                (() => {
+                  const seenAnchors = new Set<string>();
+                  return (
+                    <div className="space-y-4">
+                      {activePart.passageParagraphs.map((para) => {
+                        const paraSpans =
+                          evidenceMap.paragraphSpans[para.id] ?? [];
+                        return (
+                          <p key={para.id} className="leading-relaxed">
+                            {para.label && (
+                              <strong className="text-blue-700 font-extrabold mr-2 font-mono-tabular">
+                                {para.label}.
+                              </strong>
+                            )}
+                            {isPostTestHighlightActive && paraSpans.length > 0
+                              ? renderEvidenceSegments(
+                                  buildHighlightedSegments(
+                                    para.text,
+                                    paraSpans
+                                  ),
+                                  seenAnchors
+                                )
+                              : para.text}
+                          </p>
+                        );
+                      })}
+                    </div>
+                  );
+                })()
               )}
             </div>
           </section>
@@ -1109,7 +1557,16 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
                             {displayNum}
                           </span>
                           <span className="font-semibold leading-snug pt-0.5">
-                            {q.prompt}
+                            {isPostTestHighlightActive &&
+                            (evidenceMap.promptSpans[qKey]?.length ?? 0) > 0
+                              ? renderEvidenceSegments(
+                                  buildHighlightedSegments(
+                                    q.prompt,
+                                    evidenceMap.promptSpans[qKey]
+                                  ),
+                                  new Set<string>()
+                                )
+                              : q.prompt}
                           </span>
                         </div>
 
@@ -1286,20 +1743,40 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
                                 : 'bg-red-50 border-red-200 text-red-950'
                             }`}
                           >
-                            <div className="flex items-center gap-1.5 font-bold">
-                              {isCorrect ? (
-                                <>
-                                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
-                                  <span>Correct</span>
-                                </>
-                              ) : (
-                                <>
-                                  <XCircle className="w-4 h-4 text-red-700" />
-                                  <span>
-                                    Incorrect — Correct Answer:{' '}
-                                    {formatCorrectAnswerDisplay(q, activePart)}
-                                  </span>
-                                </>
+                            <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                              <div className="flex items-center gap-1.5">
+                                {isCorrect ? (
+                                  <>
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                                    <span>Correct</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <XCircle className="w-4 h-4 text-red-700" />
+                                    <span>
+                                      Incorrect — Correct Answer:{' '}
+                                      {formatCorrectAnswerDisplay(
+                                        q,
+                                        activePart
+                                      )}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                              {(evidenceMap.locatedQuestionKeys.has(qKey) ||
+                                (activePart.partNumber === 2 &&
+                                  Boolean(activePart.matchingTexts))) && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    locateQuestionEvidence(qKey);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/90 text-blue-700 border border-blue-200 hover:bg-blue-50 text-[11px] font-bold cursor-pointer"
+                                >
+                                  <MapPin className="w-3 h-3" />
+                                  <span>Locate [{displayNum}]</span>
+                                </button>
                               )}
                             </div>
                             <p className="italic opacity-85">{q.quote}</p>
@@ -1445,6 +1922,7 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
           evaluation={evaluationResult}
           onClose={() => setShowEvaluationModal(false)}
           onBackToHub={onExit}
+          onLocateQuestion={handleLocateFromModal}
         />
       )}
     </div>
