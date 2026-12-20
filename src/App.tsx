@@ -17,6 +17,7 @@ import {
   READING_PART_TESTS,
 } from './data/readingTests';
 import { FULL_LISTENING_MOCK_EXAMS } from './data/listeningTests';
+import { LISTENING_PART_PRACTICE_EXAMS } from './data/listeningPartPractice';
 import {
   ListeningMockExam,
   ListeningPartNumber,
@@ -121,6 +122,7 @@ function parseRouteFromLocation(): {
   if (listeningId) {
     const matchedListening =
       FULL_LISTENING_MOCK_EXAMS.find((l) => l.id === listeningId) ??
+      LISTENING_PART_PRACTICE_EXAMS.find((l) => l.id === listeningId) ??
       FULL_LISTENING_MOCK_EXAMS[0];
     if (matchedListening) {
       return {
@@ -637,6 +639,7 @@ export default function App() {
           {activeTab === 'listening' && (
             <ListeningPracticeHub
               exams={FULL_LISTENING_MOCK_EXAMS}
+              partPracticeExams={LISTENING_PART_PRACTICE_EXAMS}
               attempts={attempts}
               onStartListeningExam={handleStartListeningExam}
               onReviewAttempt={(att) => setReviewingAttempt(att)}
