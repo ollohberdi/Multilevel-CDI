@@ -17,11 +17,14 @@ import {
   ListeningMockExam,
   ListeningPartNumber,
 } from '../types/listening';
+import { LISTENING_PART_DESCRIPTIONS } from '../data/listeningTests';
 import { formatTimer } from '../utils/scoring';
 import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
 
 interface ListeningPracticeHubProps {
   exams: ListeningMockExam[];
+  /** Standalone tests for "Practice by Part" (separate from the full mocks). */
+  partPracticeExams: ListeningMockExam[];
   attempts: TestEvaluationSummary[];
   onStartListeningExam: (
     exam: ListeningMockExam,
@@ -32,16 +35,12 @@ interface ListeningPracticeHubProps {
 
 export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
   exams,
+  partPracticeExams,
   attempts,
   onStartListeningExam,
   onReviewAttempt,
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [selectedPartExamId, setSelectedPartExamId] = useState<string>(
-    exams[0]?.id ?? ''
-  );
-  const primaryExam =
-    exams.find((e) => e.id === selectedPartExamId) ?? exams[0];
 
   const listeningAttempts = attempts.filter(
     (a) =>
@@ -73,7 +72,7 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
           Listening
         </h1>
         <p className="text-[15px] text-slate-500">
-          35 questions across 6 parts with official exam audio. Take the full mock test or practice a single part.
+          35 questions across 6 parts with official exam audio. Take a full mock test, or practice one part at a time below.
         </p>
       </div>
 
@@ -165,79 +164,81 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
         })}
       </div>
 
-      {/* Practice by Part (Parts 1–6) */}
-      {primaryExam && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Practice by Part (Parts 1–6)
-              </h2>
-              <p className="text-sm text-slate-500">
-                Jump straight to a specific part — the audio automatically cues to that section.
-              </p>
-            </div>
-            {exams.length > 1 && (
-              <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 self-start sm:self-center">
-                {exams.map((exam, idx) => {
-                  const isSelected = exam.id === primaryExam.id;
-                  return (
-                    <button
-                      key={exam.id}
-                      type="button"
-                      onClick={() => setSelectedPartExamId(exam.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'bg-[#185ADB] text-white'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      Mock {idx + 1}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+      {/* Practice by Part (Parts 1–6) — uses standalone part tests, never the full mocks */}
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">
+            Practice by Part (Parts 1–6)
+          </h2>
+          <p className="text-sm text-slate-500">
+            Short practice sets for one part at a time. These are separate from the full mock tests.
+          </p>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {partNumbers.map((pNum) => {
-              const part = primaryExam.parts.find(
-                (p) => p.partNumber === pNum
-              );
-              if (!part) return null;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {partNumbers.flatMap((pNum) => {
+            const items = partPracticeExams.flatMap((exam) =>
+              exam.parts
+                .filter((p) => p.partNumber === pNum)
+                .map((part) => ({ exam, part }))
+            );
+            const info = LISTENING_PART_DESCRIPTIONS[pNum];
 
+            if (items.length === 0) {
+              return [
+                <div
+                  key={`placeholder-${pNum}`}
+                  className="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-xs font-bold">
+                      Part {pNum} · {info.questionRange}
+                    </span>
+                    <h3 className="text-lg font-bold text-slate-700">
+                      {info.name.replace(/^Part \d: /, '')}
+                    </h3>
+                    <p className="text-sm text-slate-500">
+                      Practice sets for this part are coming soon.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 text-slate-400 font-bold text-sm cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Coming soon</span>
+                  </button>
+                </div>,
+              ];
+            }
+
+            return items.map(({ exam, part }, idx) => {
               const completedPartAttempt = listeningAttempts.find(
                 (a) =>
                   a.mode === 'part_random' &&
                   a.partBreakdowns?.[0]?.partNumber === pNum &&
-                  a.questionResults[0]?.questionKey?.startsWith(
-                    `${primaryExam.id}::`
-                  )
+                  a.questionResults[0]?.questionKey?.startsWith(`${exam.id}::`)
               );
 
               return (
                 <div
-                  key={part.id}
+                  key={`${exam.id}-${part.id}`}
                   className="bg-white border border-slate-200/80 hover:border-blue-300 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
                         Part {pNum} · {part.questionRangeLabel.replace('Questions ', 'Q')}
+                        {items.length > 1 ? ` · Set ${idx + 1}` : ''}
                       </span>
-                      {completedPartAttempt ? (
+                      {completedPartAttempt && (
                         <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold inline-flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>
                             {completedPartAttempt.correctCount}/
                             {completedPartAttempt.totalQuestions}
                           </span>
-                        </span>
-                      ) : (
-                        <span className="text-xs text-slate-400 font-semibold inline-flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          <span>{formatTimer(part.audioStartSeconds)}</span>
                         </span>
                       )}
                     </div>
@@ -260,7 +261,7 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onStartListeningExam(primaryExam, pNum)}
+                    onClick={() => onStartListeningExam(exam, pNum)}
                     className="w-full py-2.5 px-4 rounded-xl border border-[#185ADB]/80 text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/70 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-[#185ADB]" />
@@ -268,10 +269,10 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
                   </button>
                 </div>
               );
-            })}
-          </div>
+            });
+          })}
         </div>
-      )}
+      </div>
 
       {/* Recent Listening Practice Results */}
       {listeningAttempts.length > 0 && (
