@@ -1,4 +1,5 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import { PART_MAX_RAW, finalizeEvaluation } from './speakingScoring.js';
 
 /**
  * Shared Multilevel Speaking scoring logic, used by both server.ts (local/Express)
@@ -7,54 +8,12 @@ import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
  * results are consistent.
  */
 
-export const PART_MAX_RAW: Record<string, number> = {
-  '1.1': 5,
-  '1.2': 5,
-  '2': 5,
-  '3': 6,
-};
-export const TOTAL_MAX_RAW = 21;
-
-/**
- * INTERIM raw -> 0-75 conversion. The official UzBMB conversion table has not
- * been supplied yet. Anchors used: 0 -> 0, 18 -> 65 (C1 starts around 18 raw),
- * 21 -> 75. Linear in between. REPLACE with the official table when available
- * (edit RAW_TO_SCALED_ANCHORS or swap the function body).
- */
-const RAW_TO_SCALED_ANCHORS: [number, number][] = [
-  [0, 0],
-  [18, 65],
-  [21, 75],
-];
-
-export function rawToScaled(raw: number): number {
-  const r = Math.max(0, Math.min(TOTAL_MAX_RAW, raw));
-  for (let i = 1; i < RAW_TO_SCALED_ANCHORS.length; i++) {
-    const [x0, y0] = RAW_TO_SCALED_ANCHORS[i - 1];
-    const [x1, y1] = RAW_TO_SCALED_ANCHORS[i];
-    if (r <= x1) {
-      return Math.round(y0 + ((r - x0) / (x1 - x0)) * (y1 - y0));
-    }
-  }
-  return 75;
-}
-
-export function scaledToLevel(score: number): {
-  cefrLevel: 'C1' | 'B2' | 'B1' | 'Below B1';
-  ieltsEquivalent: string;
-} {
-  if (score >= 65) return { cefrLevel: 'C1', ieltsEquivalent: score >= 70 ? '7.5' : '7.0' };
-  if (score >= 51) return { cefrLevel: 'B2', ieltsEquivalent: score >= 58 ? '6.5' : '6.0' };
-  if (score >= 38) return { cefrLevel: 'B1', ieltsEquivalent: score >= 45 ? '5.5' : '5.0' };
-  return { cefrLevel: 'Below B1', ieltsEquivalent: '4.5' };
-}
-
 const RUBRIC = `
 OFFICIAL SCORING (Uzbekistan Multilevel Speaking)
 Each part gets a RAW score: Part 1.1 = 0-5, Part 1.2 = 0-5, Part 2 = 0-5, Part 3 = 0-6 (total 21).
 Raw points reflect the CEFR level shown by the performance in that part:
   Part 1.1 targets A1-A2, Part 1.2 targets B1, Part 2 targets B2, Part 3 targets C1.
-Do not give top marks unless the performance clearly meets the descriptors for that part's level.
+Mark fairly against the descriptors: reward what the candidate does well, and do not mark down for a foreign accent that does not strain the listener.
 
 FOUR CRITERIA (judge every part on all four):
 A. Fluency and Coherence
@@ -87,7 +46,7 @@ TASK REQUIREMENTS PER PART (a part that misses its goal loses points):
 CRITERION SCORES (fluencyScore, lexicalScore, grammarScore, pronunciationScore): give each on the 0-75 scale using the CEFR bands:
  C1 = 65-75, B2 = 51-64, B1 = 38-50, A2 = 20-37, A1 = 0-19.
 
-RULES: Base every mark only on what is actually audible. If a part is missing or silent give it 0. Silent, unintelligible or non-English audio scores 0 for the affected parts.
+RULES: Base every mark on what is actually audible. A part that is clearly silent, unintelligible or not in English scores 0. Never give 0 just because audio is short, trimmed or hard to place: judge the level you can hear.
 `;
 
 export interface SpeakingEvalInput {
@@ -110,6 +69,111 @@ const withTimeout = <T,>(promise: Promise<T>, ms: number): Promise<T> =>
 const str = (description: string) => ({ type: Type.STRING, description });
 const int = (description: string) => ({ type: Type.INTEGER, description });
 
+
+export interface SpeakingPartEvalInput {
+  audioBase64: string;
+  mimeType?: string;
+  partId: string;
+  testTitle?: string;
+  questionsAsked?: { partTitle: string; promptText: string }[];
+}
+
+/** Marks ONE part (full audio of that part only). Returns null on failure. */
+export async function evaluateSpeakingPartWithGemini(
+  input: SpeakingPartEvalInput
+): Promise<Record<string, unknown> | null> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  const max = PART_MAX_RAW[input.partId];
+  if (!max) return null;
+
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+  });
+
+  const questions = (input.questionsAsked || [])
+    .map((q, i) => `Q${i + 1} (${q.partTitle}): ${q.promptText}`)
+    .join('\n');
+
+  const prompt = `You are an official Uzbekistan National Multilevel (CEFR) Speaking Examiner.
+This recording contains ONLY Part ${input.partId} of "${input.testTitle || 'Multilevel Speaking Test'}". Each answer starts with a short beep. Silent gaps were trimmed.
+
+Questions in this part:
+${questions}
+
+${RUBRIC}
+
+Mark ONLY Part ${input.partId}: give rawScore from 0 to ${max} using the descriptors and this part's task requirements.
+Also give the four criterion scores (0-75 CEFR scale), what the candidate said, 2-3 mistakes as "Mistake -> Correction", one corrected model sentence, 1-2 strengths, 1-2 improvements and a one-sentence feedback.`;
+
+  const str = (d: string) => ({ type: Type.STRING, description: d });
+  const int = (d: string) => ({ type: Type.INTEGER, description: d });
+  const arr = (d: string) => ({ type: Type.ARRAY, items: { type: Type.STRING }, description: d });
+
+  const models = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+  for (let i = 0; i < models.length; i++) {
+    const modelName = models[i];
+    try {
+      const response = await withTimeout(
+        ai.models.generateContent({
+          model: modelName,
+          contents: {
+            parts: [
+              { inlineData: { mimeType: input.mimeType || 'audio/wav', data: input.audioBase64 } },
+              { text: prompt },
+            ],
+          },
+          config: {
+            temperature: 0.2,
+            ...(modelName === 'gemini-4-hydrogen'
+              ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+              : {}),
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                rawScore: int(`RAW mark for this part, 0-${max}.`),
+                fluencyScore: int('Fluency and Coherence, 0-75.'),
+                lexicalScore: int('Lexical Resource, 0-75.'),
+                grammarScore: int('Grammatical Range and Accuracy, 0-75.'),
+                pronunciationScore: int('Pronunciation and Intonation, 0-75.'),
+                whatYouSaid: str('Brief summary of what the candidate said.'),
+                mistakes: arr('2-3 items, each "Mistake -> Correction".'),
+                correctedSample: str('A natural corrected model sentence.'),
+                strengths: arr('1-2 strengths.'),
+                improvements: arr('1-2 actionable improvements.'),
+                feedback: str('One sentence of examiner feedback.'),
+              },
+              required: [
+                'rawScore', 'fluencyScore', 'lexicalScore', 'grammarScore', 'pronunciationScore',
+                'whatYouSaid', 'mistakes', 'correctedSample', 'strengths', 'improvements', 'feedback',
+              ],
+            },
+          },
+        }),
+        25000
+      );
+      const text = (response.text ?? '').trim();
+      if (!text) continue;
+      const p = JSON.parse(text);
+      const clamp = (n: unknown, m: number) => Math.max(0, Math.min(m, Math.round(Number(n) || 0)));
+      return {
+        ...p,
+        partId: input.partId,
+        rawScore: clamp(p.rawScore, max),
+        fluencyScore: clamp(p.fluencyScore, 75),
+        lexicalScore: clamp(p.lexicalScore, 75),
+        grammarScore: clamp(p.grammarScore, 75),
+        pronunciationScore: clamp(p.pronunciationScore, 75),
+      };
+    } catch {
+      if (i < models.length - 1) await sleep(150);
+    }
+  }
+  return null;
+}
+
 /** Returns the evaluation (in the shape the front end already expects) or null on failure. */
 export async function evaluateSpeakingWithGemini(
   input: SpeakingEvalInput,
@@ -131,7 +195,7 @@ export async function evaluateSpeakingWithGemini(
 
   const prompt = `You are an official Uzbekistan National Multilevel (CEFR) Speaking Examiner.
 Listen to the candidate's English in this recording for "${input.testTitle || 'Multilevel Speaking Test'}".
-Long silent gaps between questions were trimmed.
+Long silent gaps between questions were trimmed, and the recording may be a shortened excerpt of the full test: estimate each part's mark from the candidate's evident level and do not give 0 to a part only because you cannot clearly hear it.
 
 Questions asked:
 ${promptSummary}
@@ -225,35 +289,3 @@ For each part also list 2-3 specific mistakes in the form "Mistake -> Correction
   return null;
 }
 
-/** Turns the model's raw part marks into the 0-75 result the UI expects. */
-export function finalizeEvaluation(parsed: any): Record<string, unknown> {
-  const clamp = (n: unknown, max: number) =>
-    Math.max(0, Math.min(max, Math.round(Number(n) || 0)));
-
-  const parts: any[] = Array.isArray(parsed.partBreakdown) ? parsed.partBreakdown : [];
-  let totalRaw = 0;
-
-  parsed.partBreakdown = parts.map((p) => {
-    const max = PART_MAX_RAW[String(p.partId)] ?? 5;
-    const raw = clamp(p.rawScore, max);
-    totalRaw += raw;
-    return {
-      ...p,
-      rawScore: raw,
-      maxRawScore: max,
-      // UI shows part scores on the 0-75 scale
-      score: Math.round((raw / max) * 75),
-    };
-  });
-
-  const overall = rawToScaled(totalRaw);
-  parsed.rawTotal = totalRaw;
-  parsed.rawTotalMax = TOTAL_MAX_RAW;
-  parsed.overallScaledScore = overall;
-  Object.assign(parsed, scaledToLevel(overall));
-
-  for (const k of ['fluencyScore', 'lexicalScore', 'grammarScore', 'pronunciationScore']) {
-    parsed[k] = clamp(parsed[k], 75);
-  }
-  return parsed;
-}

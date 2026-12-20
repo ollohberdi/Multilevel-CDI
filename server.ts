@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { evaluateSpeakingWithGemini } from './src/utils/speakingRubric';
+import { evaluateSpeakingWithGemini, evaluateSpeakingPartWithGemini } from './src/utils/speakingRubric';
 import { INITIAL_STUDENT_RESULTS } from './src/data/studentResults';
 import {
   buildAcousticFallbackEvaluation,
@@ -117,15 +117,32 @@ async function startServer() {
   // AI Speaking Checker Endpoint calibrated to official Uzbekistan National Multilevel (BMBA) standards
   app.post('/api/evaluate-speaking', async (req, res) => {
     try {
-      const { audioBase64, mimeType, testTitle, questionsAsked } = req.body as {
+      const { audioBase64, mimeType, testTitle, questionsAsked, partId } = req.body as {
         audioBase64?: string;
         mimeType?: string;
         testTitle?: string;
         questionsAsked?: { partTitle: string; promptText: string }[];
+        partId?: string;
       };
 
       if (!audioBase64) {
         res.status(400).json({ error: 'Missing recorded audio data' });
+        return;
+      }
+
+      if (partId) {
+        const partResult = await evaluateSpeakingPartWithGemini({
+          audioBase64,
+          mimeType,
+          partId,
+          testTitle,
+          questionsAsked,
+        });
+        if (partResult) {
+          res.json(partResult);
+        } else {
+          res.status(502).json({ error: 'Part evaluation failed' });
+        }
         return;
       }
 

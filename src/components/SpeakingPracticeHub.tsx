@@ -37,6 +37,7 @@ import {
   buildCompactAiEvaluationWav,
 } from '../utils/speakingAudio';
 import { formatTimer } from '../utils/scoring';
+import { combinePartEvaluations, PartEvaluation } from '../utils/speakingScoring';
 import {
   buildShareUrl,
   copyTextToClipboard,
@@ -808,20 +809,65 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
         CANONICAL_SAMPLE_RATE,
         AI_EVAL_SAMPLE_RATE
       );
-      const compactBlob = new Blob([compactWavBuffer], { type: 'audio/wav' });
-      const audioBase64 = await blobToBase64(compactBlob);
-
       const questionsAsked = session.stepResults.map((s) => ({
         partTitle: `${s.step.partTitle} (${s.step.questionLabel})`,
         promptText: s.step.promptText,
       }));
 
-      const evaluation = await requestSpeakingEvaluation({
-        audioBase64,
-        mimeType: 'audio/wav',
-        testTitle: session.testTitle,
-        questionsAsked,
-      });
+      // Mark each part separately from its FULL audio (a whole test cannot be sent in one
+      // request without cutting it up), then combine the raw marks into the 0-75 score.
+      let evaluation: SpeakingAIEvaluation | null = null;
+      try {
+        const partIds = ['1.1', '1.2', '2', '3'].filter((id) =>
+          session.stepResults.some((s) => s.step.partId === id)
+        );
+        const partResults = await Promise.all(
+          partIds.map(async (partId) => {
+            const steps = session.stepResults.filter((s) => s.step.partId === partId);
+            const wav = buildCompactAiEvaluationWav(
+              steps.map((s) => ({ answerPcm: s.answerPcm })),
+              CANONICAL_SAMPLE_RATE,
+              AI_EVAL_SAMPLE_RATE
+            );
+            const partBase64 = await blobToBase64(new Blob([wav], { type: 'audio/wav' }));
+            const resp = await fetch('/api/evaluate-speaking', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                audioBase64: partBase64,
+                mimeType: 'audio/wav',
+                partId,
+                testTitle: session.testTitle,
+                questionsAsked: steps.map((s) => ({
+                  partTitle: `${s.step.partTitle} (${s.step.questionLabel})`,
+                  promptText: s.step.promptText,
+                })),
+              }),
+            });
+            if (!resp.ok) throw new Error(`Part ${partId} failed`);
+            const data = await resp.json();
+            return {
+              ...data,
+              partTitle: steps[0].step.partTitle,
+            } as PartEvaluation;
+          })
+        );
+        evaluation = combinePartEvaluations(partResults) as unknown as SpeakingAIEvaluation;
+      } catch {
+        evaluation = null;
+      }
+
+      if (!evaluation) {
+        // Fallback: old single-request path
+        const compactBlob = new Blob([compactWavBuffer], { type: 'audio/wav' });
+        const audioBase64 = await blobToBase64(compactBlob);
+        evaluation = await requestSpeakingEvaluation({
+          audioBase64,
+          mimeType: 'audio/wav',
+          testTitle: session.testTitle,
+          questionsAsked,
+        });
+      }
 
       const updatedSession: CompletedSpeakingSession = {
         ...session,

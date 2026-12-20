@@ -1,4 +1,4 @@
-import { evaluateSpeakingWithGemini } from '../src/utils/speakingRubric.js';
+import { evaluateSpeakingWithGemini, evaluateSpeakingPartWithGemini } from '../src/utils/speakingRubric.js';
 import {
   buildAcousticFallbackEvaluation,
   shrinkWavForUpstreamApi,
@@ -12,6 +12,7 @@ export default async function handler(
       mimeType?: string;
       testTitle?: string;
       questionsAsked?: { partTitle: string; promptText: string }[];
+      partId?: string;
     };
   },
   res: {
@@ -25,10 +26,28 @@ export default async function handler(
   }
 
   try {
-    const { audioBase64, mimeType, testTitle, questionsAsked } = req.body || {};
+    const { audioBase64, mimeType, testTitle, questionsAsked, partId } = req.body || {};
 
     if (!audioBase64) {
       res.status(400).json({ error: 'Missing recorded audio data' });
+      return;
+    }
+
+    // Per-part mode: mark ONE part from its full audio (no acoustic fallback here;
+    // the browser falls back itself if any part fails).
+    if (partId) {
+      const partResult = await evaluateSpeakingPartWithGemini({
+        audioBase64,
+        mimeType,
+        partId,
+        testTitle,
+        questionsAsked,
+      });
+      if (partResult) {
+        res.json(partResult);
+      } else {
+        res.status(502).json({ error: 'Part evaluation failed' });
+      }
       return;
     }
 
