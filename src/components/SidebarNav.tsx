@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { ExamSectionId } from '../types/exam';
 import { AuthUserProfile } from './UserProgressHub';
+import { ThemeMode } from '../utils/theme';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 export type NavTabId = 'home' | ExamSectionId | 'history' | 'account';
 
@@ -19,6 +21,8 @@ interface SidebarNavProps {
   activeTab: NavTabId;
   user: AuthUserProfile | null;
   isSigningIn?: boolean;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onSelectTab: (tab: NavTabId) => void;
   onSignInWithGoogle: () => void;
 }
@@ -27,6 +31,8 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
   activeTab,
   user,
   isSigningIn = false,
+  theme,
+  onToggleTheme,
   onSelectTab,
   onSignInWithGoogle,
 }) => {
@@ -120,6 +126,12 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             </button>
           </div>
 
+          <ThemeToggleButton
+            theme={theme}
+            onToggle={onToggleTheme}
+            variant="sidebar"
+          />
+
           {!user && (
             <button
               type="button"
@@ -192,30 +204,37 @@ export const SidebarNav: React.FC<SidebarNavProps> = ({
             <span>Multilevel Prep</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => onSelectTab('account')}
-            aria-label="Open My Account & Progress"
-            className={`flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs font-bold cursor-pointer ${
-              isAccountActive
-                ? 'bg-[#EBF2FF] border-blue-300 text-[#185ADB]'
-                : 'bg-slate-50 border-slate-200 text-slate-800'
-            }`}
-          >
-            {user?.photoURL ? (
-              <img
-                src={user.photoURL}
-                alt={displayName}
-                referrerPolicy="no-referrer"
-                className="w-5 h-5 rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-5 h-5 rounded-full bg-[#185ADB] text-white font-bold text-[10px] flex items-center justify-center">
-                {avatarInitial}
-              </div>
-            )}
-            <span className="max-w-[100px] truncate">{displayName}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggleButton
+              theme={theme}
+              onToggle={onToggleTheme}
+              variant="icon"
+            />
+            <button
+              type="button"
+              onClick={() => onSelectTab('account')}
+              aria-label="Open My Account & Progress"
+              className={`flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs font-bold cursor-pointer ${
+                isAccountActive
+                  ? 'bg-[#EBF2FF] border-blue-300 text-[#185ADB]'
+                  : 'bg-slate-50 border-slate-200 text-slate-800'
+              }`}
+            >
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={displayName}
+                  referrerPolicy="no-referrer"
+                  className="w-5 h-5 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-5 h-5 rounded-full bg-[#185ADB] text-white font-bold text-[10px] flex items-center justify-center">
+                  {avatarInitial}
+                </div>
+              )}
+              <span className="max-w-[100px] truncate">{displayName}</span>
+            </button>
+          </div>
         </div>
         <nav
           aria-label="Mobile Navigation"

@@ -727,4 +727,686 @@ export const FULL_LISTENING_MOCK_EXAMS: ListeningMockExam[] = [
       },
     ],
   },
+  {
+    id: 'listening-mock-2',
+    title: 'Full Listening Mock 2',
+    subtitle:
+      'Official 6-Part Multilevel Listening Exam (Environment Talk, Award Winners, Town Road Map, Theatre/Tourism/Rugby Extracts & Swimming Instructor)',
+    sourceTag: 'Official Multilevel Listening Mock · Test 13',
+    cefrTarget: 'B1 – C1',
+    durationMinutes: 36,
+    totalQuestions: 35,
+    audioUrl: '/assets/aistudio/listening_mock_2.mp3',
+    audioDurationSeconds: 2152, // 35m 52s
+    partsSummary:
+      'Part 1: Replies (1–8) · Part 2: Environment (9–14) · Part 3: Award Winners (15–18) · Part 4: Street Map (19–23) · Part 5: 3 Extracts (24–29) · Part 6: Swimming Instructor (30–35)',
+    parts: [
+      {
+        id: 'lm2-part1',
+        partNumber: 1,
+        title: 'Short Sentence Replies',
+        questionRangeLabel: 'Questions 1–8',
+        instructions:
+          'You will hear some sentences. You will hear each sentence twice. Choose the best reply to each sentence (A, B, or C).',
+        exampleNote:
+          'Example (0): "What was her name again?" — A: Yes, she is. / B: Sorry, I can\'t remember. (✓) / C: She was late.',
+        audioStartSeconds: 22,
+        audioEndSeconds: 245,
+        questions: [
+          {
+            id: 1,
+            canonicalNumber: 1,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 1 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: 'It was big last year.' },
+              { label: 'B', text: 'Yes, I like everything.' },
+              { label: 'C', text: "That's a lot." },
+            ],
+            acceptedAnswers: ['C'],
+            audioProof: 'Speaker 1: "The room costs $55 a night."',
+            explanation:
+              'Commenting on the price ($55 a night) is answered naturally with "That\'s a lot." (C).',
+          },
+          {
+            id: 2,
+            canonicalNumber: 2,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 2 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: 'It started well.' },
+              { label: 'B', text: "It's all right." },
+              { label: 'C', text: 'I think so.' },
+            ],
+            acceptedAnswers: ['C'],
+            audioProof: 'Speaker 2: "Are you sure the match starts at 2:00?"',
+            explanation:
+              'A yes/no confirmation question about the start time is best answered with "I think so." (C).',
+          },
+          {
+            id: 3,
+            canonicalNumber: 3,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 3 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: 'Did I go?' },
+              { label: 'B', text: 'Has he come?' },
+              { label: 'C', text: 'Was it good?' },
+            ],
+            acceptedAnswers: ['C'],
+            audioProof: 'Speaker 3: "I saw the new Spielberg film last night."',
+            explanation:
+              'Asking for an opinion about a film someone just saw ("Was it good?") is the natural reply (C).',
+          },
+          {
+            id: 4,
+            canonicalNumber: 4,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 4 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: "I can't go there." },
+              { label: 'B', text: "I didn't see it." },
+              { label: 'C', text: "I don't know how to." },
+            ],
+            acceptedAnswers: ['B'],
+            audioProof: 'Speaker 4: "How did the accident happen?"',
+            explanation:
+              '"I didn\'t see it." (B) directly explains why the speaker cannot describe how the accident happened.',
+          },
+          {
+            id: 5,
+            canonicalNumber: 5,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 5 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: 'Sorry, can you say that again?' },
+              { label: 'B', text: "I'm sorry. I'll call again later." },
+              { label: 'C', text: "I'm afraid I don't know." },
+            ],
+            acceptedAnswers: ['A'],
+            audioProof:
+              'Speaker 5: "Hello, I\'d like to speak to Mr. Green, please."',
+            explanation:
+              'As the person answering the call, asking the caller to repeat the name ("Sorry, can you say that again?") is the only fitting reply (A).',
+          },
+          {
+            id: 6,
+            canonicalNumber: 6,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 6 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: "I'm not sure." },
+              { label: 'B', text: 'Where are you planning to go?' },
+              { label: 'C', text: "I don't agree." },
+            ],
+            acceptedAnswers: ['A'],
+            audioProof: 'Speaker 6: "May I leave now?"',
+            explanation:
+              'When asked permission to leave now, "I\'m not sure." (A) is the natural grammatically appropriate reply.',
+          },
+          {
+            id: 7,
+            canonicalNumber: 7,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 7 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: "Who's the singer?" },
+              { label: 'B', text: "It's in the record shop." },
+              { label: 'C', text: 'I can hear it.' },
+            ],
+            acceptedAnswers: ['A'],
+            audioProof: 'Speaker 7: "Let\'s listen to this new CD."',
+            explanation:
+              'Asking "Who\'s the singer?" (A) is a natural follow-up question to the suggestion to listen to a new CD.',
+          },
+          {
+            id: 8,
+            canonicalNumber: 8,
+            partNumber: 1,
+            type: 'multiple_choice_reply',
+            prompt: 'Question 8 — Choose the best reply to the sentence you hear:',
+            options: [
+              { label: 'A', text: "I'll just check for you." },
+              { label: 'B', text: 'Afternoon and evening.' },
+              { label: 'C', text: 'How much did you pay?' },
+            ],
+            acceptedAnswers: ['A'],
+            audioProof: 'Speaker 8: "I\'d like two tickets for tonight."',
+            explanation:
+              'A ticket seller responds to a request for tonight\'s tickets with "I\'ll just check for you." (A).',
+          },
+        ],
+      },
+      {
+        id: 'lm2-part2',
+        partNumber: 2,
+        title: 'Helping the Environment',
+        questionRangeLabel: 'Questions 9–14',
+        instructions:
+          'You will hear someone giving a talk. For each question, fill in the missing information in the numbered space. Write NO MORE THAN ONE WORD for each answer.',
+        audioStartSeconds: 246,
+        audioEndSeconds: 538,
+        noteBox: {
+          title: 'How You Can Help the Environment',
+          paragraphs: [
+            "Remember that when we're {{9}} we always have the choice to buy something somewhere else.",
+            'Take plastic {{10}} with you the next time you go shopping.',
+            'Recycle unwanted things by giving them to {{11}} shops.',
+            'See how you might be able to help with {{12}} problems where you live.',
+            'Ask your friends to help you clear rubbish and litter from {{13}} and streets in your area.',
+            'Try car-sharing with your {{14}} if you work in the same area.',
+          ],
+        },
+        questions: [
+          {
+            id: 9,
+            canonicalNumber: 9,
+            partNumber: 2,
+            type: 'note_completion',
+            prompt:
+              "Remember that when we're ___ we always have the choice to buy something somewhere else.",
+            acceptedAnswers: ['shopping'],
+            audioProof:
+              'Speaker: "We often forget that as people who go shopping, we have a lot of power. If one company does something we don\'t like, we can always shop somewhere else."',
+            explanation: 'Missing word: "shopping".',
+          },
+          {
+            id: 10,
+            canonicalNumber: 10,
+            partNumber: 2,
+            type: 'note_completion',
+            prompt: 'Take plastic ___ with you the next time you go shopping.',
+            acceptedAnswers: ['bags'],
+            audioProof:
+              'Speaker: "And any plastic bags you have at home, don\'t throw them away. Put them away somewhere until your next shopping trip and use them then."',
+            explanation: 'Missing plural noun: "bags".',
+          },
+          {
+            id: 11,
+            canonicalNumber: 11,
+            partNumber: 2,
+            type: 'note_completion',
+            prompt: 'Recycle unwanted things by giving them to ___ shops.',
+            acceptedAnswers: ['charity'],
+            audioProof:
+              'Speaker: "There are always charity shops which are very happy to help you recycle your old clothes or things in the house."',
+            explanation: 'Missing word: "charity".',
+          },
+          {
+            id: 12,
+            canonicalNumber: 12,
+            partNumber: 2,
+            type: 'note_completion',
+            prompt:
+              'See how you might be able to help with ___ problems where you live.',
+            acceptedAnswers: ['environmental'],
+            audioProof:
+              'Speaker: "Find out what some of the local environmental problems are and see how you can help."',
+            explanation: 'Missing adjective: "environmental".',
+          },
+          {
+            id: 13,
+            canonicalNumber: 13,
+            partNumber: 2,
+            type: 'note_completion',
+            prompt:
+              'Ask your friends to help you clear rubbish and litter from ___ and streets in your area.',
+            acceptedAnswers: ['rivers'],
+            audioProof:
+              'Speaker: "Get together with friends and help to clear the rubbish from local rivers or collect litter from the streets around your home to keep the area looking tidy."',
+            explanation: 'Missing plural noun: "rivers".',
+          },
+          {
+            id: 14,
+            canonicalNumber: 14,
+            partNumber: 2,
+            type: 'note_completion',
+            prompt: 'Try car-sharing with your ___ if you work in the same area.',
+            acceptedAnswers: ['neighbour', 'neighbor'],
+            audioProof:
+              'Speaker: "...or if you work in the same area as your neighbor, try car sharing."',
+            explanation:
+              'Accepts both British ("neighbour") and American ("neighbor") spellings.',
+          },
+        ],
+      },
+      {
+        id: 'lm2-part3',
+        partNumber: 3,
+        title: 'Speaker Matching — Winning Awards',
+        questionRangeLabel: 'Questions 15–18',
+        instructions:
+          'You will hear four speakers talking about winning awards. Match each speaker (15–18) to how they felt (A–H). There are FOUR extra options which you do not need to use.',
+        audioStartSeconds: 540,
+        audioEndSeconds: 915,
+        speakerOptions: [
+          { letter: 'A', text: 'relieved.' },
+          { letter: 'B', text: 'surprised.' },
+          { letter: 'C', text: 'proud.' },
+          { letter: 'D', text: 'exhausted.' },
+          { letter: 'E', text: 'grateful.' },
+          { letter: 'F', text: 'confused.' },
+          { letter: 'G', text: 'worried.' },
+          { letter: 'H', text: 'indifferent.' },
+        ],
+        questions: [
+          {
+            id: 15,
+            canonicalNumber: 15,
+            partNumber: 3,
+            type: 'speaker_matching',
+            prompt: 'Speaker 1',
+            acceptedAnswers: ['E'],
+            audioProof:
+              'Speaker 1: "...the main thing in my mind was all the people who had helped me along the way. I knew that without them, I would never have won it. And I mentioned as many of them as I could..."',
+            explanation:
+              'Speaker 1 focuses entirely on thanking the people who helped them — feeling "grateful" (E).',
+          },
+          {
+            id: 16,
+            canonicalNumber: 16,
+            partNumber: 3,
+            type: 'speaker_matching',
+            prompt: 'Speaker 2',
+            acceptedAnswers: ['C'],
+            audioProof:
+              'Speaker 2: "All I could think about was how well I\'d done. Me, the best! ...it was all thanks to my own efforts... I just felt so good about myself and what I\'d managed to achieve."',
+            explanation:
+              'Speaker 2 celebrates their own achievement and feels "proud" (C).',
+          },
+          {
+            id: 17,
+            canonicalNumber: 17,
+            partNumber: 3,
+            type: 'speaker_matching',
+            prompt: 'Speaker 3',
+            acceptedAnswers: ['A'],
+            audioProof:
+              'Speaker 3: "I was just glad that it was over and I had in fact won it. All the pressure came off me in a moment..."',
+            explanation:
+              'With the intense pressure lifted, Speaker 3 felt "relieved" (A).',
+          },
+          {
+            id: 18,
+            canonicalNumber: 18,
+            partNumber: 3,
+            type: 'speaker_matching',
+            prompt: 'Speaker 4',
+            acceptedAnswers: ['G'],
+            audioProof:
+              'Speaker 4: "As I accepted the award, I was wondering if it would be all downhill from there. Would I be able to keep it up and stay at the top...?"',
+            explanation:
+              'Speaker 4 felt anxious about staying at the top — "worried" (G).',
+          },
+        ],
+      },
+      {
+        id: 'lm2-part4',
+        partNumber: 4,
+        title: 'Map Labelling — Proposed Area Changes',
+        questionRangeLabel: 'Questions 19–23',
+        instructions:
+          'You will hear someone giving a talk about proposed changes to a residential area. Label the places on the map (A–H). There are three extra options which you do not need to use.',
+        audioStartSeconds: 916,
+        audioEndSeconds: 1183,
+        mapConfig: {
+          title: 'Residential Area Map (Evelyn St, Hill St, Days Rd, Carberry St & Thomas St)',
+          subtitle:
+            'Study the street map carefully and choose the matching letter (A–H) for each proposed change.',
+          letters: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+          imageUrl: '/assets/aistudio/listening_mock_2_map.png',
+          imageAlt:
+            'Street map showing Evelyn Street, Hill Street, Carberry Street, Days Road, Thomas Street, Supermarket, and lettered boxes A through H',
+          locations: [
+            { letter: 'A' },
+            { letter: 'B' },
+            { letter: 'C' },
+            { letter: 'D' },
+            { letter: 'E' },
+            { letter: 'F' },
+            { letter: 'G' },
+            { letter: 'H' },
+          ],
+        },
+        questions: [
+          {
+            id: 19,
+            canonicalNumber: 19,
+            partNumber: 4,
+            type: 'map_labelling',
+            prompt: 'Trees',
+            acceptedAnswers: ['C'],
+            audioProof:
+              'Speaker: "Firstly, we\'ll plant mature pine trees to provide shelter and shade just to the right of the supermarket in Day\'s Road."',
+            explanation:
+              'Box C sits just to the right of the supermarket along Days Road.',
+          },
+          {
+            id: 20,
+            canonicalNumber: 20,
+            partNumber: 4,
+            type: 'map_labelling',
+            prompt: 'Coloured road surface',
+            acceptedAnswers: ['G'],
+            audioProof:
+              'Speaker: "So, the roadway at the entrance to Thomas Street from Day\'s Road will be painted red."',
+            explanation:
+              'Box G marks the entrance to Thomas Street off Days Road.',
+          },
+          {
+            id: 21,
+            canonicalNumber: 21,
+            partNumber: 4,
+            type: 'map_labelling',
+            prompt: 'Traffic lights',
+            acceptedAnswers: ['F'],
+            audioProof:
+              'Speaker: "...install traffic lights halfway down Hill Street where it crosses Day\'s Road."',
+            explanation:
+              'Box F is located halfway down Hill Street at its crossing with Days Road.',
+          },
+          {
+            id: 22,
+            canonicalNumber: 22,
+            partNumber: 4,
+            type: 'map_labelling',
+            prompt: 'Artwork',
+            acceptedAnswers: ['A'],
+            audioProof:
+              'Speaker: "...an artist will incorporate that story into paintings on the wall of a building on the other side of Hill Street from the supermarket."',
+            explanation:
+              'Box A is on the building directly across Hill Street from the supermarket.',
+          },
+          {
+            id: 23,
+            canonicalNumber: 23,
+            partNumber: 4,
+            type: 'map_labelling',
+            prompt: "Children's playground",
+            acceptedAnswers: ['E'],
+            audioProof:
+              'Speaker: "And finally, we\'ve agreed to build a new children\'s playground which will be at the other end of Hill Street close to the intersection with Carberry Street."',
+            explanation:
+              'Box E is at the far end of Hill Street near the Carberry Street intersection.',
+          },
+        ],
+      },
+      {
+        id: 'lm2-part5',
+        partNumber: 5,
+        title: 'Three Extracts — Theatre, Tourism & Rugby',
+        questionRangeLabel: 'Questions 24–29',
+        instructions:
+          'You will hear three different extracts. Choose the answer (A, B, or C) which fits best according to what you hear. There are two questions for each extract.',
+        audioStartSeconds: 1184,
+        audioEndSeconds: 1685,
+        extracts: [
+          {
+            id: 'lm2-extract-1',
+            label: 'Extract One',
+            context:
+              'You hear two friends talking about a play they went to see.',
+          },
+          {
+            id: 'lm2-extract-2',
+            label: 'Extract Two',
+            context:
+              'You hear a media interview with a tour operator at a conference on responsible tourism.',
+          },
+          {
+            id: 'lm2-extract-3',
+            label: 'Extract Three',
+            context:
+              'You hear two local radio presenters, Laura and Steve, talking about a forthcoming rugby match.',
+          },
+        ],
+        questions: [
+          {
+            id: 24,
+            canonicalNumber: 24,
+            partNumber: 5,
+            type: 'extract_mcq',
+            extractId: 'lm2-extract-1',
+            prompt: 'The man says that the theatre',
+            options: [
+              { label: 'A', text: 'had recently moved.' },
+              { label: 'B', text: 'was overcrowded.' },
+              { label: 'C', text: 'was unusually small.' },
+            ],
+            acceptedAnswers: ['C'],
+            audioProof:
+              'Man: "And when you do get inside, it\'s really surprisingly intimate. I shouldn\'t think it holds more than about 40 people."',
+            explanation:
+              'Holding only about 40 people means the theatre "was unusually small" (C).',
+          },
+          {
+            id: 25,
+            canonicalNumber: 25,
+            partNumber: 5,
+            type: 'extract_mcq',
+            extractId: 'lm2-extract-1',
+            prompt: 'The man criticises the actors for',
+            options: [
+              { label: 'A', text: 'lacking enthusiasm.' },
+              { label: 'B', text: 'forgetting their lines.' },
+              { label: 'C', text: 'wearing inappropriate make-up.' },
+            ],
+            acceptedAnswers: ['B'],
+            audioProof:
+              'Man: "They could have done with using at least a bit of makeup and learning their parts better. They just about managed to cover up their mistakes..."',
+            explanation:
+              'Saying they should have learned their parts better points to "forgetting their lines" (B).',
+          },
+          {
+            id: 26,
+            canonicalNumber: 26,
+            partNumber: 5,
+            type: 'extract_mcq',
+            extractId: 'lm2-extract-2',
+            prompt:
+              'What distinctive feature of his company is the tour operator keen to stress?',
+            options: [
+              {
+                label: 'A',
+                text: 'It is responsive to local employment needs.',
+              },
+              {
+                label: 'B',
+                text: 'It designs tours for selected groups and special interests.',
+              },
+              {
+                label: 'C',
+                text: 'It makes limited use of non-renewable sources of energy.',
+              },
+            ],
+            acceptedAnswers: ['A'],
+            audioProof:
+              'Tour operator: "...it\'s the tour organisation that really differentiates them from others. Take the Himalayas — several of our outdoor staff work only six months of the season, but are well-paid all year round."',
+            explanation:
+              'He stresses paying seasonal local staff well all year round — "It is responsive to local employment needs" (A).',
+          },
+          {
+            id: 27,
+            canonicalNumber: 27,
+            partNumber: 5,
+            type: 'extract_mcq',
+            extractId: 'lm2-extract-2',
+            prompt:
+              'He makes the point that the majority of tourists are now',
+            options: [
+              {
+                label: 'A',
+                text: 'conscious of a greater need for social justice.',
+              },
+              {
+                label: 'B',
+                text: 'willing to pay additional amounts for responsible tourism.',
+              },
+              {
+                label: 'C',
+                text: 'unaware that the choices they make have far-reaching effects.',
+              },
+            ],
+            acceptedAnswers: ['C'],
+            audioProof:
+              'Tour operator: "Not in the main, but I think they will be once their thinking is revolutionized. They just become aware of the global consequences of the choices they make."',
+            explanation:
+              'Most tourists are not yet willing to pay more until they become aware of global consequences — matching (C).',
+          },
+          {
+            id: 28,
+            canonicalNumber: 28,
+            partNumber: 5,
+            type: 'extract_mcq',
+            extractId: 'lm2-extract-3',
+            prompt: 'What do they agree about?',
+            options: [
+              { label: 'A', text: 'The ticket allocation has been unfair.' },
+              {
+                label: 'B',
+                text: 'The final result is almost impossible to predict.',
+              },
+              {
+                label: 'C',
+                text: 'The absence of certain players will make for a less exciting game.',
+              },
+            ],
+            acceptedAnswers: ['B'],
+            audioProof:
+              'Laura: "The teams are pretty evenly matched, aren\'t they?" Steve: "Australia are certainly the favorites, but whether they\'ll pull it off and by what margin is anybody\'s guess. A real cliff-hanger, probably."',
+            explanation:
+              'Both speakers agree it is too close to call — "The final result is almost impossible to predict" (B).',
+          },
+          {
+            id: 29,
+            canonicalNumber: 29,
+            partNumber: 5,
+            type: 'extract_mcq',
+            extractId: 'lm2-extract-3',
+            prompt:
+              'Listeners who are planning to go to Australia to see the match should',
+            options: [
+              {
+                label: 'A',
+                text: 'organise their accommodation in advance.',
+              },
+              {
+                label: 'B',
+                text: 'join the official fan club to reduce their travelling costs.',
+              },
+              {
+                label: 'C',
+                text: 'bring their children along to introduce them to the sport.',
+              },
+            ],
+            acceptedAnswers: ['A'],
+            audioProof:
+              'Steve: "Melbourne\'s filling up with school groups and junior teams... So, better make sure you book somewhere to stay right now."',
+            explanation:
+              'Listeners are advised to book somewhere to stay immediately — "organise their accommodation in advance" (A).',
+          },
+        ],
+      },
+      {
+        id: 'lm2-part6',
+        partNumber: 6,
+        title: 'Radio Interview — Swimming Instructor',
+        questionRangeLabel: 'Questions 30–35',
+        instructions:
+          'You will hear a part of a lecture / radio interview. For each question, fill in the missing information in the numbered space. Write NO MORE THAN ONE WORD for each answer.',
+        audioStartSeconds: 1686,
+        audioEndSeconds: 2152,
+        noteBox: {
+          title: 'SWIMMING INSTRUCTOR',
+          paragraphs: [
+            'He started his job in {{30}}.',
+            'He particularly likes meeting {{31}} people there.',
+            "Paul isn't interested in teaching {{32}}.",
+            'His students have to put their faces into a salad bowl and {{33}} out below the surface.',
+            'The first thing they do in the pool is to try to {{34}} in the water with their faces down.',
+            "Paul thinks it's essential to be {{35}} in the water.",
+          ],
+          footerNote: 'Most people learn to swim after about 3 lessons.',
+        },
+        questions: [
+          {
+            id: 30,
+            canonicalNumber: 30,
+            partNumber: 6,
+            type: 'note_completion',
+            prompt: 'He started his job in ___.',
+            acceptedAnswers: ['1970'],
+            audioProof:
+              'Paul: "Well, I started working there in 1970 when I was 18 years old."',
+            explanation: 'He began working at the Palace Hotel in "1970".',
+          },
+          {
+            id: 31,
+            canonicalNumber: 31,
+            partNumber: 6,
+            type: 'note_completion',
+            prompt: 'He particularly likes meeting ___ people there.',
+            acceptedAnswers: ['famous'],
+            audioProof:
+              'Paul: "I get to meet a lot of famous people there, and I guess I enjoy that."',
+            explanation: 'Missing adjective: "famous".',
+          },
+          {
+            id: 32,
+            canonicalNumber: 32,
+            partNumber: 6,
+            type: 'note_completion',
+            prompt: "Paul isn't interested in teaching ___.",
+            acceptedAnswers: ['children'],
+            audioProof:
+              'Host: "But we\'re not talking about young children, are we?" Paul: "Not usually, there isn\'t the same challenge teaching children."',
+            explanation: 'Missing plural noun: "children".',
+          },
+          {
+            id: 33,
+            canonicalNumber: 33,
+            partNumber: 6,
+            type: 'note_completion',
+            prompt:
+              'His students have to put their faces into a salad bowl and ___ out below the surface.',
+            acceptedAnswers: ['breathe'],
+            audioProof:
+              'Paul: "...and then they all have to put their faces in the bowl and breathe out underwater."',
+            explanation: 'Missing verb: "breathe".',
+          },
+          {
+            id: 34,
+            canonicalNumber: 34,
+            partNumber: 6,
+            type: 'note_completion',
+            prompt:
+              'The first thing they do in the pool is to try to ___ in the water with their faces down.',
+            acceptedAnswers: ['float'],
+            audioProof:
+              'Paul: "...I move the group into the pool and I tell them that they\'re going to begin by trying to float with their faces in the water."',
+            explanation: 'Missing verb: "float".',
+          },
+          {
+            id: 35,
+            canonicalNumber: 35,
+            partNumber: 6,
+            type: 'note_completion',
+            prompt: "Paul thinks it's essential to be ___ in the water.",
+            acceptedAnswers: ['confident', 'relaxed'],
+            audioProof:
+              'Paul: "The swimming technique itself is far less important than feeling confident in the water."',
+            explanation:
+              'Paul explicitly stresses feeling "confident" in the water (also accepts "relaxed" from his earlier remark).',
+          },
+        ],
+      },
+    ],
+  },
 ];

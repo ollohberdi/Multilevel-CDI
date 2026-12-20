@@ -42,6 +42,8 @@ import {
   copyTextToClipboard,
   syncBrowserUrl,
 } from '../utils/shareLink';
+import { ThemeMode } from '../utils/theme';
+import { ThemeToggleButton } from './ThemeToggleButton';
 import {
   buildAcousticFallbackEvaluation,
   shrinkWavForUpstreamApi,
@@ -102,13 +104,18 @@ const normalizeVoicePcm = (samples: Float32Array): Float32Array => {
 interface SpeakingPracticeHubProps {
   initialMockId?: string | null;
   onChangeActiveMockId?: (mockId: string | null) => void;
+  appTheme?: ThemeMode;
+  onToggleAppTheme?: () => void;
 }
 
 export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
   initialMockId,
   onChangeActiveMockId,
+  appTheme = 'light',
+  onToggleAppTheme,
 }) => {
-  const [activeMock, setActiveMock] = useState<SpeakingMockTest | null>(() => {
+  const [activeMock, setActiveMock] = useState<SpeakingMockTest | null>(null);
+  const [pendingMock, setPendingMock] = useState<SpeakingMockTest | null>(() => {
     if (initialMockId) {
       return (
         SPEAKING_MOCK_TESTS.find((m) => m.id === initialMockId) ?? null
@@ -116,6 +123,10 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
     }
     return null;
   });
+  const [micPermissionStatus, setMicPermissionStatus] = useState<
+    'idle' | 'requesting' | 'granted' | 'denied'
+  >('idle');
+  const skipMicForSessionRef = useRef<boolean>(false);
   const [copiedSpeakingId, setCopiedSpeakingId] = useState<string | null>(null);
 
   const handleCopySpeakingLink = async (
@@ -257,7 +268,7 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
     };
   }, []);
 
-  // Request microphone stream when starting a Speaking Mock Test
+  // Request microphone stream only when explicitly triggered by the user before a Speaking test
   const acquireMicrophone = async (): Promise<MediaStream | null> => {
     if (
       mediaStreamRef.current &&
@@ -266,9 +277,18 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
         .getAudioTracks()
         .some((t) => t.readyState === 'live' && t.enabled)
     ) {
+      setMicPermissionStatus('granted');
       return mediaStreamRef.current;
     }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMicPermissionStatus('denied');
+      setMicWarning(
+        'Microphone recording is not available in this browser context. The simulator will continue and include silent answer placeholders in the combined audio.'
+      );
+      return null;
+    }
     try {
+      setMicPermissionStatus('requesting');
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -277,9 +297,11 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
         },
       });
       mediaStreamRef.current = stream;
+      setMicPermissionStatus('granted');
       setMicWarning(null);
       return stream;
     } catch {
+      setMicPermissionStatus('denied');
       setMicWarning(
         'Microphone access was not granted or no microphone was detected. The simulator will continue and include silent answer placeholders in the combined audio.'
       );
@@ -287,28 +309,65 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
     }
   };
 
-  // Sync if initialMockId prop changes from URL navigation
+  // Sync if initialMockId prop changes from URL navigation — show pre-start mic check instead of prompting immediately
   useEffect(() => {
     if (initialMockId) {
       const found = SPEAKING_MOCK_TESTS.find((m) => m.id === initialMockId);
-      if (found && activeMock?.id !== found.id) {
-        handleStartSpeakingTest(found);
+      if (
+        found &&
+        activeMock?.id !== found.id &&
+        pendingMock?.id !== found.id
+      ) {
+        stopPromptPlayback();
+        disconnectLiveMicNodes();
+        setCompletedSession(null);
+        setActiveMock(null);
+        setMicPermissionStatus('idle');
+        setMicWarning(null);
+        setPendingMock(found);
       }
-    } else if (initialMockId === null && activeMock) {
+    } else if (initialMockId === null && (activeMock || pendingMock)) {
       stopPromptPlayback();
       disconnectLiveMicNodes();
       setActiveMock(null);
+      setPendingMock(null);
       setCompletedSession(null);
     }
   }, [initialMockId]);
 
-  // Start a Speaking Mock Test
-  const handleStartSpeakingTest = async (mock: SpeakingMockTest) => {
+  // Open pre-start Microphone & Audio Check screen (does not call getUserMedia yet)
+  const handleStartSpeakingTest = (mock: SpeakingMockTest) => {
+    stopPromptPlayback();
+    disconnectLiveMicNodes();
+    setCompletedSession(null);
+    setActiveMock(null);
+    setMicPermissionStatus('idle');
+    setMicWarning(null);
+    skipMicForSessionRef.current = false;
+    setPendingMock(mock);
+    syncBrowserUrl({ speaking: mock.id });
+    onChangeActiveMockId?.(mock.id);
+  };
+
+  // Begin active Speaking Mock Test after user confirms microphone choice
+  const beginSpeakingTestSession = async (
+    mock: SpeakingMockTest,
+    requestMic: boolean
+  ) => {
     stopPromptPlayback();
     disconnectLiveMicNodes();
     getAudioContext();
-    await acquireMicrophone();
+    if (requestMic) {
+      skipMicForSessionRef.current = false;
+      await acquireMicrophone();
+    } else {
+      skipMicForSessionRef.current = true;
+      setMicWarning(
+        'Continuing without microphone access. Silent answer placeholders will be included in the combined audio.'
+      );
+    }
 
+    setPendingMock(null);
     setCompletedSession(null);
     recordedStepsRef.current = [];
     setRecordedSteps([]);
@@ -441,7 +500,9 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
     recordStartTimeRef.current = Date.now();
     stepTransitionLockRef.current = false;
 
-    const stream = await acquireMicrophone();
+    const stream = skipMicForSessionRef.current
+      ? null
+      : await acquireMicrophone();
     if (stream) {
       try {
         const ctx = getAudioContext();
@@ -1085,6 +1146,111 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
   };
 
   // ==========================================================================
+  // VIEW 0: PRE-START MICROPHONE PERMISSION CHECK (BEFORE SPEAKING TEST)
+  // ==========================================================================
+  if (pendingMock && !activeMock) {
+    return (
+      <div className="max-w-2xl mx-auto px-5 sm:px-8 py-10 sm:py-14 space-y-6">
+        <button
+          type="button"
+          onClick={() => {
+            setPendingMock(null);
+            setMicPermissionStatus('idle');
+            setMicWarning(null);
+            syncBrowserUrl({ tab: 'speaking' });
+            onChangeActiveMockId?.(null);
+          }}
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Speaking Hub</span>
+        </button>
+
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#EBF2FF] border border-blue-200 text-[#185ADB] flex items-center justify-center shrink-0">
+              <Mic className="w-6 h-6" />
+            </div>
+            <div className="space-y-1.5">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                Microphone Check · Before You Begin
+              </span>
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                Allow microphone access for {pendingMock.title}
+              </h1>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                This speaking simulator records your spoken responses to all{' '}
+                <strong>{pendingMock.steps.length} official prompts</strong> (~
+                {pendingMock.estimatedMinutes} min) so you can play back,
+                download, and evaluate your full exam recording. Your browser
+                will only ask for microphone permission when you click the button
+                below.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs text-slate-700">
+            <div className="flex items-center gap-2 font-bold text-slate-900">
+              <Volume2 className="w-4 h-4 text-[#185ADB]" />
+              <span>Quick Setup Checklist</span>
+            </div>
+            <ul className="list-disc pl-5 space-y-1 leading-relaxed">
+              <li>
+                Make sure your microphone or headset is connected and unmuted.
+              </li>
+              <li>
+                Examiner questions play automatically, followed by a prep timer
+                and beep before recording begins.
+              </li>
+              <li>
+                Audio stays inside your browser until you choose to download it
+                or run the AI Speaking Evaluator.
+              </li>
+            </ul>
+          </div>
+
+          {micWarning && (
+            <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-xs flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <span>{micWarning}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <button
+              type="button"
+              disabled={micPermissionStatus === 'requesting'}
+              onClick={() => beginSpeakingTestSession(pendingMock, true)}
+              className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#185ADB] hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm transition-colors cursor-pointer"
+            >
+              {micPermissionStatus === 'requesting' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Requesting Microphone...</span>
+                </>
+              ) : (
+                <>
+                  <Mic className="w-4 h-4" />
+                  <span>Allow Microphone & Start Test</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={micPermissionStatus === 'requesting'}
+              onClick={() => beginSpeakingTestSession(pendingMock, false)}
+              className="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <span>Continue Without Mic</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================================================
   // VIEW 1: COMPLETED SPEAKING EXAM SUMMARY & COMBINED AUDIO DOWNLOAD
   // ==========================================================================
   if (activeMock && completedSession) {
@@ -1105,14 +1271,23 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
             <span>Back to Speaking Hub</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => handleStartSpeakingTest(activeMock)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Retake {activeMock.title}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            {onToggleAppTheme && (
+              <ThemeToggleButton
+                theme={appTheme}
+                onToggle={onToggleAppTheme}
+                variant="compact"
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => handleStartSpeakingTest(activeMock)}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Retake {activeMock.title}</span>
+            </button>
+          </div>
         </div>
 
         {/* MASTER COMBINED AUDIO CARD */}
@@ -1338,6 +1513,13 @@ export const SpeakingPracticeHub: React.FC<SpeakingPracticeHubProps> = ({
                 </>
               )}
             </button>
+            {onToggleAppTheme && (
+              <ThemeToggleButton
+                theme={appTheme}
+                onToggle={onToggleAppTheme}
+                variant="compact"
+              />
+            )}
           </div>
 
           {/* Step Pills 1..8 */}

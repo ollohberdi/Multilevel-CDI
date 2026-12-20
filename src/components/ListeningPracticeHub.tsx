@@ -17,7 +17,6 @@ import {
   ListeningMockExam,
   ListeningPartNumber,
 } from '../types/listening';
-import { LISTENING_PART_DESCRIPTIONS } from '../data/listeningTests';
 import { formatTimer } from '../utils/scoring';
 import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
 
@@ -38,7 +37,11 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
   onReviewAttempt,
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const primaryExam = exams[0];
+  const [selectedPartExamId, setSelectedPartExamId] = useState<string>(
+    exams[0]?.id ?? ''
+  );
+  const primaryExam =
+    exams.find((e) => e.id === selectedPartExamId) ?? exams[0];
 
   const listeningAttempts = attempts.filter(
     (a) =>
@@ -165,7 +168,7 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
       {/* Practice by Part (Parts 1–6) */}
       {primaryExam && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-slate-900">
                 Practice by Part (Parts 1–6)
@@ -174,6 +177,27 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
                 Jump straight to a specific part — the audio automatically cues to that section.
               </p>
             </div>
+            {exams.length > 1 && (
+              <div className="inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 self-start sm:self-center">
+                {exams.map((exam, idx) => {
+                  const isSelected = exam.id === primaryExam.id;
+                  return (
+                    <button
+                      key={exam.id}
+                      type="button"
+                      onClick={() => setSelectedPartExamId(exam.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#185ADB] text-white'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      Mock {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -181,13 +205,15 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
               const part = primaryExam.parts.find(
                 (p) => p.partNumber === pNum
               );
-              const meta = LISTENING_PART_DESCRIPTIONS[pNum];
               if (!part) return null;
 
               const completedPartAttempt = listeningAttempts.find(
                 (a) =>
                   a.mode === 'part_random' &&
-                  a.partBreakdowns?.[0]?.partNumber === pNum
+                  a.partBreakdowns?.[0]?.partNumber === pNum &&
+                  a.questionResults[0]?.questionKey?.startsWith(
+                    `${primaryExam.id}::`
+                  )
               );
 
               return (
@@ -198,7 +224,7 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                        Part {pNum} · {meta.questionRange}
+                        Part {pNum} · {part.questionRangeLabel.replace('Questions ', 'Q')}
                       </span>
                       {completedPartAttempt ? (
                         <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold inline-flex items-center gap-1">
@@ -227,8 +253,8 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
                       <span>{part.title}</span>
                     </h3>
 
-                    <p className="text-sm text-slate-500 leading-relaxed">
-                      {meta.description}
+                    <p className="text-sm text-slate-500 leading-relaxed line-clamp-3">
+                      {part.instructions}
                     </p>
                   </div>
 

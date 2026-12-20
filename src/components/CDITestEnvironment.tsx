@@ -42,12 +42,16 @@ import {
 } from '../utils/answerEvidence';
 import { EvaluationModal } from './EvaluationModal';
 import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
+import { ThemeMode } from '../utils/theme';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface CDITestEnvironmentProps {
   mode: 'part_random' | 'full_test';
   parts: ReadingPartTest[];
   sessionTitle?: string;
   mockExamId?: string;
+  appTheme?: ThemeMode;
+  onToggleAppTheme?: () => void;
   onExit: () => void;
   onCompleteEvaluation: (summary: TestEvaluationSummary) => void;
 }
@@ -57,6 +61,8 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
   parts,
   sessionTitle,
   mockExamId,
+  appTheme = 'light',
+  onToggleAppTheme,
   onExit,
   onCompleteEvaluation,
 }) => {
@@ -502,7 +508,7 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
       ? 'cdi-theme-c1 bg-black text-yellow-300'
       : theme === 'c2'
       ? 'cdi-theme-c2 bg-yellow-300 text-black'
-      : 'bg-slate-100 text-slate-900';
+      : 'cdi-theme-std bg-slate-100 text-slate-900';
 
   const paneBgClasses =
     theme === 'c1'
@@ -1004,6 +1010,17 @@ export const CDITestEnvironment: React.FC<CDITestEnvironmentProps> = ({
               C2
             </button>
           </div>
+
+          {onToggleAppTheme && (
+            <ThemeToggleButton
+              theme={appTheme}
+              onToggle={() => {
+                if (theme !== 'standard') setTheme('standard');
+                onToggleAppTheme();
+              }}
+              variant="compact"
+            />
+          )}
 
           {/* Clear Highlights */}
           <button

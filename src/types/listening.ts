@@ -30,11 +30,12 @@ export interface ListeningSpeakerOption {
 export interface ListeningNoteBox {
   title: string;
   paragraphs: string[]; // Uses {{canonicalNumber}} placeholders
+  footerNote?: string;
 }
 
 export interface ListeningMapLocation {
   letter: string;
-  floor: 'First floor' | 'Second floor';
+  floor?: 'First floor' | 'Second floor';
   hintLabel?: string;
 }
 
@@ -50,6 +51,7 @@ export interface ListeningPart {
   title: string;
   questionRangeLabel: string;
   instructions: string;
+  exampleNote?: string;
   audioStartSeconds: number;
   audioEndSeconds?: number;
   noteBox?: ListeningNoteBox;
@@ -58,6 +60,8 @@ export interface ListeningPart {
     title: string;
     subtitle: string;
     letters: string[];
+    imageUrl?: string;
+    imageAlt?: string;
     locations: ListeningMapLocation[];
   };
   extracts?: ListeningExtractInfo[];

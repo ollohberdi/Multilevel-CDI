@@ -9,17 +9,23 @@ import {
 } from 'lucide-react';
 import { ExamSectionId } from '../types/exam';
 import { INITIAL_STUDENT_RESULTS } from '../data/studentResults';
+import { ThemeMode } from '../utils/theme';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface TopNavProps {
   activeTab: ExamSectionId | 'history';
   onSelectTab: (tab: ExamSectionId | 'history') => void;
   onStartFullTest: () => void;
+  theme?: ThemeMode;
+  onToggleTheme?: () => void;
 }
 
 export const TopNav: React.FC<TopNavProps> = ({
   activeTab,
   onSelectTab,
   onStartFullTest,
+  theme,
+  onToggleTheme,
 }) => {
   const navItems: {
     id: ExamSectionId | 'history';
@@ -115,6 +121,13 @@ export const TopNav: React.FC<TopNavProps> = ({
 
       {/* Zone 3: Quick Exam Launch Action */}
       <div className="hidden lg:flex items-center gap-2 shrink-0">
+        {theme && onToggleTheme && (
+          <ThemeToggleButton
+            theme={theme}
+            onToggle={onToggleTheme}
+            variant="compact"
+          />
+        )}
         <button
           type="button"
           onClick={onStartFullTest}

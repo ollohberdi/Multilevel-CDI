@@ -33,18 +33,29 @@ import {
   isAnswerCorrect,
 } from '../utils/scoring';
 import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
+import { ThemeMode } from '../utils/theme';
 import { EvaluationModal } from './EvaluationModal';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface ListeningTestEnvironmentProps {
   exam: ListeningMockExam;
   focusPartNumber?: ListeningPartNumber;
+  appTheme?: ThemeMode;
+  onToggleAppTheme?: () => void;
   onExit: () => void;
   onCompleteEvaluation: (summary: TestEvaluationSummary) => void;
 }
 
 export const ListeningTestEnvironment: React.FC<
   ListeningTestEnvironmentProps
-> = ({ exam, focusPartNumber, onExit, onCompleteEvaluation }) => {
+> = ({
+  exam,
+  focusPartNumber,
+  appTheme = 'light',
+  onToggleAppTheme,
+  onExit,
+  onCompleteEvaluation,
+}) => {
   const visibleParts = useMemo(
     () =>
       focusPartNumber
@@ -131,6 +142,8 @@ export const ListeningTestEnvironment: React.FC<
       ? (visibleParts[0]?.audioStartSeconds ?? 0)
       : 0;
     setAudioCurrentTime(startTime);
+    setAudioDuration(exam.audioDurationSeconds);
+    setAudioError(null);
     setIsPlaying(false);
     setHasStartedStrictAudio(false);
     if (audioRef.current) {
@@ -176,7 +189,7 @@ export const ListeningTestEnvironment: React.FC<
     }
   };
 
-  const handleTogglePlayPause = () => {
+  const handleTogglePlayPause = async () => {
     const el = audioRef.current;
     if (!el) return;
 
@@ -184,24 +197,50 @@ export const ListeningTestEnvironment: React.FC<
       if (strictExamAudioLock) return; // Exam mode plays once continuously
       el.pause();
       setIsPlaying(false);
-    } else {
-      if (
-        focusPartNumber &&
-        audioCurrentTime < (activePart.audioStartSeconds - 2)
-      ) {
-        el.currentTime = activePart.audioStartSeconds;
+      return;
+    }
+
+    const desiredTime =
+      focusPartNumber && audioCurrentTime < activePart.audioStartSeconds - 2
+        ? activePart.audioStartSeconds
+        : null;
+
+    if (desiredTime !== null && el.readyState >= 1) {
+      el.currentTime = desiredTime;
+    }
+
+    const attemptPlay = async () => {
+      await el.play();
+      setIsPlaying(true);
+      setAudioError(null);
+      if (strictExamAudioLock) {
+        setHasStartedStrictAudio(true);
       }
-      el.play()
-        .then(() => {
-          setIsPlaying(true);
-          setAudioError(null);
-          if (strictExamAudioLock) {
-            setHasStartedStrictAudio(true);
-          }
-        })
-        .catch(() => {
-          setAudioError('Unable to play audio in this browser context.');
-        });
+    };
+
+    try {
+      // If the element previously errored or hasn't initialized source cleanly, reload once first
+      if (el.error || el.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+        el.load();
+      }
+      await attemptPlay();
+    } catch (err) {
+      // Retry once after reloading (handles stale streams / proxy range resets)
+      try {
+        el.load();
+        if (desiredTime !== null) {
+          el.currentTime = desiredTime;
+        }
+        await attemptPlay();
+      } catch (retryErr) {
+        const finalErr = retryErr ?? err;
+        const reason =
+          finalErr instanceof Error && finalErr.message
+            ? finalErr.message
+            : 'Please try clicking Play again.';
+        setIsPlaying(false);
+        setAudioError(`Unable to play audio: ${reason}`);
+      }
     }
   };
 
@@ -386,14 +425,17 @@ export const ListeningTestEnvironment: React.FC<
     <div className="min-h-screen flex flex-col bg-[#F5F7FB] text-slate-900">
       {/* Hidden Real Audio Element */}
       <audio
+        key={exam.audioUrl}
         ref={audioRef}
         src={exam.audioUrl}
         preload="metadata"
+        playsInline
         onLoadedMetadata={(e) => {
           const dur = e.currentTarget.duration;
           if (dur && Number.isFinite(dur)) {
             setAudioDuration(Math.floor(dur));
           }
+          setAudioError(null);
           if (focusPartNumber && visibleParts[0]) {
             e.currentTarget.currentTime = visibleParts[0].audioStartSeconds;
           }
@@ -404,9 +446,18 @@ export const ListeningTestEnvironment: React.FC<
         onEnded={() => {
           setIsPlaying(false);
         }}
-        onError={() => {
+        onError={(e) => {
           setIsPlaying(false);
-          setAudioError('Audio file could not be loaded.');
+          const code = e.currentTarget.error?.code;
+          const detail =
+            code === 2
+              ? 'Network error while loading audio.'
+              : code === 3
+              ? 'Audio decoding error.'
+              : code === 4
+              ? 'Audio format not supported or file unavailable.'
+              : 'Audio file could not be loaded.';
+          setAudioError(detail);
         }}
       />
 
@@ -452,6 +503,14 @@ export const ListeningTestEnvironment: React.FC<
               </button>
             ))}
           </div>
+
+          {onToggleAppTheme && (
+            <ThemeToggleButton
+              theme={appTheme}
+              onToggle={onToggleAppTheme}
+              variant="headerDark"
+            />
+          )}
 
           {/* Timer */}
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono-tabular font-bold">
@@ -740,6 +799,11 @@ export const ListeningTestEnvironment: React.FC<
                 {activePart.title}
               </h2>
               <p className="text-sm text-slate-600">{activePart.instructions}</p>
+              {activePart.exampleNote && (
+                <p className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 mt-2">
+                  {activePart.exampleNote}
+                </p>
+              )}
             </div>
           </div>
 
@@ -860,6 +924,11 @@ export const ListeningTestEnvironment: React.FC<
                         {renderNoteParagraph(para, activePart.questions)}
                       </p>
                     ))}
+                    {activePart.noteBox.footerNote && (
+                      <p className="text-sm text-slate-600 pt-2 border-t border-slate-200 leading-relaxed">
+                        {activePart.noteBox.footerNote}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -925,7 +994,7 @@ export const ListeningTestEnvironment: React.FC<
               {/* Speakers List */}
               <div className="lg:col-span-5 space-y-3">
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                  Speakers (Questions 15–19)
+                  Speakers ({activePart.questionRangeLabel})
                 </h3>
                 {activePart.questions.map((q) => {
                   const qKey = getListeningQuestionKey(
@@ -975,7 +1044,12 @@ export const ListeningTestEnvironment: React.FC<
                             }
                             className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 cursor-pointer"
                           >
-                            <option value="">Select A–H</option>
+                            <option value="">
+                              Select {activePart.speakerOptions?.[0]?.letter ?? 'A'}–
+                              {activePart.speakerOptions?.[
+                                activePart.speakerOptions.length - 1
+                              ]?.letter ?? 'H'}
+                            </option>
                             {activePart.speakerOptions?.map((opt) => (
                               <option key={opt.letter} value={opt.letter}>
                                 {opt.letter}
@@ -1020,7 +1094,17 @@ export const ListeningTestEnvironment: React.FC<
               {/* Statements Bank A-H */}
               <div className="lg:col-span-7 space-y-3">
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                  Statements (A–H · Three are extra)
+                  Statements ({activePart.speakerOptions[0]?.letter ?? 'A'}–
+                  {activePart.speakerOptions[
+                    activePart.speakerOptions.length - 1
+                  ]?.letter ?? 'H'}{' '}
+                  ·{' '}
+                  {Math.max(
+                    0,
+                    activePart.speakerOptions.length -
+                      activePart.questions.length
+                  )}{' '}
+                  extra)
                 </h3>
                 <div className="grid grid-cols-1 gap-2.5">
                   {activePart.speakerOptions.map((opt) => {
@@ -1066,25 +1150,77 @@ export const ListeningTestEnvironment: React.FC<
             </div>
           )}
 
-          {/* PART 4: Stadium Club Museum Interactive Map (Q20-Q23) */}
+          {/* PART 4: Interactive Map Labelling (Image Map or Vector Floor Plan) */}
           {activePart.partNumber === 4 && activePart.mapConfig && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Interactive Vector Floor Plan matching Page 2 of llll1_ad08fe22.pdf */}
-              <div className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     {activePart.mapConfig.title}
                   </span>
                   <span className="text-xs text-[#185ADB] font-semibold">
-                    Click a room to assign to Q{activeQuestionNumber}
+                    Click a letter to assign to Q{activeQuestionNumber}
                   </span>
                 </div>
 
+                {activePart.mapConfig.imageUrl ? (
+                  <div className="space-y-3">
+                    <div className="bg-white border-2 border-slate-800 rounded-xl overflow-hidden">
+                      <img
+                        src={activePart.mapConfig.imageUrl}
+                        alt={
+                          activePart.mapConfig.imageAlt ||
+                          activePart.mapConfig.title
+                        }
+                        className="listening-map-img w-full h-auto block select-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                      {activePart.mapConfig.letters.map((letter) => {
+                        const assignedQ = mapAssignmentsByLetter.get(letter);
+                        const isActiveForCurrent =
+                          assignedQ?.canonicalNumber === activeQuestionNumber;
+
+                        return (
+                          <button
+                            key={letter}
+                            type="button"
+                            disabled={Boolean(evaluationResult)}
+                            onClick={() =>
+                              handleAnswerChange(activeQuestionNumber, letter)
+                            }
+                            aria-label={`Assign map location ${letter} to question ${activeQuestionNumber}`}
+                            className={`relative px-2 py-2.5 rounded-xl border text-sm font-extrabold transition-colors cursor-pointer disabled:cursor-default flex flex-col items-center justify-center gap-0.5 ${
+                              isActiveForCurrent
+                                ? 'bg-[#185ADB] border-[#1E40AF] text-white'
+                                : assignedQ
+                                ? 'bg-[#EBF2FF] border-[#185ADB] text-[#185ADB]'
+                                : 'bg-white border-slate-300 text-slate-900 hover:border-blue-400 hover:bg-blue-50/40'
+                            }`}
+                          >
+                            <span>{letter}</span>
+                            {assignedQ && (
+                              <span
+                                className={`text-[10px] font-mono-tabular font-bold leading-none ${
+                                  isActiveForCurrent
+                                    ? 'text-blue-100'
+                                    : 'text-slate-600'
+                                }`}
+                              >
+                                Q{assignedQ.canonicalNumber}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
                 <svg
                   viewBox="0 0 640 420"
                   role="img"
                   aria-label="Stadium Club Museum First and Second Floor Map"
-                  className="w-full h-auto bg-white border-2 border-slate-800 rounded-xl select-none"
+                  className="listening-svg-map w-full h-auto bg-white border-2 border-slate-800 rounded-xl select-none"
                 >
                   {/* Floor Titles */}
                   <text
@@ -1377,12 +1513,13 @@ export const ListeningTestEnvironment: React.FC<
                     );
                   })}
                 </svg>
+                )}
               </div>
 
-              {/* Questions 20-23 Selection List */}
+              {/* Part 4 Selection List */}
               <div className="lg:col-span-5 space-y-3">
                 <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                  Exhibits to Locate (Questions 20–23)
+                  {activePart.mapConfig.imageUrl ? 'Places to Locate' : 'Exhibits to Locate'} ({activePart.questionRangeLabel})
                 </h3>
                 {activePart.questions.map((q) => {
                   const qKey = getListeningQuestionKey(
@@ -1431,7 +1568,12 @@ export const ListeningTestEnvironment: React.FC<
                             }
                             className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 cursor-pointer"
                           >
-                            <option value="">A–J</option>
+                            <option value="">
+                              {activePart.mapConfig?.letters[0] ?? 'A'}–
+                              {activePart.mapConfig?.letters[
+                                activePart.mapConfig.letters.length - 1
+                              ] ?? 'J'}
+                            </option>
                             {activePart.mapConfig?.letters.map((letter) => (
                               <option key={letter} value={letter}>
                                 {letter}

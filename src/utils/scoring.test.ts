@@ -477,7 +477,7 @@ test('FULL_LISTENING_MOCK_EXAMS[0] (Full Listening Mock Test 1) has 6 parts (35 
     './scoring'
   );
 
-  assert.equal(FULL_LISTENING_MOCK_EXAMS.length, 1);
+  assert.equal(FULL_LISTENING_MOCK_EXAMS.length, 2);
   const exam = FULL_LISTENING_MOCK_EXAMS[0];
   assert.equal(exam.id, 'listening-mock-1');
   assert.equal(exam.parts.length, 6);
@@ -558,6 +558,100 @@ test('FULL_LISTENING_MOCK_EXAMS[0] (Full Listening Mock Test 1) has 6 parts (35 
   const part4Eval = evaluateListeningSession(exam, userAnswers, 240, 4);
   assert.equal(part4Eval.totalQuestions, 4);
   assert.equal(part4Eval.correctCount, 4);
+  assert.equal(part4Eval.mode, 'part_random');
+});
+
+test('FULL_LISTENING_MOCK_EXAMS[1] (Full Listening Mock 2) has 6 parts (35 questions), real street map config, and grades verified key + variants to 35/35 C1', async () => {
+  const { FULL_LISTENING_MOCK_EXAMS } = await import('../data/listeningTests');
+  const { evaluateListeningSession, getListeningQuestionKey } = await import(
+    './scoring'
+  );
+
+  const exam = FULL_LISTENING_MOCK_EXAMS[1];
+  assert.ok(exam, 'Expected Full Listening Mock 2 at index 1');
+  assert.equal(exam.id, 'listening-mock-2');
+  assert.equal(exam.title, 'Full Listening Mock 2');
+  assert.equal(exam.parts.length, 6);
+  assert.equal(exam.totalQuestions, 35);
+
+  const canonicalNums = exam.parts.flatMap((p) =>
+    p.questions.map((q) => q.canonicalNumber)
+  );
+  assert.deepEqual(
+    canonicalNums,
+    Array.from({ length: 35 }, (_, i) => i + 1)
+  );
+
+  // Verify Part 3 has 4 speakers (Q15-18) and Part 4 has 5 items (Q19-23) with street map image
+  const part3 = exam.parts.find((p) => p.partNumber === 3)!;
+  const part4 = exam.parts.find((p) => p.partNumber === 4)!;
+  assert.equal(part3.questions.length, 4);
+  assert.equal(part4.questions.length, 5);
+  assert.equal(
+    part4.mapConfig?.imageUrl,
+    '/assets/aistudio/listening_mock_2_map.png'
+  );
+
+  const verifiedKey: Record<number, string> = {
+    1: 'C',
+    2: 'C',
+    3: 'C',
+    4: 'B',
+    5: 'A',
+    6: 'A',
+    7: 'A',
+    8: 'A',
+    9: 'shopping',
+    10: 'bags',
+    11: 'charity',
+    12: 'environmental',
+    13: 'rivers',
+    14: 'neighbour',
+    15: 'E',
+    16: 'C',
+    17: 'A',
+    18: 'G',
+    19: 'C',
+    20: 'G',
+    21: 'F',
+    22: 'A',
+    23: 'E',
+    24: 'C',
+    25: 'B',
+    26: 'A',
+    27: 'C',
+    28: 'B',
+    29: 'A',
+    30: '1970',
+    31: 'famous',
+    32: 'children',
+    33: 'breathe',
+    34: 'float',
+    35: 'confident',
+  };
+
+  const userAnswers: Record<string, string> = {};
+  for (let n = 1; n <= 35; n++) {
+    userAnswers[getListeningQuestionKey(exam.id, n)] = verifiedKey[n];
+  }
+
+  const evalExact = evaluateListeningSession(exam, userAnswers, 1980);
+  assert.equal(evalExact.section, 'listening');
+  assert.equal(evalExact.correctCount, 35);
+  assert.equal(evalExact.totalQuestions, 35);
+  assert.equal(evalExact.percentage, 100);
+  assert.equal(evalExact.scaledScore, 75);
+  assert.equal(evalExact.cefrLevel, 'C1');
+
+  // Check US spelling variant for Q14
+  userAnswers[getListeningQuestionKey(exam.id, 14)] = 'neighbor';
+  const evalVariant = evaluateListeningSession(exam, userAnswers, 1980);
+  assert.equal(evalVariant.correctCount, 35);
+
+  // Check single-part grading for Part 4 (5 map questions Q19-23)
+  const part4Eval = evaluateListeningSession(exam, userAnswers, 260, 4);
+  assert.equal(part4Eval.totalQuestions, 5);
+  assert.equal(part4Eval.correctCount, 5);
   assert.equal(part4Eval.mode, 'part_random');
 });
 

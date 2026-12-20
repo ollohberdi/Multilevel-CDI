@@ -25,6 +25,15 @@ import { SPEAKING_MOCK_TESTS } from './data/speakingTests';
 import { pickRandomPartTest } from './utils/scoring';
 import { syncBrowserUrl } from './utils/shareLink';
 import {
+  ThemeMode,
+  applyThemeToDocument,
+  getStoredTheme,
+  getSystemPrefersDark,
+  resolveInitialTheme,
+  saveThemePreference,
+  toggleTheme,
+} from './utils/theme';
+import {
   auth,
   OperationType,
   handleFirestoreError,
@@ -190,6 +199,27 @@ export default function App() {
   const [activeSpeakingMockId, setActiveSpeakingMockId] = useState<
     string | null
   >(initialRoute.speakingMockId);
+
+  // Global high-contrast dark mode state (synced with pre-paint script & localStorage)
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    resolveInitialTheme({
+      storedTheme: getStoredTheme(),
+      prefersDark: getSystemPrefersDark(),
+    })
+  );
+
+  useEffect(() => {
+    applyThemeToDocument(theme, false);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next = toggleTheme(prev);
+      saveThemePreference(next);
+      applyThemeToDocument(next, true);
+      return next;
+    });
+  }, []);
 
   // User profile state (persisted in localStorage + synced with Firebase Auth)
   const [currentUser, setCurrentUser] = useState<AuthUserProfile | null>(() => {
@@ -509,6 +539,8 @@ export default function App() {
         parts={activeSession.parts}
         sessionTitle={activeSession.sessionTitle}
         mockExamId={activeSession.mockExamId}
+        appTheme={theme}
+        onToggleAppTheme={handleToggleTheme}
         onExit={handleExitReadingSession}
         onCompleteEvaluation={handleCompleteEvaluation}
       />
@@ -521,6 +553,8 @@ export default function App() {
       <ListeningTestEnvironment
         exam={activeListeningSession.exam}
         focusPartNumber={activeListeningSession.focusPartNumber}
+        appTheme={theme}
+        onToggleAppTheme={handleToggleTheme}
         onExit={handleExitListeningSession}
         onCompleteEvaluation={handleCompleteEvaluation}
       />
@@ -533,6 +567,8 @@ export default function App() {
         activeTab={activeTab}
         user={currentUser}
         isSigningIn={isSigningIn}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         onSelectTab={handleSelectTab}
         onSignInWithGoogle={handleOpenAuthModal}
       />
@@ -573,6 +609,8 @@ export default function App() {
             <SpeakingPracticeHub
               initialMockId={activeSpeakingMockId}
               onChangeActiveMockId={setActiveSpeakingMockId}
+              appTheme={theme}
+              onToggleAppTheme={handleToggleTheme}
             />
           )}
 
