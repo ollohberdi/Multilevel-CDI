@@ -1,8 +1,8 @@
-import { evaluateSpeakingWithGemini } from '../src/utils/speakingRubric';
+import { evaluateSpeakingWithGemini } from '../src/utils/speakingRubric.js';
 import {
   buildAcousticFallbackEvaluation,
   shrinkWavForUpstreamApi,
-} from '../src/utils/speakingProsodyEvaluator';
+} from '../src/utils/speakingProsodyEvaluator.js';
 
 export default async function handler(
   req: {
