@@ -62,7 +62,7 @@ import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
 import { StudentResultsHub } from './components/StudentResultsHub';
 import { UserProgressHub, AuthUserProfile } from './components/UserProgressHub';
 import { AuthModal } from './components/AuthModal';
-import { SectionPreviewPanel } from './components/SectionPreviewPanel';
+import { WritingPracticeHub } from './components/WritingPracticeHub';
 import { CDITestEnvironment } from './components/CDITestEnvironment';
 import { EvaluationModal } from './components/EvaluationModal';
 
@@ -829,12 +829,7 @@ export default function App() {
               />
             ))}
 
-          {activeTab === 'writing' && (
-            <SectionPreviewPanel
-              section={activeTab}
-              onReturnToReading={() => handleSelectTab('reading')}
-            />
-          )}
+          {activeTab === 'writing' && <WritingPracticeHub />}
         </main>
       </div>
 

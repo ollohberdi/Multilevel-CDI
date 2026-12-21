@@ -120,7 +120,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     {
       id: 'writing',
       title: 'Writing',
-      description: '2 tasks, with sample answers to study.',
+      description: 'Tasks 1.1, 1.2 & 2 with instant band scores and marked errors.',
       progress: 50,
       buttonLabel: 'Start',
       icon: PenLine,

@@ -3,6 +3,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { evaluateSpeakingWithGemini } from './src/utils/speakingRubric';
+import {
+  evaluateWritingTaskWithGemini,
+  validateWritingInput,
+} from './src/utils/writingRubric';
 import { INITIAL_STUDENT_RESULTS } from './src/data/studentResults';
 import {
   buildAcousticFallbackEvaluation,
@@ -164,6 +168,29 @@ async function startServer() {
         req.body?.questionsAsked
       );
       res.json(fallbackEvaluation);
+    }
+  });
+
+  // AI Writing Checker Endpoint calibrated to official Uzbekistan National Multilevel (BMBA) standards
+  app.post('/api/evaluate-writing', async (req, res) => {
+    const validated = validateWritingInput(req.body);
+    if (!validated.ok) {
+      res.status(400).json({ error: validated.error, code: 'invalid_input' });
+      return;
+    }
+
+    try {
+      const result = await evaluateWritingTaskWithGemini(validated.value);
+      if (!result.ok) {
+        res.status(result.status).json({ error: result.error, code: result.code });
+        return;
+      }
+      res.json(result.data);
+    } catch {
+      res.status(502).json({
+        error: 'Unexpected error while grading writing.',
+        code: 'upstream_error',
+      });
     }
   });
 
