@@ -6,6 +6,8 @@ export function buildShareUrl(params: {
   test?: string;
   mock?: string;
   listening?: string;
+  listeningPart?: number;
+  listeningExercise?: string;
   speaking?: string;
   tab?: string;
 }): string {
@@ -16,6 +18,13 @@ export function buildShareUrl(params: {
     url.searchParams.set('mock', params.mock);
   } else if (params.listening) {
     url.searchParams.set('listening', params.listening);
+  } else if (params.listeningExercise) {
+    url.searchParams.set('tab', 'listening');
+    url.searchParams.set('part', String(params.listeningPart ?? 1));
+    url.searchParams.set('exercise', params.listeningExercise);
+  } else if (params.listeningPart) {
+    url.searchParams.set('tab', 'listening');
+    url.searchParams.set('part', String(params.listeningPart));
   } else if (params.speaking) {
     url.searchParams.set('speaking', params.speaking);
   } else if (params.tab && params.tab !== 'home') {
@@ -32,6 +41,8 @@ export function syncBrowserUrl(
     test?: string;
     mock?: string;
     listening?: string;
+    listeningPart?: number;
+    listeningExercise?: string;
     speaking?: string;
     tab?: string;
   },

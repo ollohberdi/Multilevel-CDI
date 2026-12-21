@@ -758,6 +758,70 @@ test('Part 4 The Power of Positive Feedback (Q21-29) grades B, C, D, B, FALSE, T
   assert.equal(result.cefrLevel, 'C1');
 });
 
+test('Part 3 The Story of Chocolate (Q15-20) grades F, G, A, C, D, E to 6/6 C1', () => {
+  const chocolateTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p3-set4-story-of-chocolate'
+  );
+  assert.ok(chocolateTest, 'Expected p3-set4-story-of-chocolate to exist');
+  assert.equal(chocolateTest.partNumber, 3);
+  assert.equal(chocolateTest.passageParagraphs.length, 6);
+  assert.equal(chocolateTest.headingsList?.length, 8);
+  assert.equal(chocolateTest.questions.length, 6);
+  assert.deepEqual(
+    chocolateTest.questions.map((q) => q.canonicalNumber),
+    [15, 16, 17, 18, 19, 20]
+  );
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(chocolateTest.id, 1)]: 'F',
+    [getQuestionKey(chocolateTest.id, 2)]: 'G',
+    [getQuestionKey(chocolateTest.id, 3)]: 'A',
+    [getQuestionKey(chocolateTest.id, 4)]: 'C',
+    [getQuestionKey(chocolateTest.id, 5)]: 'D',
+    [getQuestionKey(chocolateTest.id, 6)]: 'E',
+  };
+
+  const result = evaluateTestSession([chocolateTest], answers, 360, 'part_random');
+  assert.equal(result.correctCount, 6);
+  assert.equal(result.totalQuestions, 6);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.scaledScore, 75);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
+test('Part 4 The Discovery of X-Rays (Q21-29) grades B, C, C, B, FALSE, FALSE, TRUE, FALSE, TRUE to 9/9 C1', () => {
+  const xrayTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p4-set7-discovery-of-x-rays'
+  );
+  assert.ok(xrayTest, 'Expected p4-set7-discovery-of-x-rays to exist');
+  assert.equal(xrayTest.partNumber, 4);
+  assert.equal(xrayTest.passageParagraphs.length, 4);
+  assert.equal(xrayTest.questions.length, 9);
+  assert.deepEqual(
+    xrayTest.questions.map((q) => q.canonicalNumber),
+    [21, 22, 23, 24, 25, 26, 27, 28, 29]
+  );
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(xrayTest.id, 1)]: 'B',
+    [getQuestionKey(xrayTest.id, 2)]: 'C',
+    [getQuestionKey(xrayTest.id, 3)]: 'C',
+    [getQuestionKey(xrayTest.id, 4)]: 'B',
+    [getQuestionKey(xrayTest.id, 5)]: 'B', // False
+    [getQuestionKey(xrayTest.id, 6)]: 'B', // False
+    [getQuestionKey(xrayTest.id, 7)]: 'A', // True
+    [getQuestionKey(xrayTest.id, 8)]: 'B', // False
+    [getQuestionKey(xrayTest.id, 9)]: 'A', // True
+  };
+
+  const result = evaluateTestSession([xrayTest], answers, 420, 'part_random');
+  assert.equal(result.correctCount, 9);
+  assert.equal(result.totalQuestions, 9);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.scaledScore, 75);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
 
 
 

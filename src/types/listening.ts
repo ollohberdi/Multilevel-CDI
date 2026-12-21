@@ -81,3 +81,22 @@ export interface ListeningMockExam {
   partsSummary: string;
   parts: ListeningPart[];
 }
+
+export interface StandaloneListeningPart1Question {
+  id: number; // 1-based printed question number within the exercise
+  options: [QuestionOption, QuestionOption, QuestionOption]; // A, B, C
+  acceptedAnswer?: 'A' | 'B' | 'C';
+  audioProof?: string;
+  explanation?: string;
+}
+
+export interface StandaloneListeningPart1Exercise {
+  id: string; // e.g. 'lp1-ex-01'
+  exerciseNumber: number; // 1..50
+  title: string; // e.g. 'Exercise 1'
+  instructions: string;
+  sourceTag: string;
+  audioUrl?: string; // One separate audio file per exercise (added later)
+  audioDurationSeconds?: number;
+  questions: StandaloneListeningPart1Question[];
+}

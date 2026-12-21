@@ -17,15 +17,19 @@ import {
   ListeningMockExam,
   ListeningPartNumber,
 } from '../types/listening';
-import { LISTENING_PART_DESCRIPTIONS } from '../data/listeningTests';
+import {
+  LISTENING_PART_DESCRIPTIONS,
+  STANDALONE_LISTENING_PART_TESTS,
+} from '../data/listeningTests';
 import { formatTimer } from '../utils/scoring';
 import { buildShareUrl, copyTextToClipboard } from '../utils/shareLink';
 
 interface ListeningPracticeHubProps {
   exams: ListeningMockExam[];
-  /** Standalone tests for "Practice by Part" (separate from the full mocks). */
-  partPracticeExams: ListeningMockExam[];
   attempts: TestEvaluationSummary[];
+  part1ExerciseCount?: number;
+  part1StartedCount?: number;
+  onOpenPart1List?: () => void;
   onStartListeningExam: (
     exam: ListeningMockExam,
     focusPartNumber?: ListeningPartNumber
@@ -35,8 +39,10 @@ interface ListeningPracticeHubProps {
 
 export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
   exams,
-  partPracticeExams,
   attempts,
+  part1ExerciseCount = 0,
+  part1StartedCount = 0,
+  onOpenPart1List,
   onStartListeningExam,
   onReviewAttempt,
 }) => {
@@ -63,6 +69,12 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
   };
 
   const partNumbers: ListeningPartNumber[] = [1, 2, 3, 4, 5, 6];
+  const fullMockIds = new Set(exams.map((e) => e.id));
+
+  // Strictly keep separate part tests isolated from full mock exams
+  const dedicatedPartTests = STANDALONE_LISTENING_PART_TESTS.filter(
+    (t) => !fullMockIds.has(t.id)
+  );
 
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-10 py-8 sm:py-9 space-y-8">
@@ -72,7 +84,7 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
           Listening
         </h1>
         <p className="text-[15px] text-slate-500">
-          35 questions across 6 parts with official exam audio. Take a full mock test, or practice one part at a time below.
+          35 questions across 6 parts with official exam audio. Take a full mock test below, or practice separate part tests when available.
         </p>
       </div>
 
@@ -164,112 +176,129 @@ export const ListeningPracticeHub: React.FC<ListeningPracticeHubProps> = ({
         })}
       </div>
 
-      {/* Practice by Part (Parts 1–6) — uses standalone part tests, never the full mocks */}
+      {/* Separate Practice by Part (Parts 1–6) — never pulls from Full Mocks */}
       <div className="space-y-4">
-        <div>
+        <div className="space-y-1">
           <h2 className="text-lg font-bold text-slate-900">
             Practice by Part (Parts 1–6)
           </h2>
           <p className="text-sm text-slate-500">
-            Short practice sets for one part at a time. These are separate from the full mock tests.
+            Dedicated standalone tests kept separate from the full mock exams above.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {partNumbers.flatMap((pNum) => {
-            const items = partPracticeExams.flatMap((exam) =>
-              exam.parts
-                .filter((p) => p.partNumber === pNum)
-                .map((part) => ({ exam, part }))
+          {partNumbers.map((pNum) => {
+            const meta = LISTENING_PART_DESCRIPTIONS[pNum];
+            const matchingTests = dedicatedPartTests.filter((t) =>
+              t.parts.some((p) => p.partNumber === pNum)
             );
-            const info = LISTENING_PART_DESCRIPTIONS[pNum];
+            const firstAvailableTest = matchingTests[0] ?? null;
 
-            if (items.length === 0) {
-              return [
-                <div
-                  key={`placeholder-${pNum}`}
-                  className="bg-slate-50 border border-dashed border-slate-300 rounded-2xl p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2.5">
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-xs font-bold">
-                      Part {pNum} · {info.questionRange}
+            const completedPartAttempt = firstAvailableTest
+              ? listeningAttempts.find(
+                  (a) =>
+                    a.mode === 'part_random' &&
+                    a.partBreakdowns?.[0]?.partNumber === pNum &&
+                    !Array.from(fullMockIds).some((mockId) =>
+                      a.questionResults[0]?.questionKey?.startsWith(`${mockId}::`)
+                    )
+                )
+              : undefined;
+
+            const isPart1DirectoryActive =
+              pNum === 1 && part1ExerciseCount > 0 && Boolean(onOpenPart1List);
+
+            const isCardActive = Boolean(firstAvailableTest) || isPart1DirectoryActive;
+
+            return (
+              <div
+                key={`standalone-part-${pNum}`}
+                className={`bg-white border rounded-2xl p-5 shadow-xs transition-all flex flex-col justify-between gap-4 ${
+                  isCardActive
+                    ? 'border-slate-200/80 hover:border-blue-300 hover:shadow-md'
+                    : 'border-slate-200/70'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
+                      Part {pNum} · {meta.questionRange}
                     </span>
-                    <h3 className="text-lg font-bold text-slate-700">
-                      {info.name.replace(/^Part \d: /, '')}
-                    </h3>
-                    <p className="text-sm text-slate-500">
-                      Practice sets for this part are coming soon.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 text-slate-400 font-bold text-sm cursor-not-allowed inline-flex items-center justify-center gap-1.5"
-                  >
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Coming soon</span>
-                  </button>
-                </div>,
-              ];
-            }
-
-            return items.map(({ exam, part }, idx) => {
-              const completedPartAttempt = listeningAttempts.find(
-                (a) =>
-                  a.mode === 'part_random' &&
-                  a.partBreakdowns?.[0]?.partNumber === pNum &&
-                  a.questionResults[0]?.questionKey?.startsWith(`${exam.id}::`)
-              );
-
-              return (
-                <div
-                  key={`${exam.id}-${part.id}`}
-                  className="bg-white border border-slate-200/80 hover:border-blue-300 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EBF2FF] text-[#185ADB] text-xs font-bold">
-                        Part {pNum} · {part.questionRangeLabel.replace('Questions ', 'Q')}
-                        {items.length > 1 ? ` · Set ${idx + 1}` : ''}
-                      </span>
-                      {completedPartAttempt && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold inline-flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>
-                            {completedPartAttempt.correctCount}/
-                            {completedPartAttempt.totalQuestions}
+                    {isPart1DirectoryActive ? (
+                      <div className="flex items-center gap-1.5">
+                        {part1StartedCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                            {part1StartedCount} started
                           </span>
+                        )}
+                        <span className="text-xs text-slate-600 font-bold">
+                          {part1ExerciseCount} exercises
                         </span>
-                      )}
-                    </div>
-
-                    <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                      {pNum === 4 ? (
-                        <MapPin className="w-4 h-4 text-[#185ADB] shrink-0" />
-                      ) : pNum === 2 || pNum === 6 ? (
-                        <FileText className="w-4 h-4 text-[#185ADB] shrink-0" />
-                      ) : (
-                        <Headphones className="w-4 h-4 text-[#185ADB] shrink-0" />
-                      )}
-                      <span>{part.title}</span>
-                    </h3>
-
-                    <p className="text-sm text-slate-500 leading-relaxed line-clamp-3">
-                      {part.instructions}
-                    </p>
+                      </div>
+                    ) : completedPartAttempt ? (
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold inline-flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>
+                          {completedPartAttempt.correctCount}/
+                          {completedPartAttempt.totalQuestions}
+                        </span>
+                      </span>
+                    ) : firstAvailableTest ? (
+                      <span className="text-xs text-slate-500 font-semibold">
+                        {matchingTests.length} {matchingTests.length === 1 ? 'test' : 'tests'}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-400 font-semibold inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        <span>Coming soon</span>
+                      </span>
+                    )}
                   </div>
 
+                  <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    {pNum === 4 ? (
+                      <MapPin className="w-4 h-4 text-[#185ADB] shrink-0" />
+                    ) : pNum === 2 || pNum === 6 ? (
+                      <FileText className="w-4 h-4 text-[#185ADB] shrink-0" />
+                    ) : (
+                      <Headphones className="w-4 h-4 text-[#185ADB] shrink-0" />
+                    )}
+                    <span>{meta.name.replace(/^Part \d+:\s*/, '')}</span>
+                  </h3>
+
+                  <p className="text-sm text-slate-500 leading-relaxed line-clamp-3">
+                    {isPart1DirectoryActive
+                      ? '50 standalone sentence-reply exercises. Browse Exercise 1–50, preview questions, and save your A/B/C draft answers while audio is added.'
+                      : meta.description}
+                  </p>
+                </div>
+
+                {isPart1DirectoryActive ? (
                   <button
                     type="button"
-                    onClick={() => onStartListeningExam(exam, pNum)}
+                    onClick={onOpenPart1List}
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#185ADB] hover:bg-[#134BB8] text-white font-bold text-sm transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                  >
+                    <span>Browse {part1ExerciseCount} exercises</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : firstAvailableTest ? (
+                  <button
+                    type="button"
+                    onClick={() => onStartListeningExam(firstAvailableTest, pNum)}
                     className="w-full py-2.5 px-4 rounded-xl border border-[#185ADB]/80 text-[#185ADB] font-bold text-sm hover:bg-[#EBF2FF]/70 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-[#185ADB]" />
                     <span>Practice Part {pNum}</span>
                   </button>
-                </div>
-              );
-            });
+                ) : (
+                  <div className="w-full py-2.5 px-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-slate-500 font-semibold text-xs text-center">
+                    No separate Part {pNum} tests yet
+                  </div>
+                )}
+              </div>
+            );
           })}
         </div>
       </div>

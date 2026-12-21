@@ -105,10 +105,10 @@ test('computePartEvidenceMap locates evidence lines across all 53 reading parts 
     }
   }
 
-  assert.equal(allParts.length, 53);
-  assert.equal(totalQuestions, 376);
-  // 375/376 match verbatim/sentence segments; the only unmatched question is p4-set1-sleep Q27 ("No comparison... appears in the text.")
-  assert.ok(totalLocated >= 375);
+  assert.equal(allParts.length, 55);
+  assert.equal(totalQuestions, 391);
+  // 390/391 match verbatim/sentence segments; the only unmatched question is p4-set1-sleep Q27 ("No comparison... appears in the text.")
+  assert.ok(totalLocated >= 390);
 });
 
 test('The Power of Positive Feedback (Part 4) and Vertical Farming (Part 5) locate all answer lines accurately', () => {
@@ -125,6 +125,22 @@ test('The Power of Positive Feedback (Part 4) and Vertical Farming (Part 5) loca
   assert.ok(verticalFarming);
   const vfEv = computePartEvidenceMap(verticalFarming);
   assert.equal(vfEv.locatedQuestionKeys.size, 6);
+});
+
+test('The Story of Chocolate (Part 3) and The Discovery of X-Rays (Part 4) locate all answer lines accurately', () => {
+  const chocolate = READING_PART_TESTS.find(
+    (p) => p.id === 'p3-set4-story-of-chocolate'
+  );
+  assert.ok(chocolate);
+  const chocEv = computePartEvidenceMap(chocolate);
+  assert.equal(chocEv.locatedQuestionKeys.size, 6);
+
+  const xrays = READING_PART_TESTS.find(
+    (p) => p.id === 'p4-set7-discovery-of-x-rays'
+  );
+  assert.ok(xrays);
+  const xrayEv = computePartEvidenceMap(xrays);
+  assert.equal(xrayEv.locatedQuestionKeys.size, 9);
 });
 
 test('Part 2 tests map evidence both when quotes are in A-J texts (Case A) and when quotes are in numbered prompts (Case B)', () => {

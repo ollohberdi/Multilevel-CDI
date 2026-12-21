@@ -2629,6 +2629,136 @@ export const READING_PART_TESTS: ReadingPartTest[] = [
     ],
   },
 
+  {
+    id: 'p3-set4-story-of-chocolate',
+    partNumber: 3,
+    title: 'The Story of Chocolate',
+    subtitle: 'Part 3 · Matching Headings (Set 4)',
+    sourceTag: 'Uploaded Practice PDF · Part 3',
+    cefrTarget: 'B2',
+    recommendedMinutes: 12,
+    questionRangeLabel: 'Questions 15–20',
+    instructions:
+      'Read the text and choose the correct heading for each paragraph from the list of headings below. There are more headings than paragraphs, so you will not use all of them. You cannot use any heading more than once.',
+    passageTitle: 'The Story of Chocolate',
+    headingsList: [
+      { letter: 'A', text: 'A bitter beverage reserved for the elite' },
+      { letter: 'B', text: 'A sacred and highly prized substance' },
+      { letter: 'C', text: 'The addition of sugar transforms everything' },
+      { letter: 'D', text: 'Mass production brings chocolate to the masses' },
+      { letter: 'E', text: 'A modern reappraisal of health benefits' },
+      { letter: 'F', text: 'An unexpected form of currency' },
+      { letter: 'G', text: 'A voyage across the Atlantic' },
+      { letter: 'H', text: 'A plant under royal protection' },
+    ],
+    passageParagraphs: [
+      {
+        id: 'p3-chocolate-1',
+        label: 'I',
+        text: 'The cacao bean was so highly prized among the Aztec and Maya peoples that it functioned as a form of currency. A mere handful of beans could reportedly purchase a rabbit or a modest quantity of provisions at the marketplace.',
+      },
+      {
+        id: 'p3-chocolate-2',
+        label: 'II',
+        text: 'Chocolate made its way to Europe in the sixteenth century, carried across the Atlantic by Spanish explorers who had encountered the bitter cacao beverage employed in religious ceremonies and royal courts throughout Central America.',
+      },
+      {
+        id: 'p3-chocolate-3',
+        label: 'III',
+        text: 'Early European chocolate was consumed unsweetened, blended instead with an assortment of spices. It remained the preserve of the wealthy and the noble, since cacao beans stayed scarce and prohibitively costly to import for well over a century.',
+      },
+      {
+        id: 'p3-chocolate-4',
+        label: 'IV',
+        text: "Everything was transformed once sugar was incorporated into the beverage, converting chocolate's intense, bitter taste into something far more palatable to a much wider swathe of Europeans.",
+      },
+      {
+        id: 'p3-chocolate-5',
+        label: 'V',
+        text: 'The invention of solid chocolate bars, coupled with factory production methods in the nineteenth century, finally rendered chocolate affordable enough for ordinary people to purchase, no longer the exclusive privilege of the wealthy.',
+      },
+      {
+        id: 'p3-chocolate-6',
+        label: 'VI',
+        text: "In recent years, researchers have begun investigating the potential health benefits of dark chocolate, including compounds known as antioxidants, prompting some nutrition experts to reconsider chocolate's place within a balanced diet.",
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 15,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph I',
+        acceptedAnswers: ['F'],
+        quote:
+          '"The cacao bean was so highly prized among the Aztec and Maya peoples that it functioned as a form of currency."',
+        explanation:
+          'Paragraph I describes how cacao beans were used as money to buy goods at the marketplace, matching "F) An unexpected form of currency".',
+      },
+      {
+        id: 2,
+        canonicalNumber: 16,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph II',
+        acceptedAnswers: ['G'],
+        quote:
+          '"Chocolate made its way to Europe in the sixteenth century, carried across the Atlantic by Spanish explorers who had encountered the bitter cacao beverage employed in religious ceremonies and royal courts throughout Central America."',
+        explanation:
+          'Paragraph II explains how Spanish explorers carried chocolate across the Atlantic Ocean to Europe, matching "G) A voyage across the Atlantic".',
+      },
+      {
+        id: 3,
+        canonicalNumber: 17,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph III',
+        acceptedAnswers: ['A'],
+        quote:
+          '"Early European chocolate was consumed unsweetened, blended instead with an assortment of spices. It remained the preserve of the wealthy and the noble, since cacao beans stayed scarce and prohibitively costly to import for well over a century."',
+        explanation:
+          'Paragraph III explains that unsweetened spiced chocolate was strictly for the wealthy and noble because beans were scarce and expensive, matching "A) A bitter beverage reserved for the elite".',
+      },
+      {
+        id: 4,
+        canonicalNumber: 18,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph IV',
+        acceptedAnswers: ['C'],
+        quote:
+          '"Everything was transformed once sugar was incorporated into the beverage, converting chocolate\'s intense, bitter taste into something far more palatable to a much wider swathe of Europeans."',
+        explanation:
+          'Paragraph IV focuses on how adding sugar transformed chocolate’s bitter flavor and widened its appeal, matching "C) The addition of sugar transforms everything".',
+      },
+      {
+        id: 5,
+        canonicalNumber: 19,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph V',
+        acceptedAnswers: ['D'],
+        quote:
+          '"The invention of solid chocolate bars, coupled with factory production methods in the nineteenth century, finally rendered chocolate affordable enough for ordinary people to purchase, no longer the exclusive privilege of the wealthy."',
+        explanation:
+          'Paragraph V describes how solid chocolate bars and factory mass production made chocolate affordable for ordinary people, matching "D) Mass production brings chocolate to the masses".',
+      },
+      {
+        id: 6,
+        canonicalNumber: 20,
+        partNumber: 3,
+        type: 'matching_headings',
+        prompt: 'Paragraph VI',
+        acceptedAnswers: ['E'],
+        quote:
+          '"In recent years, researchers have begun investigating the potential health benefits of dark chocolate, including compounds known as antioxidants, prompting some nutrition experts to reconsider chocolate\'s place within a balanced diet."',
+        explanation:
+          'Paragraph VI highlights modern scientific research into antioxidants and nutrition experts reconsidering dark chocolate, matching "E) A modern reappraisal of health benefits".',
+      },
+    ],
+  },
+
   // ============================================================================
   // PART 4 TESTS (Questions 21–29)
   // ============================================================================
@@ -3879,6 +4009,197 @@ export const READING_PART_TESTS: ReadingPartTest[] = [
           '"It might take time to counter the effects of an environment where there is a cynical view of positive feedback, but in the long run, by embracing positive feedback, you can not only enhance working performance..."',
         explanation:
           'The passage says performance improves by countering cynicism and embracing POSITIVE FEEDBACK itself—not by embracing employees\' mistrust—making this False (B).',
+      },
+    ],
+  },
+
+  {
+    id: 'p4-set7-discovery-of-x-rays',
+    partNumber: 4,
+    title: 'The Discovery of X-Rays',
+    subtitle: 'Part 4 · Reading Comprehension (Set 7)',
+    sourceTag: 'Uploaded Practice PDF · Part 4',
+    cefrTarget: 'B2 – C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 21–29',
+    instructions:
+      'Read the following text for questions 21–29. For questions 21–24, choose the correct answer A, B, C, or D. For questions 25–29, decide if the statements agree with the information given in the text (A: True, B: False, C: No Information).',
+    passageTitle: 'The Discovery of X-Rays',
+    passageParagraphs: [
+      {
+        id: 'p4-xrays-1',
+        text: 'In November 1895, a German physicist named Wilhelm Röntgen was experimenting with cathode ray tubes in his laboratory when he observed something peculiar: a nearby screen coated with a special chemical began to glow faintly, even though the tube was entirely shielded and no visible light could account for it. Intrigued by this puzzling phenomenon, Röntgen spent the ensuing weeks scrutinising the effect with meticulous care, scarcely setting foot outside his laboratory.',
+      },
+      {
+        id: 'p4-xrays-2',
+        text: "Röntgen soon discovered that these mysterious rays could penetrate a great many solid materials, including wood, rubber, and thin sheets of metal, yet were impeded by denser substances such as bone. When he positioned his wife's hand between the ray and a photographic plate, the resulting image plainly revealed the bones of her hand alongside her wedding ring — the first-ever X-ray photograph of a portion of the human body.",
+      },
+      {
+        id: 'p4-xrays-3',
+        text: "News of Röntgen's discovery spread with astonishing rapidity. Within a matter of months, physicians across Europe and the United States were employing X-ray machines to examine fractured bones and locate swallowed objects, long before anyone grasped the associated health hazards. Röntgen himself steadfastly declined to patent his discovery, believing that so momentous a medical breakthrough ought to benefit humanity freely rather than enrich him personally.",
+      },
+      {
+        id: 'p4-xrays-4',
+        text: "In 1901, Röntgen was awarded the inaugural Nobel Prize in Physics in recognition of his discovery. The term 'X-ray' remains in widespread medical use across the globe to this day, although numerous countries also employ a term derived from his own surname.",
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 21,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: "What was it that first caught Röntgen's attention?",
+        options: [
+          { label: 'A', text: "A photograph of his wife's hand" },
+          { label: 'B', text: 'A screen that began glowing near a cathode ray tube' },
+          { label: 'C', text: 'A report published by another scientist' },
+          { label: 'D', text: 'A malfunctioning piece of laboratory equipment' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"a nearby screen coated with a special chemical began to glow faintly, even though the tube was entirely shielded and no visible light could account for it."',
+        explanation:
+          'Paragraph 1 states that while experimenting with cathode ray tubes, Röntgen noticed a nearby chemically coated screen glowing faintly (B).',
+      },
+      {
+        id: 2,
+        canonicalNumber: 22,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What did Röntgen establish about the nature of these rays?',
+        options: [
+          { label: 'A', text: 'They penetrated bone with ease' },
+          { label: 'B', text: 'They were blocked by wood and rubber' },
+          { label: 'C', text: 'They passed through numerous materials but were impeded by bone' },
+          { label: 'D', text: 'They could only be observed at night' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"these mysterious rays could penetrate a great many solid materials, including wood, rubber, and thin sheets of metal, yet were impeded by denser substances such as bone."',
+        explanation:
+          'Paragraph 2 explains the rays penetrated wood, rubber, and thin metal sheets, yet were blocked/impeded by denser substances such as bone (C).',
+      },
+      {
+        id: 3,
+        canonicalNumber: 23,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What did the first X-ray photograph reveal?',
+        options: [
+          { label: 'A', text: 'A photographic plate' },
+          { label: 'B', text: "The bones of Röntgen's own hand" },
+          { label: 'C', text: "The bones of his wife's hand together with her wedding ring" },
+          { label: 'D', text: 'A cathode ray tube' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"the resulting image plainly revealed the bones of her hand alongside her wedding ring — the first-ever X-ray photograph of a portion of the human body."',
+        explanation:
+          "Paragraph 2 says the first X-ray photograph plainly showed the bones of his wife's hand alongside her wedding ring (C).",
+      },
+      {
+        id: 4,
+        canonicalNumber: 24,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'Why did Röntgen decline to patent his discovery?',
+        options: [
+          { label: 'A', text: 'He failed to recognise its commercial value' },
+          { label: 'B', text: 'He believed it ought to benefit humanity without restriction' },
+          { label: 'C', text: 'He was informed that he was not permitted to' },
+          { label: 'D', text: 'He intended to sell the rights at a later date' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"Röntgen himself steadfastly declined to patent his discovery, believing that so momentous a medical breakthrough ought to benefit humanity freely rather than enrich him personally."',
+        explanation:
+          'Paragraph 3 states that Röntgen believed such an important medical breakthrough should freely benefit all of humanity rather than enrich him personally (B).',
+      },
+      {
+        id: 5,
+        canonicalNumber: 25,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Röntgen had been conducting deliberate research into X-rays prior to his discovery.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B', 'FALSE'],
+        quote:
+          '"Wilhelm Röntgen was experimenting with cathode ray tubes in his laboratory when he observed something peculiar: a nearby screen coated with a special chemical began to glow faintly"',
+        explanation:
+          'He was experimenting with cathode ray tubes and stumbled upon a "puzzling phenomenon" unexpectedly—not deliberately researching X-rays beforehand—making this False (B).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 26,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'The rays were capable of penetrating denser materials such as bone.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B', 'FALSE'],
+        quote:
+          '"yet were impeded by denser substances such as bone."',
+        explanation:
+          'Paragraph 2 explicitly states the rays were impeded (stopped) by denser substances such as bone, making the statement False (B).',
+      },
+      {
+        id: 7,
+        canonicalNumber: 27,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Physicians began employing X-ray machines shortly after the discovery was made public.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Within a matter of months, physicians across Europe and the United States were employing X-ray machines to examine fractured bones and locate swallowed objects"',
+        explanation:
+          'Doctors across Europe and the United States began using X-ray machines within a matter of months, confirming True (A).',
+      },
+      {
+        id: 8,
+        canonicalNumber: 28,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Röntgen amassed a substantial personal fortune as a result of his discovery.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B', 'FALSE'],
+        quote:
+          '"Röntgen himself steadfastly declined to patent his discovery, believing that so momentous a medical breakthrough ought to benefit humanity freely rather than enrich him personally."',
+        explanation:
+          'He refused to patent the discovery so it would benefit humanity freely rather than enrich him personally, making this False (B).',
+      },
+      {
+        id: 9,
+        canonicalNumber: 29,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Röntgen was awarded the Nobel Prize in Physics in the year 1901.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"In 1901, Röntgen was awarded the inaugural Nobel Prize in Physics in recognition of his discovery."',
+        explanation:
+          'Paragraph 4 directly confirms that Röntgen received the inaugural Nobel Prize in Physics in 1901, making this True (A).',
       },
     ],
   },

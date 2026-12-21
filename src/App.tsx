@@ -17,10 +17,17 @@ import {
   READING_PART_TESTS,
 } from './data/readingTests';
 import { FULL_LISTENING_MOCK_EXAMS } from './data/listeningTests';
-import { LISTENING_PART_PRACTICE_EXAMS } from './data/listeningPartPractice';
+import {
+  LISTENING_PART_1_EXERCISES,
+  Part1DraftMap,
+  countExerciseDraftAnswers,
+  loadPart1Drafts,
+  savePart1Drafts,
+} from './data/listeningPart1Exercises';
 import {
   ListeningMockExam,
   ListeningPartNumber,
+  StandaloneListeningPart1Exercise,
 } from './types/listening';
 import { SPEAKING_MOCK_TESTS } from './data/speakingTests';
 import { pickRandomPartTest } from './utils/scoring';
@@ -48,6 +55,8 @@ import { SidebarNav, NavTabId } from './components/SidebarNav';
 import { HomeDashboard } from './components/HomeDashboard';
 import { ReadingPracticeHub } from './components/ReadingPracticeHub';
 import { ListeningPracticeHub } from './components/ListeningPracticeHub';
+import { ListeningPart1Browser } from './components/ListeningPart1Browser';
+import { ListeningPart1Player } from './components/ListeningPart1Player';
 import { ListeningTestEnvironment } from './components/ListeningTestEnvironment';
 import { SpeakingPracticeHub } from './components/SpeakingPracticeHub';
 import { StudentResultsHub } from './components/StudentResultsHub';
@@ -76,6 +85,8 @@ function parseRouteFromLocation(): {
   tab: NavTabId;
   session: ActiveReadingSession | null;
   listeningSession: ActiveListeningSession | null;
+  listeningPart1Open: boolean;
+  listeningPart1ExerciseId: string | null;
   speakingMockId: string | null;
 } {
   const params = new URLSearchParams(window.location.search);
@@ -84,6 +95,8 @@ function parseRouteFromLocation(): {
   const listeningId = params.get('listening');
   const speakingId = params.get('speaking');
   const tabParam = params.get('tab');
+  const partParam = params.get('part');
+  const exerciseParam = params.get('exercise');
 
   if (testId) {
     const matchedTest = READING_PART_TESTS.find((t) => t.id === testId);
@@ -95,6 +108,8 @@ function parseRouteFromLocation(): {
           parts: [matchedTest],
         },
         listeningSession: null,
+        listeningPart1Open: false,
+        listeningPart1ExerciseId: null,
         speakingMockId: null,
       };
     }
@@ -114,6 +129,8 @@ function parseRouteFromLocation(): {
           mockExamId: matchedMock.id,
         },
         listeningSession: null,
+        listeningPart1Open: false,
+        listeningPart1ExerciseId: null,
         speakingMockId: null,
       };
     }
@@ -122,7 +139,6 @@ function parseRouteFromLocation(): {
   if (listeningId) {
     const matchedListening =
       FULL_LISTENING_MOCK_EXAMS.find((l) => l.id === listeningId) ??
-      LISTENING_PART_PRACTICE_EXAMS.find((l) => l.id === listeningId) ??
       FULL_LISTENING_MOCK_EXAMS[0];
     if (matchedListening) {
       return {
@@ -131,9 +147,38 @@ function parseRouteFromLocation(): {
         listeningSession: {
           exam: matchedListening,
         },
+        listeningPart1Open: false,
+        listeningPart1ExerciseId: null,
         speakingMockId: null,
       };
     }
+  }
+
+  if (exerciseParam) {
+    const matchedExercise = LISTENING_PART_1_EXERCISES.find(
+      (ex) => ex.id === exerciseParam
+    );
+    if (matchedExercise) {
+      return {
+        tab: 'listening',
+        session: null,
+        listeningSession: null,
+        listeningPart1Open: true,
+        listeningPart1ExerciseId: matchedExercise.id,
+        speakingMockId: null,
+      };
+    }
+  }
+
+  if (tabParam === 'listening' && partParam === '1') {
+    return {
+      tab: 'listening',
+      session: null,
+      listeningSession: null,
+      listeningPart1Open: true,
+      listeningPart1ExerciseId: null,
+      speakingMockId: null,
+    };
   }
 
   if (speakingId) {
@@ -145,6 +190,8 @@ function parseRouteFromLocation(): {
         tab: 'speaking',
         session: null,
         listeningSession: null,
+        listeningPart1Open: false,
+        listeningPart1ExerciseId: null,
         speakingMockId: matchedSpeaking.id,
       };
     }
@@ -160,6 +207,8 @@ function parseRouteFromLocation(): {
       tab: tabParam,
       session: null,
       listeningSession: null,
+      listeningPart1Open: false,
+      listeningPart1ExerciseId: null,
       speakingMockId: null,
     };
   }
@@ -169,6 +218,8 @@ function parseRouteFromLocation(): {
       tab: 'history',
       session: null,
       listeningSession: null,
+      listeningPart1Open: false,
+      listeningPart1ExerciseId: null,
       speakingMockId: null,
     };
   }
@@ -178,6 +229,8 @@ function parseRouteFromLocation(): {
       tab: 'account',
       session: null,
       listeningSession: null,
+      listeningPart1Open: false,
+      listeningPart1ExerciseId: null,
       speakingMockId: null,
     };
   }
@@ -186,6 +239,8 @@ function parseRouteFromLocation(): {
     tab: 'home',
     session: null,
     listeningSession: null,
+    listeningPart1Open: false,
+    listeningPart1ExerciseId: null,
     speakingMockId: null,
   };
 }
@@ -198,9 +253,21 @@ export default function App() {
     useState<ActiveReadingSession | null>(initialRoute.session);
   const [activeListeningSession, setActiveListeningSession] =
     useState<ActiveListeningSession | null>(initialRoute.listeningSession);
+  const [isListeningPart1Open, setIsListeningPart1Open] = useState<boolean>(
+    initialRoute.listeningPart1Open
+  );
+  const [activeListeningPart1ExerciseId, setActiveListeningPart1ExerciseId] =
+    useState<string | null>(initialRoute.listeningPart1ExerciseId);
+  const [part1Drafts, setPart1Drafts] = useState<Part1DraftMap>(() =>
+    loadPart1Drafts()
+  );
   const [activeSpeakingMockId, setActiveSpeakingMockId] = useState<
     string | null
   >(initialRoute.speakingMockId);
+
+  useEffect(() => {
+    savePart1Drafts(part1Drafts);
+  }, [part1Drafts]);
 
   // Global high-contrast dark mode state (synced with pre-paint script & localStorage)
   const [theme, setTheme] = useState<ThemeMode>(() =>
@@ -368,6 +435,8 @@ export default function App() {
       setActiveTab(parsed.tab);
       setActiveSession(parsed.session);
       setActiveListeningSession(parsed.listeningSession);
+      setIsListeningPart1Open(parsed.listeningPart1Open);
+      setActiveListeningPart1ExerciseId(parsed.listeningPart1ExerciseId);
       setActiveSpeakingMockId(parsed.speakingMockId);
     };
     window.addEventListener('popstate', handlePopState);
@@ -378,6 +447,8 @@ export default function App() {
     setActiveTab(nextTab);
     setActiveSession(null);
     setActiveListeningSession(null);
+    setIsListeningPart1Open(false);
+    setActiveListeningPart1ExerciseId(null);
     setActiveSpeakingMockId(null);
     syncBrowserUrl({
       tab: nextTab === 'history' ? 'results' : nextTab,
@@ -533,6 +604,83 @@ export default function App() {
     syncBrowserUrl({ tab: 'listening' });
   };
 
+  const handleOpenListeningPart1List = () => {
+    setIsListeningPart1Open(true);
+    setActiveListeningPart1ExerciseId(null);
+    syncBrowserUrl({ tab: 'listening', listeningPart: 1 });
+  };
+
+  const handleCloseListeningPart1List = () => {
+    setIsListeningPart1Open(false);
+    setActiveListeningPart1ExerciseId(null);
+    syncBrowserUrl({ tab: 'listening' });
+  };
+
+  const handleOpenListeningPart1Exercise = (
+    exercise: StandaloneListeningPart1Exercise
+  ) => {
+    setIsListeningPart1Open(true);
+    setActiveListeningPart1ExerciseId(exercise.id);
+    syncBrowserUrl({
+      tab: 'listening',
+      listeningPart: 1,
+      listeningExercise: exercise.id,
+    });
+  };
+
+  const handleBackToListeningPart1List = () => {
+    setIsListeningPart1Open(true);
+    setActiveListeningPart1ExerciseId(null);
+    syncBrowserUrl({ tab: 'listening', listeningPart: 1 });
+  };
+
+  const handleSelectPart1Answer = (
+    exerciseId: string,
+    questionId: number,
+    choice: 'A' | 'B' | 'C'
+  ) => {
+    setPart1Drafts((prev) => ({
+      ...prev,
+      [exerciseId]: {
+        ...(prev[exerciseId] ?? {}),
+        [questionId]: choice,
+      },
+    }));
+  };
+
+  const handleClearPart1Answers = (exerciseId: string) => {
+    setPart1Drafts((prev) => {
+      if (!(exerciseId in prev)) return prev;
+      const next = { ...prev };
+      delete next[exerciseId];
+      return next;
+    });
+  };
+
+  const activeListeningPart1Exercise = activeListeningPart1ExerciseId
+    ? LISTENING_PART_1_EXERCISES.find(
+        (ex) => ex.id === activeListeningPart1ExerciseId
+      ) ?? null
+    : null;
+
+  const handleNavigatePart1Exercise = (direction: 'prev' | 'next') => {
+    if (!activeListeningPart1Exercise) return;
+    const currentIndex = LISTENING_PART_1_EXERCISES.findIndex(
+      (ex) => ex.id === activeListeningPart1Exercise.id
+    );
+    const targetIndex =
+      direction === 'prev' ? currentIndex - 1 : currentIndex + 1;
+    const targetExercise = LISTENING_PART_1_EXERCISES[targetIndex];
+    if (targetExercise) {
+      handleOpenListeningPart1Exercise(targetExercise);
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  };
+
+  const part1StartedCount = LISTENING_PART_1_EXERCISES.filter(
+    (ex) => countExerciseDraftAnswers(part1Drafts, ex.id) > 0
+  ).length;
+
   // If a CDI Reading test session is active, render the full-viewport CDI Exam Environment
   if (activeSession) {
     return (
@@ -545,6 +693,31 @@ export default function App() {
         onToggleAppTheme={handleToggleTheme}
         onExit={handleExitReadingSession}
         onCompleteEvaluation={handleCompleteEvaluation}
+      />
+    );
+  }
+
+  // If a standalone Listening Part 1 exercise is active, render the dedicated Exercise Player
+  if (activeListeningPart1Exercise) {
+    return (
+      <ListeningPart1Player
+        exercise={activeListeningPart1Exercise}
+        totalExercises={LISTENING_PART_1_EXERCISES.length}
+        selectedAnswers={part1Drafts[activeListeningPart1Exercise.id] ?? {}}
+        appTheme={theme}
+        onToggleAppTheme={handleToggleTheme}
+        onSelectAnswer={(questionId, choice) =>
+          handleSelectPart1Answer(
+            activeListeningPart1Exercise.id,
+            questionId,
+            choice
+          )
+        }
+        onClearAnswers={() =>
+          handleClearPart1Answers(activeListeningPart1Exercise.id)
+        }
+        onNavigateExercise={handleNavigatePart1Exercise}
+        onBackToList={handleBackToListeningPart1List}
       />
     );
   }
@@ -636,15 +809,25 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'listening' && (
-            <ListeningPracticeHub
-              exams={FULL_LISTENING_MOCK_EXAMS}
-              partPracticeExams={LISTENING_PART_PRACTICE_EXAMS}
-              attempts={attempts}
-              onStartListeningExam={handleStartListeningExam}
-              onReviewAttempt={(att) => setReviewingAttempt(att)}
-            />
-          )}
+          {activeTab === 'listening' &&
+            (isListeningPart1Open ? (
+              <ListeningPart1Browser
+                exercises={LISTENING_PART_1_EXERCISES}
+                drafts={part1Drafts}
+                onSelectExercise={handleOpenListeningPart1Exercise}
+                onBack={handleCloseListeningPart1List}
+              />
+            ) : (
+              <ListeningPracticeHub
+                exams={FULL_LISTENING_MOCK_EXAMS}
+                attempts={attempts}
+                part1ExerciseCount={LISTENING_PART_1_EXERCISES.length}
+                part1StartedCount={part1StartedCount}
+                onOpenPart1List={handleOpenListeningPart1List}
+                onStartListeningExam={handleStartListeningExam}
+                onReviewAttempt={(att) => setReviewingAttempt(att)}
+              />
+            ))}
 
           {activeTab === 'writing' && (
             <SectionPreviewPanel

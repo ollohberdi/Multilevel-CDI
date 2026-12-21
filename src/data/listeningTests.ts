@@ -21,21 +21,21 @@ export const LISTENING_PART_DESCRIPTIONS: Record<
     questionRange: 'Q9–14',
     questionCount: 6,
     description:
-      'Listen to a store announcement and complete the missing words or times in the notes.',
+      'Listen to an announcement or short talk and complete the missing words, numbers, or times.',
   },
   3: {
     name: 'Part 3: Speaker Matching',
     questionRange: 'Q15–19',
     questionCount: 5,
     description:
-      'Match five speakers to their opinions on digital books vs. paper books (A–H).',
+      'Listen to four or five speakers and match each one to the statement that best expresses their view.',
   },
   4: {
     name: 'Part 4: Map Labelling',
     questionRange: 'Q20–23',
     questionCount: 4,
     description:
-      'Follow the museum guide to locate four exhibits on the First & Second floor map (A–J).',
+      'Follow the speaker’s directions to locate the numbered places on the map or floor plan.',
   },
   5: {
     name: 'Part 5: Three Extracts (MCQ)',
@@ -49,9 +49,15 @@ export const LISTENING_PART_DESCRIPTIONS: Record<
     questionRange: 'Q30–35',
     questionCount: 6,
     description:
-      'Complete sentences from a podcast talk by a sports psychologist with a word or short phrase.',
+      'Listen to a talk or lecture and complete the missing word or short phrase in each sentence.',
   },
 };
+
+/**
+ * Dedicated standalone part-by-part Listening tests (separate from Full Listening Mocks).
+ * Full mock parts are intentionally never exposed here.
+ */
+export const STANDALONE_LISTENING_PART_TESTS: ListeningMockExam[] = [];
 
 export const FULL_LISTENING_MOCK_EXAMS: ListeningMockExam[] = [
   {
