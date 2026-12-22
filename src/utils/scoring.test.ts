@@ -822,6 +822,39 @@ test('Part 4 The Discovery of X-Rays (Q21-29) grades B, C, C, B, FALSE, FALSE, T
   assert.equal(result.cefrLevel, 'C1');
 });
 
+test('Part 4 Modern Buildings and Architecture in Uzbekistan (Q21-29) grades B, C, C, B, FALSE, TRUE, NO INFORMATION, TRUE, TRUE to 9/9 C1', () => {
+  const modernBuildingsTest = READING_PART_TESTS.find(
+    (t) => t.id === 'p4-set8-modern-buildings-uzbekistan'
+  );
+  assert.ok(modernBuildingsTest, 'Expected p4-set8-modern-buildings-uzbekistan to exist');
+  assert.equal(modernBuildingsTest.partNumber, 4);
+  assert.equal(modernBuildingsTest.passageParagraphs.length, 7);
+  assert.equal(modernBuildingsTest.questions.length, 9);
+  assert.deepEqual(
+    modernBuildingsTest.questions.map((q) => q.canonicalNumber),
+    [21, 22, 23, 24, 25, 26, 27, 28, 29]
+  );
+
+  const answers: Record<string, string> = {
+    [getQuestionKey(modernBuildingsTest.id, 1)]: 'B',
+    [getQuestionKey(modernBuildingsTest.id, 2)]: 'C',
+    [getQuestionKey(modernBuildingsTest.id, 3)]: 'C',
+    [getQuestionKey(modernBuildingsTest.id, 4)]: 'B',
+    [getQuestionKey(modernBuildingsTest.id, 5)]: 'B', // False
+    [getQuestionKey(modernBuildingsTest.id, 6)]: 'A', // True
+    [getQuestionKey(modernBuildingsTest.id, 7)]: 'C', // No Information
+    [getQuestionKey(modernBuildingsTest.id, 8)]: 'A', // True
+    [getQuestionKey(modernBuildingsTest.id, 9)]: 'A', // True
+  };
+
+  const result = evaluateTestSession([modernBuildingsTest], answers, 420, 'part_random');
+  assert.equal(result.correctCount, 9);
+  assert.equal(result.totalQuestions, 9);
+  assert.equal(result.percentage, 100);
+  assert.equal(result.scaledScore, 75);
+  assert.equal(result.cefrLevel, 'C1');
+});
+
 
 
 

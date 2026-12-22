@@ -105,10 +105,10 @@ test('computePartEvidenceMap locates evidence lines across all 53 reading parts 
     }
   }
 
-  assert.equal(allParts.length, 55);
-  assert.equal(totalQuestions, 391);
-  // 390/391 match verbatim/sentence segments; the only unmatched question is p4-set1-sleep Q27 ("No comparison... appears in the text.")
-  assert.ok(totalLocated >= 390);
+  assert.equal(allParts.length, 56);
+  assert.equal(totalQuestions, 400);
+  // 399/400 match verbatim/sentence segments; the only unmatched question is p4-set1-sleep Q27 ("No comparison... appears in the text.")
+  assert.ok(totalLocated >= 399);
 });
 
 test('The Power of Positive Feedback (Part 4) and Vertical Farming (Part 5) locate all answer lines accurately', () => {
@@ -141,6 +141,15 @@ test('The Story of Chocolate (Part 3) and The Discovery of X-Rays (Part 4) locat
   assert.ok(xrays);
   const xrayEv = computePartEvidenceMap(xrays);
   assert.equal(xrayEv.locatedQuestionKeys.size, 9);
+});
+
+test('Modern Buildings and Architecture in Uzbekistan (Part 4) locates all 9 answer lines accurately', () => {
+  const modernBuildings = READING_PART_TESTS.find(
+    (p) => p.id === 'p4-set8-modern-buildings-uzbekistan'
+  );
+  assert.ok(modernBuildings);
+  const ev = computePartEvidenceMap(modernBuildings);
+  assert.equal(ev.locatedQuestionKeys.size, 9);
 });
 
 test('Part 2 tests map evidence both when quotes are in A-J texts (Case A) and when quotes are in numbered prompts (Case B)', () => {

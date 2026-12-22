@@ -4204,6 +4204,218 @@ export const READING_PART_TESTS: ReadingPartTest[] = [
     ],
   },
 
+  {
+    id: 'p4-set8-modern-buildings-uzbekistan',
+    partNumber: 4,
+    title: 'Modern Buildings and Architecture in Uzbekistan',
+    subtitle: 'Part 4 · Reading Comprehension (Set 8)',
+    sourceTag: 'Uploaded Practice PDF · Part 4',
+    cefrTarget: 'B2 – C1',
+    recommendedMinutes: 15,
+    questionRangeLabel: 'Questions 21–29',
+    instructions:
+      'Read the following text for questions 21–29. For questions 21–24, choose the correct answer A, B, C, or D. For questions 25–29, decide if the statements agree with the information given in the text (A: True, B: False, C: No Information).',
+    passageTitle: 'Modern Buildings and Architecture in Uzbekistan',
+    passageParagraphs: [
+      {
+        id: 'p4-modb-1',
+        label: '1',
+        text: 'Architecture has always reflected human adaptation to local environments. Throughout history, traditional builders developed sophisticated techniques to handle extreme weather, limited resources, and cultural needs. However, rapid urbanization during the twentieth century led many planners to abandon these proven methods in favor of standardized, uniform structures. Today, rising energy costs and environmental concerns are driving contemporary designers to re-examine historical building methods. Yet, integrating these age-old concepts into current projects presents significant hurdles. The primary difficulty involves successfully blending traditional concepts with contemporary design. Modern building codes, structural demands, and evolving aesthetic expectations mean ancient techniques cannot simply be copied; they must be re-engineered to fit modern life.',
+      },
+      {
+        id: 'p4-modb-2',
+        label: '2',
+        text: 'A prime example of this revival is the central courtyard, a feature long used in warm climates across Central Asia, the Middle East, and the Mediterranean. The chief reason for constructing an inner courtyard is to assist in hot weather by cooling indoor spaces. During peak daylight hours, high surrounding walls shelter the floor from direct sun, preventing severe heat absorption. At night, the open top allows stored heat to dissipate, drawing in cooler air that remains trapped in the lower levels well into the following day. This natural airflow significantly lowers the need for artificial cooling systems.',
+      },
+      {
+        id: 'p4-modb-3',
+        label: '3',
+        text: 'However, temperature control is far from the only advantage these structures offer. Beyond thermal management, researchers emphasize that courtyards serve multiple overlapping functions, including spatial organization, structural privacy, and noise reduction from busy thoroughfares. Consequently, it is incorrect to assume that inner courtyards only serve to combat hot weather. They also act as vital communal areas, bring natural light deep into layout plans, and accommodate indoor greenery.',
+      },
+      {
+        id: 'p4-modb-4',
+        label: '4',
+        text: 'In contrast, mid-twentieth-century designs frequently prioritized large glass facades over natural energy efficiency. While floor-to-ceiling windows maximize daylight, they introduce severe thermal issues. A common drawback of structures featuring massive windows is that internal areas become excessively hot. Direct sunlight easily penetrates broad glass panels, trapping solar heat inside. To counteract this intense thermal gain, high-rise buildings rely heavily on energy-intensive air conditioning, resulting in soaring utility bills and higher carbon emissions.',
+      },
+      {
+        id: 'p4-modb-5',
+        label: '5',
+        text: 'To avoid these drawbacks while maintaining visual appeal, architects increasingly rely on digital technology. Modern tools assist designers by simulating prospective structural concepts prior to physical construction. Advanced software models air circulation, shadow paths, and solar heat gain across thousands of virtual scenarios. By analyzing local climate data, architects can evaluate building performance long before construction begins, saving resources and optimizing energy use.',
+      },
+      {
+        id: 'p4-modb-6',
+        label: '6',
+        text: 'Furthermore, forward-thinking professionals demonstrate that respecting heritage does not require literal historical preservation. Architects can adapt traditional concepts rather than rebuilding old structures. Instead of replicating historical buildings brick by brick, designers translate core principles—such as natural ventilation shafts and heavy thermal walls—into modern materials like recycled steel and high-performance glass.',
+      },
+      {
+        id: 'p4-modb-7',
+        label: '7',
+        text: 'Finally, user-centered planning plays a vital role in modern projects. Architects intentionally design spaces with several different purposes, ensuring areas remain adaptable over time. To achieve this versatility, planners regularly consult future occupants. Gathering feedback from building users can significantly aid the planning process, providing crucial insights into spatial needs and daily routines that outside developers might otherwise miss.',
+      },
+    ],
+    questions: [
+      {
+        id: 1,
+        canonicalNumber: 21,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What is the main challenge mentioned in Paragraph 1?',
+        options: [
+          { label: 'A', text: 'Finding sustainable building materials' },
+          { label: 'B', text: 'Combining traditional ideas with modern architecture' },
+          { label: 'C', text: 'Meeting international energy standards' },
+          { label: 'D', text: 'Preserving ancient historical sites' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"The primary difficulty involves successfully blending traditional concepts with contemporary design."',
+        explanation:
+          'Paragraph 1 states that the primary difficulty is successfully blending traditional concepts with contemporary design (B).',
+      },
+      {
+        id: 2,
+        canonicalNumber: 22,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What is the main purpose of building an inner courtyard?',
+        options: [
+          { label: 'A', text: 'To increase overall living space' },
+          { label: 'B', text: 'To protect structures from heavy rainfall' },
+          { label: 'C', text: 'To help in hot weather and make spaces cooler' },
+          { label: 'D', text: 'To reduce construction costs' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"The chief reason for constructing an inner courtyard is to assist in hot weather by cooling indoor spaces."',
+        explanation:
+          'Paragraph 2 explicitly explains that the chief reason for building an inner courtyard is to assist in hot weather by cooling indoor spaces (C).',
+      },
+      {
+        id: 3,
+        canonicalNumber: 23,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'How can modern technology help architects?',
+        options: [
+          { label: 'A', text: 'By calculating the total construction budget accurately' },
+          { label: 'B', text: 'By replacing human labour on building sites' },
+          { label: 'C', text: 'By showing potential designs before construction' },
+          { label: 'D', text: 'By manufacturing traditional building materials' },
+        ],
+        acceptedAnswers: ['C'],
+        quote:
+          '"Modern tools assist designers by simulating prospective structural concepts prior to physical construction."',
+        explanation:
+          'Paragraph 5 says modern digital tools help designers by simulating prospective structural concepts before physical construction begins (C).',
+      },
+      {
+        id: 4,
+        canonicalNumber: 24,
+        partNumber: 4,
+        type: 'multiple_choice',
+        prompt: 'What is the main problem in buildings with large windows?',
+        options: [
+          { label: 'A', text: 'They require frequent repairs.' },
+          { label: 'B', text: 'Indoor spaces become too hot.' },
+          { label: 'C', text: 'They do not let in enough daylight.' },
+          { label: 'D', text: 'Structural walls become unstable.' },
+        ],
+        acceptedAnswers: ['B'],
+        quote:
+          '"A common drawback of structures featuring massive windows is that internal areas become excessively hot."',
+        explanation:
+          'Paragraph 4 notes that massive windows trap solar heat inside, causing internal areas to become excessively hot (B).',
+      },
+      {
+        id: 5,
+        canonicalNumber: 25,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Inner courtyards only help to combat hot weather.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['B', 'FALSE'],
+        quote:
+          '"Consequently, it is incorrect to assume that inner courtyards only serve to combat hot weather."',
+        explanation:
+          'Paragraph 3 explicitly rejects this assumption—courtyards also serve spatial organization, privacy, noise reduction, communal use, daylight, and indoor greenery—so this is False (B).',
+      },
+      {
+        id: 6,
+        canonicalNumber: 26,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'Architects design spaces with several different purposes.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Architects intentionally design spaces with several different purposes, ensuring areas remain adaptable over time."',
+        explanation:
+          'Paragraph 7 directly confirms that architects intentionally design spaces with several different purposes, making this True (A).',
+      },
+      {
+        id: 7,
+        canonicalNumber: 27,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt: 'All buildings in Uzbekistan waste too much energy.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['C', 'NO INFORMATION'],
+        quote:
+          '"To counteract this intense thermal gain, high-rise buildings rely heavily on energy-intensive air conditioning, resulting in soaring utility bills and higher carbon emissions."',
+        explanation:
+          'The passage discusses high-rise glass buildings relying on air conditioning and rising energy costs in general, without stating whether all buildings in Uzbekistan waste too much energy, so this is No Information (C).',
+      },
+      {
+        id: 8,
+        canonicalNumber: 28,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'Architects can adapt traditional ideas instead of rebuilding old buildings.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Architects can adapt traditional concepts rather than rebuilding old structures."',
+        explanation:
+          'Paragraph 6 directly states that architects can adapt traditional concepts rather than rebuilding old structures, confirming True (A).',
+      },
+      {
+        id: 9,
+        canonicalNumber: 29,
+        partNumber: 4,
+        type: 'true_false_ng',
+        prompt:
+          'Asking building users for their opinions can help the planning process.',
+        options: [
+          { label: 'A', text: 'True' },
+          { label: 'B', text: 'False' },
+          { label: 'C', text: 'No Information' },
+        ],
+        acceptedAnswers: ['A', 'TRUE'],
+        quote:
+          '"Gathering feedback from building users can significantly aid the planning process, providing crucial insights into spatial needs and daily routines that outside developers might otherwise miss."',
+        explanation:
+          'Paragraph 7 confirms that gathering feedback from building users can significantly aid the planning process, making this True (A).',
+      },
+    ],
+  },
+
   // ============================================================================
   // PART 5 TESTS (Questions 30–35)
   // ============================================================================
